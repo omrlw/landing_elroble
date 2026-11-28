@@ -60,13 +60,13 @@ const photoSizes = [
 <section class="trust" aria-labelledby="trust-title" data-trust>
   <AmbientLight profile="corner" side="end" tone="forest" />
   <div class="container trust__inner">
-    <div class="trust__message" data-reveal="heading">
+    <div class="trust__message" data-reveal="trust">
       <h2 id="trust-title">La confianza empieza<br /><em>por conocernos.</em></h2>
       <p>Antes de decidir, conversemos. Escuchamos a tu familia y valoramos juntos el apoyo que tu familiar necesita.</p>
     </div>
 
     <div class="trust__media">
-      <div class="trust__gallery" id="trust-gallery-photos" data-swipe-gallery>
+      <div class="trust__gallery" id="trust-gallery-photos" data-swipe-gallery data-reveal="gallery-photo">
         {reasons.map(({ photos: slides }, index) => (
           <div class="trust__slides" data-scene={index} data-photo-scene>
             {[slides.slice(0, 2), slides.slice(2)].map((row, rowIndex) => (
@@ -358,23 +358,4 @@ const photoSizes = [
     .trust__pagination { justify-self: end; margin-inline: 0; margin-block-start: -.25rem; }
   }
 
-  @media (min-width: 73rem) and (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .trust__media { view-timeline-name: --trust-mosaic; }
-
-      .trust__tile {
-        --trust-photo-offset: .45rem;
-        animation: trust-photo-settle linear both;
-        animation-timeline: --trust-mosaic;
-        animation-range: entry 4% cover 38%;
-      }
-      .trust__tile:nth-child(2) { --trust-photo-offset: .85rem; }
-      .trust__row--extra .trust__tile { animation-range: entry 12% cover 41%; }
-
-      @keyframes trust-photo-settle {
-        from { translate: 0 var(--trust-photo-offset); }
-        to { translate: 0 0; }
-      }
-    }
-  }
 </style>

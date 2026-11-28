@@ -23,10 +23,10 @@ El hero abre con arcos de vidrio en ambos márgenes sobre una base crema cálida
 
 ## Implementación y verificación
 
-[AmbientLight.astro](../src/components/AmbientLight.astro) selecciona el perfil, el lado y el tono. La capa se ancla a los límites de la superficie de fondo. [ambient-light.ts](../src/scripts/ambient-light.ts) reutiliza hasta tres lienzos WebGL y rasteriza solo las franjas de cada bisel. Los lienzos se componen directamente en la sección visible. La animación se congela al ocultar la pestaña y los lienzos se liberan de la sección al salir de pantalla. [Prácticas de WebGL](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices)
+El componente conserva los perfiles, los lados y los tonos de cada superficie. Se reutilizan hasta dos lienzos WebGL, compuestos directamente en la sección visible, y se rasterizan solo las franjas de cada bisel. El ticker dibuja durante la deriva y sus relevos, y descansa cuando el reflejo se asienta. Al ocultar la pestaña se suspende el dibujo. Los lienzos se liberan de la sección al salir de pantalla. [Componente](../src/components/AmbientLight.astro) · [Pool](../src/scripts/ambient-light.ts) · [Relevos](../src/motion/light.ts)
 
 En una muestra de 2,1 segundos en la primera escena de Historia, las llamadas que copiaban un lienzo WebGL a uno 2D pasaron de 122 a 0 en Chrome a 1440 × 1000 y de 183 a 0 a 390 × 844. Se midió esa ruta de dibujo en la vista previa de producción.
 
-En equipos sin WebGL, los mismos perfiles pasan a trazos SVG con destellos visibles. Con movimiento reducido quedan fijos y en colores forzados se ocultan. El hero conserva la pausa de su carrusel y, si WebGL falla, desplaza el brillo a través de una máscara CSS.
+Los mismos perfiles pasan a trazos SVG con destellos breves cuando falta WebGL. Con movimiento reducido quedan fijos y en colores forzados se ocultan. El hero compila su shader tras pintar la foto de portada, comparte la pausa del carrusel y usa una máscara CSS si pierde WebGL. [Luz del hero](../src/scripts/hero-light.ts) · [Validación final](motion/QA.md)
 
 En `npm run preview`, revisar la intensidad del hero, los márgenes de Historia y el tamaño del reflejo en Confianza. Comprobar las capas de las fotografías, el movimiento en reposo y con scroll, y la alternativa sin WebGL.

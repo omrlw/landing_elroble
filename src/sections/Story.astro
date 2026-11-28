@@ -75,7 +75,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
             {scene.key !== 'table' && <AmbientLight profile="portrait" side={scene.key === 'hands' ? 'start' : 'end'} />}
             <div class="container story__composition">
               {scene.key === 'table' && <AmbientLight profile="portrait" side="end" tone="forest" />}
-              <div class="story__copy" data-story-copy>
+              <div class="story__copy" data-story-copy data-reveal="story-heading">
                 <div class="story__botany" aria-hidden="true">
                   <span class:list={['story__glass liquid-glass liquid-glass--lens',
                     scene.key === 'table' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']}></span>
@@ -144,7 +144,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     position: relative;
   }
 
-  :is(.story, .story__scene, .story__visit):focus {
+  :is(.story, .story__scene, .story__visit):focus:not(:focus-visible) {
     outline: none;
   }
 
@@ -361,6 +361,8 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     align-items: center;
     padding-block: clamp(1.5rem, 4.8svh, 3.65rem);
   }
+
+  [data-story-cinema] [data-story-covered] { visibility: hidden; }
 
   [data-story-cinema] .story__scene:is(.story__scene--workshop, .story__scene--table) {
     inset: var(--story-edge);

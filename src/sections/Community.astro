@@ -29,7 +29,7 @@ const posters = [
   <div class="container closing-container">
     <section class="community" id="comunidad" aria-labelledby="community-heading">
       <AmbientLight profile="fan" side="end" />
-      <header data-reveal="heading">
+      <header data-reveal="quiet-heading">
         <Image class="community-oak" src={oakTree} alt=""
           width={96} widths={[56, 96, 184]} sizes="clamp(56px, 7vw, 88px)" format="webp" />
         <h2 id="community-heading">La vida que <em>compartimos.</em></h2>
@@ -79,7 +79,7 @@ const posters = [
 
     <footer id="contacto" class="contact" tabindex="-1" aria-label="Información de contacto">
       <div class="footer-main">
-        <p class="footer-brand" data-reveal="quiet">
+        <p class="footer-brand">
           <picture>
             <source media="(min-width: 80rem)" srcset="/lower/footer-logo.svg" />
             <source media="(min-width: 40rem)" srcset="/lower/footer-logo-tablet.svg" />
@@ -253,12 +253,12 @@ const posters = [
   .poster:focus-visible .play, .contact-row:focus-visible .contact-icon { --glass-wash: var(--glass-lift); }
   .poster:active .play, .contact-row:active .contact-icon { --glass-wash: var(--glass-press); }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .poster:hover:not(:active) .play, .contact-row:hover:not(:active) .contact-icon { --glass-wash: var(--glass-lift); }
     .profile-text:hover { text-decoration-thickness: .125em; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :is(.play, .contact-icon) { transition: --glass-wash var(--glass-motion) var(--glass-ease); }
+    :is(.play, .contact-icon) { transition: --glass-wash var(--motion-state) var(--ease-soft); }
   }
 
   @media (width < 40rem) {

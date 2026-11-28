@@ -52,7 +52,7 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
 <section class="faq" id="preguntas" tabindex="-1" aria-labelledby="faq-heading">
   <AmbientLight profile="sweep" side="end" />
   <div class="container faq-container">
-    <header class="faq-heading" data-reveal="heading">
+    <header class="faq-heading" data-reveal="quiet-heading">
       <h2 id="faq-heading">Lo importante,<br /><em>antes de la visita.</em></h2>
       <Image class="faq-sprig" src={oakTwig} alt="" aria-hidden="true"
         width={96} widths={[48, 96, 144, 192]}
@@ -223,8 +223,8 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
         block-size: 0;
         overflow: clip;
         opacity: 0;
-        transition: block-size var(--glass-motion) var(--glass-ease),
-          opacity var(--motion-state) var(--glass-ease), content-visibility var(--glass-motion) allow-discrete;
+        transition: block-size var(--glass-motion) var(--ease-soft),
+          opacity var(--motion-state) var(--ease-soft), content-visibility var(--glass-motion) allow-discrete;
       }
       details[open]::details-content { block-size: auto; opacity: 1; }
     }

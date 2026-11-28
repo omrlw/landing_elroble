@@ -16,16 +16,26 @@ function curve(token: string) {
 }
 
 export const duration = {
+  state: seconds('state'),
+  panel: seconds('panel'),
   drawer: seconds('drawer'),
   drawerExit: seconds('drawer-exit'),
   gallery: seconds('gallery'),
   reveal: seconds('reveal'),
+  title: seconds('title'),
+  beat: seconds('beat'),
   scene: seconds('scene'),
+  lightSettle: seconds('light-settle'),
 };
 
 export const ease = {
   settle: curve('soft'),
   dissolve: curve('in-out'),
+};
+
+export const titleMask = {
+  closed: styles.getPropertyValue('--motion-title-closed').trim(),
+  open: styles.getPropertyValue('--motion-title-open').trim(),
 };
 
 export { gsap };

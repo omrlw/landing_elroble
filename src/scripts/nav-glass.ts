@@ -1,6 +1,6 @@
-import { gsap } from '../motion/gsap';
+import { duration, ease, gsap } from '../motion/gsap';
 
-export function setupNavGlass(menu: HTMLElement, reducedMotion: MediaQueryList) {
+export function setupNavGlass(menu: HTMLElement, reducedMotion: MediaQueryList, signal: AbortSignal) {
   const rail = menu.querySelector<HTMLElement>('[data-nav-rail]');
   const lens = menu.querySelector<HTMLElement>('[data-nav-lens]');
   if (!rail || !lens) return () => {};
@@ -34,12 +34,18 @@ export function setupNavGlass(menu: HTMLElement, reducedMotion: MediaQueryList) 
         y: previous.top - target.top,
         scaleX: previous.width / target.width,
         scaleY: previous.height / target.height,
-      }, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: .48, ease: 'power3.out', clearProps: 'transform' });
+      }, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: duration.gallery, ease: ease.settle, clearProps: 'transform' });
     }
   };
 
-  new ResizeObserver(() => position(false)).observe(rail);
-  reducedMotion.addEventListener('change', () => position(false));
+  const resize = new ResizeObserver(() => position(false));
+  resize.observe(rail);
+  reducedMotion.addEventListener('change', () => position(false), { signal });
+  signal.addEventListener('abort', () => {
+    resize.disconnect();
+    gsap.killTweensOf(lens);
+    gsap.set(lens, { clearProps: 'transform' });
+  }, { once: true });
 
   return (next?: HTMLElement) => {
     if (next === anchor) return;

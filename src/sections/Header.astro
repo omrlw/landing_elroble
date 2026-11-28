@@ -34,7 +34,8 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
         <a class="site-header__brand site-nav__drawer-brand" href="#inicio" aria-label="El Roble, inicio">
           <Image src={logo} alt="El Roble, centro geronto geriátrico" width={500} format="webp" quality={92} loading="eager" />
         </a>
-        <button class:list={['site-nav__close', glassControl]} type="button" aria-label="Cerrar menú" data-nav-close>
+        <button class:list={['site-nav__close', glassControl]} type="button" aria-label="Cerrar menú"
+          popovertarget="opening-menu" popovertargetaction="hide" data-nav-close>
           <ActionIcon name="close" size={20} />
         </button>
       </div>
@@ -134,7 +135,8 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
 <script>
   import { setupHeader } from '../scripts/header';
   const header = document.querySelector<HTMLElement>('[data-site-header]');
-  if (header) setupHeader(header);
+  const dispose = header ? setupHeader(header) : undefined;
+  if (dispose && import.meta.hot) import.meta.hot.dispose(dispose);
 </script>
 
 <style>
@@ -621,13 +623,13 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
       transition-duration: var(--motion-press);
     }
 
-    .site-nav[popover]:not([data-drawer-closing]) {
+    .site-nav[popover] {
       /* Native dismissals retain the top layer while GSAP moves the panel out. */
       transition:
         display var(--motion-drawer-exit) allow-discrete,
         overlay var(--motion-drawer-exit) allow-discrete;
     }
-    .site-nav[popover]:is([data-drawer-closing], :not(:popover-open)) { pointer-events: none; }
+    .site-nav[popover]:not(:popover-open) { pointer-events: none; }
     .site-nav[popover]::backdrop {
       opacity: 0;
       transition:
@@ -635,13 +637,12 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
         display var(--motion-drawer-exit) allow-discrete,
         overlay var(--motion-drawer-exit) allow-discrete;
     }
-    .site-nav[popover][data-drawer-closing]::backdrop { transition-property: opacity; }
-    .site-nav:popover-open:not([data-drawer-closing])::backdrop {
+    .site-nav:popover-open::backdrop {
       opacity: 1;
       transition-duration: var(--motion-drawer);
     }
     @starting-style {
-      .site-nav:popover-open:not([data-drawer-closing])::backdrop { opacity: 0; }
+      .site-nav:popover-open::backdrop { opacity: 0; }
     }
   }
 

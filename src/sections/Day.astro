@@ -61,7 +61,7 @@ const facilities = [
     </div>
 
     <div class="day__composition">
-      <div class="day__gallery" data-swipe-gallery>
+      <div class="day__gallery" data-swipe-gallery data-reveal="gallery-photo">
         <div class="day__scenes" id="day-activity-photos">
           {activities.map(({ image, alt }, index) => {
             const next = (index + 1) % activities.length;
@@ -89,7 +89,7 @@ const facilities = [
           <GalleryPlayback controls="day-activity-photos" />
         </div>
       </div>
-      <div class="day__panel" data-reveal="quiet">
+      <div class="day__panel">
         <h3 id="day-panel-title">Así acompañamos sus días.</h3>
         <fieldset class="day__activity-list" aria-labelledby="day-panel-title">
           {activities.map(({ title, mobileTitle, description, icon }, index) => (

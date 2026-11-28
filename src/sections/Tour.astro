@@ -50,8 +50,8 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
 <section class="tour" id="recorrido" tabindex="-1" aria-labelledby="tour-title">
   <AmbientLight profile="rise" side="end" />
   <div class="container tour-inner">
-    <header class="tour-heading botanical-layout" data-reveal="heading">
-      <div class="tour-heading-copy">
+    <header class="tour-heading botanical-layout">
+      <div class="tour-heading-copy" data-reveal="heading">
         <h2 id="tour-title">El Roble,<br /><em>por dentro.</em></h2>
         <div class="tour-wide">
           <h3>Conocer el lugar también forma parte de elegir.</h3>
@@ -64,11 +64,10 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
     </header>
 
     <div class="tour-layout">
-      <div class="tour-entrance">
+      <div class="tour-entrance" data-reveal="tour-photos">
         {entrancePhotos.map(({ id, photo, alt, label, desktopLabel }) => (
-          <figure class={`tour-photo tour-photo--${id}`} data-reveal="frame" data-glass-scene>
+          <figure class={`tour-photo tour-photo--${id}`} data-glass-scene>
             <Image
-              data-reveal-image
               data-glass-image
               src={photo}
               alt={alt}
@@ -85,9 +84,8 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
       </div>
 
       {interiorPhotos.map(({ id, photo, alt, label, desktopLabel }) => (
-        <figure class={`tour-photo tour-photo--${id}`} data-reveal="frame" data-glass-scene>
+        <figure class={`tour-photo tour-photo--${id}`} data-glass-scene>
           <Image
-            data-reveal-image
             data-glass-image
             src={photo}
             alt={alt}
@@ -102,7 +100,7 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
         </figure>
       ))}
 
-      <div class="tour-gallery" data-tour-gallery data-reveal="rail">
+      <div class="tour-gallery" data-tour-gallery>
         <div class="tour-track" id="tour-photos" role="region" aria-label="Galería del centro" tabindex="0">
           {galleryPhotos.map(({ id, photo, alt, label }) => (
             <figure class:list={['tour-slide', (id === 'entrance' || id === 'activities') && `tour-slide--${id}`]} data-glass-scene>
@@ -127,7 +125,7 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
         </div>
       </div>
 
-      <div class="tour-invitation" data-reveal="heading">
+      <div class="tour-invitation">
         <h3>Ven a recorrerlo.<br /><em>Conversemos sin prisa.</em></h3>
         <p class="tour-mobile">Conoce el centro y conversemos<br /> sobre tu familiar.</p>
         <p class="tour-expanded">Te invitamos a conocer el centro y<br /> conversar sobre tu familiar.</p>

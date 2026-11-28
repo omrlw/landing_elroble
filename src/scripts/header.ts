@@ -1,16 +1,18 @@
 import { duration, ease, gsap } from '../motion/gsap';
 import { setupNavGlass } from './nav-glass';
-import { desktop, reducedMotion } from './media';
+import { desktop, finePointerQuery, reducedMotion } from './media';
 
 export function setupHeader(header: HTMLElement) {
   const menu = header.querySelector<HTMLElement>('#opening-menu');
-  const trigger = header.querySelector<HTMLButtonElement>('[popovertarget]');
+  const trigger = header.querySelector<HTMLButtonElement>('.site-header__menu');
   const closeButton = header.querySelector<HTMLButtonElement>('[data-nav-close]');
   const menuIcon = trigger?.querySelector('svg');
   const closeIcon = closeButton?.querySelector('svg');
   if (!menu || !trigger || !closeButton || !menuIcon || !closeIcon) return;
 
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const finePointer = matchMedia(finePointerQuery);
+  const events = new AbortController();
+  const { signal } = events;
   let restoreFocusOnClose = false;
 
   const setMenuExpanded = (open: boolean) => trigger.setAttribute('aria-expanded', String(open));
@@ -18,12 +20,11 @@ export function setupHeader(header: HTMLElement) {
   if ('showPopover' in menu) {
     const drawerContent = menu.querySelectorAll('.site-nav__body, .site-nav__drawer-foot');
     let drawerMotion: gsap.core.Timeline | undefined;
+    let focusFrame = 0;
 
     const resetDrawerMotion = () => {
       drawerMotion?.kill();
       drawerMotion = undefined;
-      if (menu.hasAttribute('data-drawer-closing') && menu.matches(':popover-open')) menu.hidePopover();
-      menu.removeAttribute('data-drawer-closing');
       gsap.set(menu, { clearProps: 'transform' });
       gsap.set(drawerContent, { clearProps: 'transform,opacity' });
       gsap.set([menuIcon, closeIcon], { clearProps: 'transform,opacity' });
@@ -43,51 +44,50 @@ export function setupHeader(header: HTMLElement) {
       setMenuExpanded(false);
     };
 
-    const animateDrawer = (opening: boolean, onComplete?: () => void) => {
+    const animateDrawer = (opening: boolean) => {
       const interrupted = drawerMotion?.isActive();
       drawerMotion?.kill();
 
       if (opening) {
         if (!interrupted) {
           gsap.set(menu, { xPercent: 100 });
-          gsap.set(drawerContent, { x: 20, opacity: 0.65 });
+          gsap.set(drawerContent, { x: 14, opacity: 0.85 });
           gsap.set(closeIcon, { rotation: -45, scale: 0.65, opacity: 0 });
         }
         drawerMotion = gsap.timeline({ defaults: { ease: ease.settle } })
-          .to(menu, { xPercent: 0, duration: duration.drawer, ease: 'power2.out', clearProps: 'transform' }, 0)
-          .to(menuIcon, { scale: 0.8, opacity: 0, duration: 0.22 }, 0)
+          .to(menu, { xPercent: 0, duration: duration.drawer, clearProps: 'transform' }, 0)
+          .to(menuIcon, { scale: 0.8, opacity: 0, duration: duration.state }, 0)
           .to(drawerContent, {
             x: 0, opacity: 1, duration: duration.reveal, stagger: 0.055, clearProps: 'transform,opacity',
           }, 0.1)
           .to(closeIcon, {
-            rotation: 0, scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.05)',
+            rotation: 0, scale: 1, opacity: 1, duration: duration.panel,
             clearProps: 'transform,opacity',
-          }, 0.38);
+          }, 0.32);
       } else {
-        drawerMotion = gsap.timeline({ defaults: { ease: ease.dissolve }, onComplete })
+        drawerMotion = gsap.timeline({ defaults: { ease: ease.dissolve } })
           .to(menu, { xPercent: 100, duration: duration.drawerExit }, 0)
-          .to(drawerContent, { x: 14, opacity: 0.7, duration: 0.36, stagger: 0.035 }, 0)
-          .to(closeIcon, { rotation: 45, scale: 0.7, opacity: 0, duration: 0.24, ease: ease.settle }, 0)
+          .to(drawerContent, { x: 12, opacity: 0.85, duration: duration.panel, stagger: 0.035 }, 0)
+          .to(closeIcon, { rotation: 45, scale: 0.7, opacity: 0, duration: duration.state, ease: ease.settle }, 0)
           .to(menuIcon, {
-            scale: 1, opacity: 1, duration: 0.3, ease: ease.settle, clearProps: 'transform,opacity',
-          }, duration.drawerExit - 0.3);
+            scale: 1, opacity: 1, duration: duration.state, ease: ease.settle, clearProps: 'transform,opacity',
+          }, duration.drawerExit - duration.state);
       }
     };
 
     menu.addEventListener('beforetoggle', (event) => {
-      const opening = event.newState === 'open';
-      if (opening) menu.removeAttribute('data-drawer-closing');
-      if (desktop.matches || reducedMotion.matches || menu.hasAttribute('data-drawer-closing')) return;
-      animateDrawer(opening);
-    });
+      if (desktop.matches || reducedMotion.matches) return;
+      animateDrawer(event.newState === 'open');
+    }, { signal });
 
     menu.addEventListener('toggle', (event) => {
       const open = menu.matches(':popover-open');
+      cancelAnimationFrame(focusFrame);
       setMenuExpanded(open);
       if (open) {
         restoreFocusOnClose = true;
         if (event instanceof ToggleEvent && event.newState === 'open') {
-          requestAnimationFrame(() => {
+          focusFrame = requestAnimationFrame(() => {
             if (menu.matches(':popover-open')) closeButton.focus({ preventScroll: true });
           });
         }
@@ -95,31 +95,21 @@ export function setupHeader(header: HTMLElement) {
         restoreFocusOnClose = false;
         trigger.focus({ preventScroll: true });
       }
-    });
-
-    closeButton.addEventListener('click', () => {
-      if (!menu.matches(':popover-open') || menu.hasAttribute('data-drawer-closing')) return;
-      restoreFocusOnClose = true;
-      if (reducedMotion.matches) {
-        menu.hidePopover();
-      } else {
-        // Keep the popover in the top layer until the button's exit sequence has played.
-        menu.setAttribute('data-drawer-closing', '');
-        animateDrawer(false, () => {
-          if (menu.matches(':popover-open')) menu.hidePopover();
-        });
-      }
-    });
+    }, { signal });
 
     menu.addEventListener('click', (event) => {
       if (event.target instanceof Element && event.target.closest('a') && menu.matches(':popover-open')) {
         restoreFocusOnClose = false;
         menu.hidePopover();
       }
-    });
+    }, { signal });
 
-    desktop.addEventListener('change', syncNavigation);
-    reducedMotion.addEventListener('change', resetDrawerMotion);
+    desktop.addEventListener('change', syncNavigation, { signal });
+    reducedMotion.addEventListener('change', resetDrawerMotion, { signal });
+    signal.addEventListener('abort', () => {
+      cancelAnimationFrame(focusFrame);
+      resetDrawerMotion();
+    }, { once: true });
     syncNavigation();
   }
 
@@ -148,20 +138,20 @@ export function setupHeader(header: HTMLElement) {
         return;
       }
       setSubmenuOpen(!isOpen, false);
-    });
+    }, { signal });
 
     group.addEventListener('pointerenter', (event) => {
       if (!desktop.matches || !finePointer.matches || event.pointerType !== 'mouse') return;
       if (!dismissedWhileHovering && !group.hasAttribute('data-open')) {
         setSubmenuOpen(true, true);
       }
-    });
+    }, { signal });
 
     group.addEventListener('pointerleave', (event) => {
       if (event.pointerType !== 'mouse') return;
       dismissedWhileHovering = false;
       if (desktop.matches && !group.contains(document.activeElement)) setSubmenuOpen(false);
-    });
+    }, { signal });
 
     group.addEventListener('focusout', (event) => {
       if (!desktop.matches) return;
@@ -169,37 +159,37 @@ export function setupHeader(header: HTMLElement) {
       if (!(nextFocus instanceof Node) || !group.contains(nextFocus)) {
         setSubmenuOpen(false);
       }
-    });
+    }, { signal });
 
     groupPanel.addEventListener('click', (event) => {
       if (event.target instanceof Element && event.target.closest('a')) {
         dismissedWhileHovering = true;
         setSubmenuOpen(false);
       }
-    });
+    }, { signal });
 
     document.addEventListener('pointerdown', (event) => {
       if (!desktop.matches || !group.hasAttribute('data-open')) return;
       if (!(event.target instanceof Node) || !group.contains(event.target)) {
         setSubmenuOpen(false);
       }
-    });
+    }, { signal });
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !desktop.matches || !group.hasAttribute('data-open')) return;
       dismissedWhileHovering = true;
       setSubmenuOpen(false);
       groupTrigger.focus({ preventScroll: true });
-    });
+    }, { signal });
 
     desktop.addEventListener('change', () => {
       dismissedWhileHovering = false;
       setSubmenuOpen(false);
-    });
+    }, { signal });
   }
 
   // Collapse within the first 112px, with a gentle start and finish.
-  const setGlassAnchor = setupNavGlass(menu, reducedMotion);
+  const setGlassAnchor = setupNavGlass(menu, reducedMotion, signal);
   let expanded = 1;
 
   const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')).flatMap((link) => {
@@ -254,8 +244,15 @@ export function setupHeader(header: HTMLElement) {
     schedule();
   };
 
-  new ResizeObserver(measure).observe(header);
-  reducedMotion.addEventListener('change', schedule);
-  window.addEventListener('scroll', schedule, { passive: true });
+  const resize = new ResizeObserver(measure);
+  resize.observe(header);
+  reducedMotion.addEventListener('change', schedule, { signal });
+  window.addEventListener('scroll', schedule, { passive: true, signal });
   measure();
+
+  return () => {
+    events.abort();
+    resize.disconnect();
+    cancelAnimationFrame(frame);
+  };
 }

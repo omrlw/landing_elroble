@@ -1,4 +1,4 @@
-export function createPagination(rail: HTMLElement | null) {
+export function createPagination(rail: HTMLElement | null, signal: AbortSignal) {
   if (!rail) return;
   const markers = rail.querySelectorAll<HTMLElement>('[data-gallery-dot]');
   if (!markers.length) return;
@@ -21,7 +21,15 @@ export function createPagination(rail: HTMLElement | null) {
     indicator.hidden = false;
   };
   indicator.hidden = true;
-  new ResizeObserver(place).observe(rail);
+  const resize = new ResizeObserver(place);
+  resize.observe(rail);
+  signal.addEventListener('abort', () => {
+    resize.disconnect();
+    markers[active]?.removeAttribute('data-dot-active');
+    indicator.remove();
+    rail.removeAttribute('data-pagination-ready');
+    rail.style.removeProperty('--dot-position');
+  }, { once: true });
 
   return {
     select(index: number) {

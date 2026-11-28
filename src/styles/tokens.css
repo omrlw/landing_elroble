@@ -106,9 +106,14 @@
   --motion-panel: 280ms;
   --motion-gallery: 450ms;
   --motion-reveal: 640ms;
+  --motion-title: 760ms;
+  --motion-beat: 140ms;
+  --motion-title-closed: inset(-22% -.28em 98% -.28em);
+  --motion-title-open: inset(-22% -.28em -26% -.28em);
   --motion-scene: 800ms;
   --motion-drawer: var(--motion-scene);
-  --motion-drawer-exit: 540ms;
+  --motion-drawer-exit: 420ms;
+  --motion-light-settle: 3.6s;
 
   /* Anchor targets and the sticky story stage align to the compact bar. */
   --header-compact-height: 4.375rem;

@@ -105,9 +105,9 @@ const activities = [
       </div>
     </header>
 
-    <div class="program-grid">
+    <div class="program-grid" data-reveal="program-photos">
       {activities.map((activity) => (
-        <article class:list={[`program-card program-card--${activity.id}`, activity.id !== 'art' && 'liquid-glass liquid-glass--reading']} data-reveal="program">
+        <article class:list={[`program-card program-card--${activity.id}`, activity.id !== 'art' && 'liquid-glass liquid-glass--reading']}>
           {activity.photo && (
             <div class="program-photo">
               <Image

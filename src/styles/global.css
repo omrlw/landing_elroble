@@ -4,6 +4,11 @@
 @import './glass.css';
 @import './gallery.css';
 
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal-pending] > :is(h2, h3) { clip-path: var(--motion-title-closed); }
+  [data-reveal-pending] > :is(p, div:has(p)) { opacity: 0; }
+}
+
 @layer reset {
   *, ::before, ::after, ::backdrop {
     box-sizing: border-box;

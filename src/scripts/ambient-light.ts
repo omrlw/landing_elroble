@@ -1,7 +1,9 @@
+import { gsap } from '../motion/gsap';
+import { createLightDrift } from '../motion/light-drift';
 import { ambientProfiles, ambientVertex, type AmbientProfile } from './ambient-shader';
 import { createLightProgram, setLightColor } from './light-gl';
 import { lightRimFragment } from './light-rim';
-import { reducedMotion } from './media';
+import { finePointerQuery, reducedMotion } from './media';
 
 interface Surface {
   element: HTMLElement;
@@ -10,6 +12,7 @@ interface Surface {
   mirror: number;
   strength: number;
   seed: number;
+  gain: number;
   width: number;
   height: number;
 }
@@ -25,7 +28,11 @@ function createRenderer(canvas: HTMLCanvasElement) {
 
   const program = createLightProgram(gl, ambientVertex, lightRimFragment);
   const buffer = gl.createBuffer();
-  if (!program || !buffer) return;
+  if (!program || !buffer) {
+    gl.deleteProgram(program ?? null);
+    gl.deleteBuffer(buffer);
+    return;
+  }
 
   // Rasterize only the bevel strips, leaving the rest of each canvas transparent.
   const segments = 48;
@@ -84,7 +91,7 @@ interface Slot {
   height: number;
 }
 
-const poolSize = 3;
+const poolSize = 2;
 
 export function setupAmbientLight() {
   const surfaces = new Map<HTMLElement, Surface>();
@@ -92,27 +99,27 @@ export function setupAmbientLight() {
     const area = element.querySelector<HTMLElement>('[data-light-area]');
     const profile = element.dataset.ambientLight as AmbientProfile;
     if (!area || !Object.hasOwn(ambientProfiles, profile)) continue;
-    surfaces.set(area, {
+    surfaces.set(element, {
       area, element, profile,
       mirror: Number(element.dataset.lightSide === 'end'),
       strength: element.dataset.lightTone === 'forest' ? 0.34 : 0.78,
       seed: surfaces.size * 0.93,
+      gain: 1,
       width: 0,
       height: 0,
     });
   }
-  if (!surfaces.size) return () => {};
-
   const visible = new Map<Surface, number>();
   const slots: Slot[] = [];
+  const drift = createLightDrift();
   const forcedColors = matchMedia('(forced-colors: active)');
+  const pointer = matchMedia(finePointerQuery);
   const events = new AbortController();
   const { signal } = events;
   let unavailable = false;
-  let frame = 0;
+  let ticking = false;
+  let dirty = false;
   let lastDraw = 0;
-  let seconds = 0;
-  let scroll = window.scrollY;
 
   function release(slot: Slot) {
     slot.surface?.element.removeAttribute('data-light-live');
@@ -146,11 +153,10 @@ export function setupAmbientLight() {
   }
 
   function draw(now: number) {
-    frame = requestAnimationFrame(draw);
-    if (now - lastDraw < 1000 / 30 - 1) return;
-    seconds += Math.min((now - lastDraw) / 1000, 0.075);
+    const elapsed = now - lastDraw;
+    if (elapsed < 1 / (pointer.matches ? 30 : 24) - .001) return;
+    drift.advance(Math.min(elapsed, .075));
     lastDraw = now;
-    const travel = scroll * 0.0022 % (Math.PI * 2);
     for (const slot of slots) {
       const { surface, renderer } = slot;
       if (!surface || !renderer || !surface.width || !surface.height) continue;
@@ -159,20 +165,37 @@ export function setupAmbientLight() {
         slot.width = surface.width;
         slot.height = surface.height;
       }
-      renderer.draw(surface, seconds, travel);
+      renderer.draw(surface, drift.phase / .78, drift.scrollPhase);
       if (!surface.element.hasAttribute('data-light-live')) surface.element.setAttribute('data-light-live', '');
+    }
+    dirty = false;
+    syncTicker();
+  }
+
+  function syncTicker() {
+    const ready = !reducedMotion.matches && !forcedColors.matches && !document.hidden
+      && (dirty || drift.active) && slots.some(({ surface }) => surface);
+    if (ready === ticking) return;
+    ticking = ready;
+    if (ready) {
+      lastDraw = gsap.ticker.time;
+      gsap.ticker.add(draw);
+    } else {
+      gsap.ticker.remove(draw);
     }
   }
 
   function sync() {
     const fixed = reducedMotion.matches || forcedColors.matches;
     const running = !fixed && !document.hidden;
+    const wanted = running ? [...visible]
+      .filter(([surface]) => surface.gain > .002)
+      .sort((a, b) => b[1] - a[1]).slice(0, poolSize).map(([surface]) => surface) : [];
     for (const surface of surfaces.values()) {
-      surface.element.toggleAttribute('data-light-visible', running && visible.has(surface));
+      surface.element.toggleAttribute('data-light-visible', wanted.includes(surface));
     }
     if (fixed) for (const slot of slots) if (slot.surface) release(slot);
     if (running) {
-      const wanted = [...visible].sort((a, b) => b[1] - a[1]).slice(0, poolSize).map(([surface]) => surface);
       for (const slot of slots) if (slot.surface && !wanted.includes(slot.surface)) release(slot);
       for (const surface of wanted) {
         if (slots.some((slot) => slot.surface === surface)) continue;
@@ -181,20 +204,16 @@ export function setupAmbientLight() {
         if (!slot) break;
         slot.surface = surface;
         surface.area.append(slot.canvas);
+        dirty = true;
+        drift.wake();
       }
     }
-    if (!running || !slots.some((slot) => slot.surface)) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    } else if (!frame) {
-      lastDraw = performance.now();
-      frame = requestAnimationFrame(draw);
-    }
+    syncTicker();
   }
 
   const observer = new IntersectionObserver((entries) => {
     for (const { isIntersecting, intersectionRatio, target } of entries) {
-      const surface = surfaces.get(target as HTMLElement);
+      const surface = surfaces.get(target.parentElement as HTMLElement);
       if (!surface) continue;
       if (isIntersecting) visible.set(surface, intersectionRatio);
       else visible.delete(surface);
@@ -203,13 +222,15 @@ export function setupAmbientLight() {
   }, { rootMargin: '28px 0px', threshold: [0, 0.22, 0.52] });
   const resize = new ResizeObserver((entries) => {
     for (const { target, contentRect } of entries) {
-      const surface = surfaces.get(target as HTMLElement);
+      const surface = surfaces.get(target.parentElement as HTMLElement);
       if (!surface) continue;
       surface.width = contentRect.width;
       surface.height = contentRect.height;
+      dirty = true;
     }
+    syncTicker();
   });
-  for (const area of surfaces.keys()) {
+  for (const { area } of surfaces.values()) {
     observer.observe(area);
     resize.observe(area);
   }
@@ -217,17 +238,33 @@ export function setupAmbientLight() {
   reducedMotion.addEventListener('change', sync, { signal });
   forcedColors.addEventListener('change', sync, { signal });
   document.addEventListener('visibilitychange', sync, { signal });
-  window.addEventListener('scroll', () => { scroll = window.scrollY; }, { passive: true, signal });
-
-  return () => {
-    observer.disconnect();
-    resize.disconnect();
-    events.abort();
-    cancelAnimationFrame(frame);
-    for (const slot of slots) {
-      slot.renderer?.dispose();
-      release(slot);
-    }
-    for (const surface of surfaces.values()) surface.element.removeAttribute('data-light-visible');
+  return {
+    setGain(element: HTMLElement | null | undefined, gain: number) {
+      const surface = element && surfaces.get(element);
+      if (!surface || Math.abs(gain - surface.gain) < .001) return;
+      const wasShown = surface.gain > .002;
+      surface.gain = gain;
+      surface.element.style.opacity = gain === 1 ? '' : gain.toFixed(3);
+      if (wasShown !== (gain > .002) && visible.has(surface)) sync();
+    },
+    scroll(delta: number) {
+      if (!slots.some((slot) => slot.surface)) return;
+      drift.wake(delta);
+      syncTicker();
+    },
+    dispose() {
+      observer.disconnect();
+      resize.disconnect();
+      events.abort();
+      gsap.ticker.remove(draw);
+      for (const slot of slots) {
+        slot.renderer?.dispose();
+        release(slot);
+      }
+      for (const surface of surfaces.values()) {
+        surface.element.removeAttribute('data-light-visible');
+        surface.element.style.removeProperty('opacity');
+      }
+    },
   };
 }

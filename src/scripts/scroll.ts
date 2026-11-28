@@ -1,23 +1,36 @@
 import type Lenis from 'lenis';
+import { gsap } from '../motion/gsap';
+import { finePointerQuery } from './media';
 
 export function setupScroll(onScroll: () => void) {
-  const smooth = matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
+  const smooth = matchMedia(`(prefers-reduced-motion: no-preference) and ${finePointerQuery}`);
   const listeners = new AbortController();
   const { signal } = listeners;
   let lenis: Lenis | undefined;
+  const tick = (time: number) => lenis?.raf(time * 1000);
+
+  const stop = () => {
+    if (!lenis) return;
+    gsap.ticker.remove(tick);
+    lenis.destroy();
+    lenis = undefined;
+    gsap.ticker.lagSmoothing(500, 33);
+  };
 
   const sync = async () => {
     if (!smooth.matches) {
-      lenis?.destroy();
-      lenis = undefined;
+      stop();
       return;
     }
 
     try {
       const { default: Lenis } = await import('lenis');
       if (signal.aborted || !smooth.matches || lenis) return;
-      lenis = new Lenis({ autoRaf: true, allowNestedScroll: true });
+      lenis = new Lenis({ autoRaf: false, allowNestedScroll: true });
       lenis.on('scroll', onScroll);
+      gsap.ticker.lagSmoothing(0);
+      // Advance the scroll position before GSAP renders the dependent timelines.
+      gsap.ticker.add(tick, false, true);
     } catch {
       // The page can still scroll natively if Lenis fails to load.
     }
@@ -37,6 +50,6 @@ export function setupScroll(onScroll: () => void) {
 
   return () => {
     listeners.abort();
-    lenis?.destroy();
+    stop();
   };
 }

@@ -26,13 +26,6 @@ const paths = ambientProfiles[profile].map(arcPath);
   </span>
 </span>
 
-<script>
-  import { setupAmbientLight } from '../scripts/ambient-light';
-
-  const dispose = setupAmbientLight();
-  if (import.meta.hot) import.meta.hot.dispose(dispose);
-</script>
-
 <style>
   .ambient-light {
     --ambient-rim: color-mix(in srgb, var(--color-paper) 64%, transparent);
@@ -88,11 +81,10 @@ const paths = ambientProfiles[profile].map(arcPath);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .ambient-light:not([data-light-live]) .ambient-light__glint {
-      animation: ambient-lustre 10s linear infinite paused;
+    .ambient-light[data-light-visible]:not([data-light-live]) .ambient-light__glint {
+      animation: ambient-settle var(--motion-light-settle) var(--ease-soft) both;
     }
-    .ambient-light[data-light-visible] .ambient-light__glint { animation-play-state: running; }
-    @keyframes ambient-lustre { to { stroke-dashoffset: -100; } }
+    @keyframes ambient-settle { to { stroke-dashoffset: -27; } }
   }
 
   @media (forced-colors: active) {

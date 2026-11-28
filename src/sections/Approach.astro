@@ -33,7 +33,7 @@ const principles = [
 <section class="approach" id="enfoque" tabindex="-1" aria-labelledby="approach-title">
   <AmbientLight profile="rise" side="end" tone="forest" />
   <div class="container approach-inner">
-    <header class="approach-heading" data-reveal="heading">
+    <header class="approach-heading" data-reveal="approach">
       <Image class="approach-sprig" src={oliveSprig} alt="" aria-hidden="true"
         width={256} widths={[48, 96, 160, 256]}
         sizes="clamp(28px, 7vw, 112px)" format="webp" />
@@ -48,7 +48,7 @@ const principles = [
     </header>
 
     <div class="approach-layout">
-      <picture class="approach-portrait" data-reveal="frame">
+      <picture class="approach-portrait" data-reveal="portrait">
         <source media="(max-width: 767px)" srcset={mobilePortrait.src} />
         <Image
           data-reveal-image
@@ -69,7 +69,7 @@ const principles = [
       </div>
 
       {principles.map(({ id, title, description, tabletDescription }) => (
-        <article class={`approach-principle approach-principle--${id} liquid-glass liquid-glass--forest-panel`} data-reveal="quiet">
+        <article class={`approach-principle approach-principle--${id} liquid-glass liquid-glass--forest-panel`}>
           <div class="approach-principle-heading">
             <h3><span>{title[0]}</span>{' '}{title[1]}</h3>
             <span class="approach-principle-icon pictogram-medallion liquid-glass liquid-glass--forest-panel liquid-glass--lens">

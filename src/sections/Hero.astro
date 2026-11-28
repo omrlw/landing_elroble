@@ -29,6 +29,34 @@ const credentials = [
 ---
 
 <section class="opening-hero" aria-labelledby="opening-title">
+  <script is:inline>
+    (() => {
+      const opening = document.currentScript?.parentElement;
+      const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+      const navigation = performance.getEntriesByType('navigation')[0];
+      if (!opening || !motion.matches || window.scrollY > 24 || navigation?.type === 'back_forward'
+        || (location.hash && location.hash !== '#inicio')) return;
+
+      const events = new AbortController();
+      const { signal } = events;
+      const finish = () => {
+        opening.removeAttribute('data-opening-motion');
+        events.abort();
+      };
+
+      opening.setAttribute('data-opening-motion', '');
+      opening.addEventListener('animationend', (event) => {
+        if (event.target.id === 'hero-gallery-photos') finish();
+      }, { signal });
+      opening.addEventListener('focusin', finish, { signal });
+      opening.addEventListener('pointerdown', finish, { signal });
+      motion.addEventListener('change', finish, { signal });
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 24) finish();
+      }, { passive: true, signal });
+      window.addEventListener('pagehide', finish, { signal });
+    })();
+  </script>
   <span class="opening-hero__waves" aria-hidden="true">
     <canvas class="opening-hero__light"></canvas>
   </span>
@@ -72,7 +100,7 @@ const credentials = [
             <span data-gallery-mark aria-hidden="true"></span>
           </label>
         ))}
-        <GalleryPlayback controls="hero-gallery-photos" subject="carrusel y fondo" />
+        <GalleryPlayback controls="hero-gallery-photos hero-credentials" subject="carrusel y movimiento de portada" />
       </fieldset>
     </div>
 
@@ -113,30 +141,45 @@ const credentials = [
 </section>
 
 <script>
+  import { duration } from '../motion/gsap';
   import { setupRadioGallery } from '../scripts/gallery';
-  import { setupHeroLight } from '../scripts/hero-light';
   import { phoneLayoutQuery, reducedMotion } from '../scripts/media';
 
   const media = document.querySelector<HTMLElement>('.hero-media');
   if (media) setupRadioGallery(media);
 
-  const light = document.querySelector<HTMLCanvasElement>('.opening-hero__light');
-  const lightLayer = light?.parentElement;
-  const heroSection = lightLayer?.parentElement;
-  if (light && lightLayer && heroSection) setupHeroLight(light, lightLayer, heroSection);
-
   const credentials = document.querySelector<HTMLElement>('#hero-credentials');
-  if (credentials) {
-    const manualScroll = matchMedia(`${phoneLayoutQuery} and ${reducedMotion.media}`);
-    const syncFocus = () => {
-      if (manualScroll.matches) credentials.tabIndex = 0;
+  const track = credentials?.querySelector<HTMLElement>('.credentials-track');
+  const playback = media?.querySelector<HTMLButtonElement>('[data-gallery-playback]');
+  const promo = document.querySelector<HTMLElement>('[data-first-visit]');
+
+  if (credentials && track && playback) {
+    const phone = matchMedia(phoneLayoutQuery);
+    const events = new AbortController();
+    const { signal } = events;
+    const syncPlayback = () => {
+      const paused = playback.hasAttribute('data-playback-paused');
+      const loop = phone.matches && !paused && !reducedMotion.matches && !playback.hidden;
+      const wasLooping = credentials.hasAttribute('data-credentials-loop');
+      const transform = wasLooping && !loop ? getComputedStyle(track).transform : 'none';
+
+      credentials.toggleAttribute('data-credentials-loop', loop);
+      promo?.toggleAttribute('data-visit-motion-paused', paused);
+      if (phone.matches && !loop) credentials.tabIndex = 0;
       else credentials.removeAttribute('tabindex');
+      if (transform !== 'none') credentials.scrollLeft = -new DOMMatrixReadOnly(transform).m41;
     };
-    manualScroll.addEventListener('change', syncFocus);
-    syncFocus();
+    const observer = new MutationObserver(syncPlayback);
+    observer.observe(playback, { attributeFilter: ['data-playback-paused', 'hidden'] });
+    phone.addEventListener('change', syncPlayback, { signal });
+    reducedMotion.addEventListener('change', syncPlayback, { signal });
+    syncPlayback();
+    if (import.meta.hot) import.meta.hot.dispose(() => {
+      observer.disconnect();
+      events.abort();
+    });
   }
 
-  const promo = document.querySelector<HTMLElement>('[data-first-visit]');
   const promoOrigin = document.querySelector<HTMLElement>('[data-first-visit-origin]');
   const header = document.querySelector<HTMLElement>('[data-site-header]');
   const promoDock = header?.querySelector<HTMLElement>('[data-first-visit-dock]');
@@ -148,6 +191,11 @@ const credentials = [
     const phone = matchMedia(phoneLayoutQuery);
     let pendingFrame = 0;
     let placement: Animation | undefined;
+    const disposePlacement = () => {
+      listeners.abort();
+      cancelAnimationFrame(pendingFrame);
+      placement?.cancel();
+    };
 
     const updatePlacement = (animate: boolean) => {
       if (!promoOrigin || !header) return;
@@ -157,7 +205,7 @@ const credentials = [
       const destination = docked && phone.matches && promoDock ? promoDock : promoOrigin;
       if (docked === promo.hasAttribute('data-docked') && promo.parentElement === destination) return;
 
-      const previous = promo.getBoundingClientRect();
+      const previous = animate && !reducedMotion.matches ? promo.getBoundingClientRect() : undefined;
       placement?.cancel();
       promo.toggleAttribute('data-docked', docked);
       promo.toggleAttribute('data-header-dock', destination === promoDock);
@@ -166,7 +214,7 @@ const credentials = [
         destination.append(promo);
         if (focused instanceof HTMLElement && promo.contains(focused)) focused.focus({ preventScroll: true });
       }
-      if (!animate || reducedMotion.matches) return;
+      if (!previous) return;
 
       const next = promo.getBoundingClientRect();
       const distance = previous.top - next.top;
@@ -178,7 +226,7 @@ const credentials = [
           opacity: Math.abs(distance) < next.height ? 1 : .75,
         },
         { transform: 'none', opacity: 1 },
-      ], { duration: 280, easing: 'cubic-bezier(.22, .66, .2, 1)' });
+      ], { duration: duration.panel * 1000, easing: 'cubic-bezier(.22, .66, .2, 1)' });
     };
 
     const schedulePlacement = () => {
@@ -204,13 +252,12 @@ const credentials = [
           const target = promo.hasAttribute('data-docked') ? '.site-header__brand' : '.opening-hero__discover';
           document.querySelector<HTMLAnchorElement>(target)?.focus({ preventScroll: true });
         }
-        listeners.abort();
-        cancelAnimationFrame(pendingFrame);
-        placement?.cancel();
+        disposePlacement();
         promo.inert = true;
         promo.hidden = true;
-      }, { once: true });
+      }, { once: true, signal: listeners.signal });
     }
+    if (import.meta.hot) import.meta.hot.dispose(disposePlacement);
   }
 </script>
 
@@ -293,6 +340,29 @@ const credentials = [
   .opening-hero h1 em { color: var(--color-oak); }
   .opening-hero__intro { display: grid; justify-items: start; gap: clamp(1rem, .58rem + 1.2vw, 2rem); color: var(--color-text); }
   .opening-hero__intro p { max-inline-size: 65ch; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .opening-hero[data-opening-motion] h1 > :is(span, em) {
+      animation: opening-title var(--motion-title) var(--ease-soft) both;
+    }
+    .opening-hero[data-opening-motion] h1 > em { animation-delay: var(--motion-beat); }
+    .opening-hero[data-opening-motion] .opening-hero__intro > p {
+      animation: opening-copy var(--motion-reveal) var(--ease-soft) calc(2 * var(--motion-beat)) both;
+    }
+    .opening-hero[data-opening-motion] .hero-media__photos {
+      animation: opening-photo var(--motion-scene) var(--ease-in-out) calc(1.5 * var(--motion-beat)) both;
+    }
+    @keyframes opening-title {
+      from { translate: 0 clamp(1.5rem, 3vw, 2.75rem); clip-path: var(--motion-title-closed); }
+      to { translate: 0; clip-path: var(--motion-title-open); }
+    }
+    @keyframes opening-copy {
+      from { translate: 0 .875rem; opacity: 0; }
+    }
+    @keyframes opening-photo {
+      from { scale: 1.085; opacity: .78; }
+    }
+  }
 
   .hero-media {
     grid-area: photo;
@@ -467,9 +537,9 @@ const credentials = [
         linear-gradient(106deg, rgb(0 0 0 / .34) 8%, black 47% 60%, rgb(0 0 0 / .40) 90%);
       mask-size: 100% 100%, 185% 100%;
       mask-composite: intersect;
-      animation: hero-light-glint 6.5s ease-in-out infinite alternate;
+      animation: hero-light-glint var(--motion-light-settle) var(--ease-soft) both;
     }
-    .opening-hero__waves[data-wave-fallback]::after { animation-direction: alternate-reverse; }
+    .opening-hero__waves[data-wave-fallback]::after { animation-direction: reverse; }
     .opening-hero__waves[data-wave-idle]::before,
     .opening-hero__waves[data-wave-idle]::after {
       animation-play-state: paused;
@@ -483,6 +553,7 @@ const credentials = [
       transition: rotate var(--motion-state) var(--ease-soft);
     }
     .first-visit:focus-within .first-visit__leaf { animation-play-state: paused; }
+    .first-visit[data-visit-motion-paused] .first-visit__leaf { animation-play-state: paused; }
     .first-visit__link:focus-visible .first-visit__leaf { rotate: -18deg; }
     @media (hover: hover) and (pointer: fine) {
       .first-visit:hover .first-visit__leaf { animation-play-state: paused; }
@@ -552,12 +623,12 @@ const credentials = [
   }
 
   @media (width < 40rem) and (prefers-reduced-motion: no-preference) {
-    .credentials-viewport {
+    .credentials-viewport[data-credentials-loop] {
       overflow: clip;
       mask-image: linear-gradient(90deg, transparent, black .625rem, black calc(100% - .625rem), transparent);
     }
-    .credentials-track ul[aria-hidden='true'] { display: flex; }
-    .credentials-track { animation: credentials-loop 28s linear infinite; }
+    [data-credentials-loop] .credentials-track ul[aria-hidden='true'] { display: flex; }
+    [data-credentials-loop] .credentials-track { animation: credentials-loop 28s linear infinite; }
     @keyframes credentials-loop {
       to { transform: translateX(-50%); }
     }

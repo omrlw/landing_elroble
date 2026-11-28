@@ -1,7 +1,17 @@
 import { createPagination } from './pagination';
 import { setupAutoAdvance } from './autoplay';
 import { phoneLayoutQuery, reducedMotion } from './media';
-import { duration, gsap } from '../motion/gsap';
+import { duration, ease, gsap } from '../motion/gsap';
+
+function gallerySignal() {
+  const events = new AbortController();
+  const dispose = () => events.abort();
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) dispose();
+  }, { signal: events.signal });
+  if (import.meta.hot) import.meta.hot.dispose(dispose);
+  return events.signal;
+}
 
 function decodePhotos(images: HTMLImageElement[]) {
   if (!images.length) return false;
@@ -20,13 +30,14 @@ export function setupRadioGallery(root: HTMLElement, onSelect?: (index: number) 
   const controls = [...root.querySelectorAll<HTMLInputElement>('[data-gallery-control]')];
   const scenes = [...surface.querySelectorAll<HTMLElement>('[data-photo-scene]')];
   if (controls.length < 2 || scenes.length !== controls.length) return;
+  const signal = gallerySignal();
 
   const copies = [...root.querySelectorAll<HTMLElement>('.gallery-single__copy')];
   const phone = copies.length === scenes.length ? matchMedia(phoneLayoutQuery) : undefined;
   const showCopy = (current: number) => {
     copies.forEach((copy, index) => copy.toggleAttribute('data-gallery-copy-current', index === current));
   };
-  const pagination = createPagination(root.querySelector<HTMLElement>('[data-gallery-pagination]'));
+  const pagination = createPagination(root.querySelector<HTMLElement>('[data-gallery-pagination]'), signal);
   let selected = Math.max(0, controls.findIndex((control) => control.checked));
   let requested = selected;
   let nextAutomatic = selected;
@@ -118,17 +129,15 @@ export function setupRadioGallery(root: HTMLElement, onSelect?: (index: number) 
     const tiles = [...scene.querySelectorAll<HTMLElement>('[data-gallery-tile]')]
       .filter((tile) => tile.getClientRects().length);
     const length = stillPlaying ? duration.scene : duration.reveal;
-    const stagger = tiles.length > 1 ? .045 : 0;
+    const layers = tiles.length ? tiles : [scene];
 
-    timeline.fromTo(tiles.length ? tiles : scene, { opacity: 0 }, {
-      opacity: 1, duration: length, stagger, ease: 'sine.inOut',
-    }, 0);
-
-    if (tiles.length) {
-      timeline.fromTo(images, { scale: 1.045 }, {
-        scale: 1, duration: length, stagger, ease: 'power2.out',
-      }, 0);
-    }
+    layers.forEach((layer, position) => {
+      const offset = Math.min(position * .045, .135);
+      timeline.fromTo(layer, { opacity: 0 }, {
+        opacity: 1, duration: length - offset, ease: 'sine.inOut',
+      }, offset);
+    });
+    timeline.fromTo(images[0], { scale: 1.03 }, { scale: 1, duration: length, ease: ease.settle }, 0);
     if (outgoingCopy) {
       // Replace the caption when the incoming photo reaches half opacity.
       const midpoint = length / 2;
@@ -141,25 +150,26 @@ export function setupRadioGallery(root: HTMLElement, onSelect?: (index: number) 
   const restart = setupAutoAdvance(surface, root, (stillPlaying) => {
     nextAutomatic = wrap(nextAutomatic + 1);
     return select(nextAutomatic, stillPlaying);
-  });
+  }, signal);
   const selectManually = (index: number) => {
+    if (signal.aborted) return;
     restart();
     void select(index);
   };
 
   controls.forEach((control, index) => {
-    control.addEventListener('change', () => selectManually(index));
-    control.addEventListener('focus', warmNeighbors);
+    control.addEventListener('change', () => selectManually(index), { signal });
+    control.addEventListener('focus', warmNeighbors, { signal });
   });
-  surface.addEventListener('pointerenter', warmNeighbors);
-  surface.addEventListener('dragstart', (event) => event.preventDefault());
+  surface.addEventListener('pointerenter', warmNeighbors, { signal });
+  surface.addEventListener('dragstart', (event) => event.preventDefault(), { signal });
 
   surface.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest('a, button, label, input')) return;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
     warmNeighbors();
-  });
+  }, { signal });
 
   surface.addEventListener('pointermove', (event) => {
     if (!gesture || event.pointerId !== gesture.id) return;
@@ -178,7 +188,7 @@ export function setupRadioGallery(root: HTMLElement, onSelect?: (index: number) 
       const offset = Math.max(-24, Math.min(24, x * .22));
       surface.style.setProperty('--scene-displacement', `${offset}px`);
     }
-  });
+  }, { signal });
 
   const clearGesture = () => {
     gesture = undefined;
@@ -192,41 +202,50 @@ export function setupRadioGallery(root: HTMLElement, onSelect?: (index: number) 
     const advance = gesture.dragging && Math.abs(distance) >= 35;
     clearGesture();
     if (advance) selectManually(wrap(requested + direction));
-  });
-  surface.addEventListener('pointercancel', clearGesture);
-  surface.addEventListener('lostpointercapture', (event) => { if (event.target === surface) clearGesture(); });
-  surface.addEventListener('pointerleave', () => { if (!gesture?.dragging) clearGesture(); });
+  }, { signal });
+  surface.addEventListener('pointercancel', clearGesture, { signal });
+  surface.addEventListener('lostpointercapture', (event) => { if (event.target === surface) clearGesture(); }, { signal });
+  surface.addEventListener('pointerleave', () => { if (!gesture?.dragging) clearGesture(); }, { signal });
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
       clearGesture();
       transition?.finish();
     }
-  });
+  }, { signal });
 
   setCurrent(selected);
   showCopy(selected);
   root.setAttribute('data-gallery-ready', '');
   const preload = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
-    warmNeighbors();
+    const leading = photos[selected][0];
+    if (leading && !leading.complete) leading.addEventListener('load', warmNeighbors, { once: true, signal });
+    else warmNeighbors();
     preload.disconnect();
   }, { rootMargin: '160px' });
   preload.observe(surface);
+  signal.addEventListener('abort', () => {
+    preload.disconnect();
+    version++;
+    if (staged) delete staged.dataset.photoState;
+    transition?.finish();
+    clearGesture();
+  }, { once: true });
   return selectManually;
 }
 
-function addTrackDrag(track: HTMLElement, getStops: () => number[]) {
+function addTrackDrag(track: HTMLElement, getStops: () => number[], signal: AbortSignal) {
   let press: { id: number; x: number; left: number; last: number; time: number; speed: number; dragging: boolean } | undefined;
   let suppressClick = false;
 
   track.setAttribute('data-drag-track', '');
-  track.addEventListener('dragstart', (event) => event.preventDefault());
+  track.addEventListener('dragstart', (event) => event.preventDefault(), { signal });
 
   track.addEventListener('pointerdown', (event) => {
     if (event.pointerType !== 'mouse' || event.button !== 0 || track.scrollWidth <= track.clientWidth) return;
     suppressClick = false;
     press = { id: event.pointerId, x: event.clientX, left: track.scrollLeft, last: event.clientX, time: event.timeStamp, speed: 0, dragging: false };
-  });
+  }, { signal });
 
   track.addEventListener('pointermove', (event) => {
     if (!press || press.id !== event.pointerId) return;
@@ -243,7 +262,7 @@ function addTrackDrag(track: HTMLElement, getStops: () => number[]) {
     press.last = event.clientX;
     press.time = event.timeStamp;
     track.scrollLeft = press.left - distance;
-  });
+  }, { signal });
 
   const finish = (event: PointerEvent) => {
     if (!press || press.id !== event.pointerId) return;
@@ -260,16 +279,16 @@ function addTrackDrag(track: HTMLElement, getStops: () => number[]) {
     track.scrollTo({ left: stop, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
   };
 
-  track.addEventListener('pointerup', finish);
-  track.addEventListener('pointercancel', finish);
-  track.addEventListener('lostpointercapture', finish);
-  track.addEventListener('pointerleave', () => { if (!press?.dragging) press = undefined; });
+  track.addEventListener('pointerup', finish, { signal });
+  track.addEventListener('pointercancel', finish, { signal });
+  track.addEventListener('lostpointercapture', finish, { signal });
+  track.addEventListener('pointerleave', () => { if (!press?.dragging) press = undefined; }, { signal });
   track.addEventListener('click', (event) => {
     if (!suppressClick || event.detail === 0) return;
     suppressClick = false;
     event.preventDefault();
     event.stopImmediatePropagation();
-  }, true);
+  }, { capture: true, signal });
 }
 
 function snapPositions(slides: readonly HTMLElement[], end: number) {
@@ -288,9 +307,10 @@ interface TrackOptions {
 }
 
 export function setupSnapTrack(track: HTMLElement, buttons: HTMLButtonElement[], { playbackArea, pageCount, readingTime }: TrackOptions) {
+  const signal = gallerySignal();
   const slides = [...track.children].filter((node): node is HTMLElement => node instanceof HTMLElement);
   const rail = buttons[0]?.parentElement ?? null;
-  const pagination = createPagination(rail);
+  const pagination = createPagination(rail, signal);
   let stops = [0];
   let pages = [0];
   let active = 0;
@@ -339,17 +359,17 @@ export function setupSnapTrack(track: HTMLElement, buttons: HTMLButtonElement[],
     if (active === 0) direction = 1;
     if (active === pages.length - 1) direction = -1;
     goTo(active + direction);
-  }, readingTime);
+  }, signal, readingTime);
 
   const goManually = (index: number) => {
     restart();
     goTo(index);
   };
-  buttons.forEach((button, index) => button.addEventListener('click', () => goManually(index)));
-  track.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(reflect); }, { passive: true });
+  buttons.forEach((button, index) => button.addEventListener('click', () => goManually(index), { signal }));
+  track.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(reflect); }, { passive: true, signal });
   const interrupt = () => { pending = undefined; };
-  track.addEventListener('pointerdown', interrupt);
-  track.addEventListener('wheel', interrupt, { passive: true });
+  track.addEventListener('pointerdown', interrupt, { signal });
+  track.addEventListener('wheel', interrupt, { passive: true, signal });
   track.addEventListener('keydown', (event) => {
     if (event.target !== track || pages.length < 2) return;
     const current = pending?.index ?? active;
@@ -363,10 +383,19 @@ export function setupSnapTrack(track: HTMLElement, buttons: HTMLButtonElement[],
     if (destination === undefined) return;
     event.preventDefault();
     goManually(destination);
-  });
+  }, { signal });
 
-  addTrackDrag(track, () => stops);
-  new ResizeObserver(measure).observe(track);
-  reducedMotion.addEventListener('change', measure);
+  addTrackDrag(track, () => stops, signal);
+  const resize = new ResizeObserver(measure);
+  resize.observe(track);
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches && pending) track.scrollTo({ left: pending.left, behavior: 'instant' });
+    measure();
+  }, { signal });
+  signal.addEventListener('abort', () => {
+    resize.disconnect();
+    cancelAnimationFrame(frame);
+    track.removeAttribute('data-track-dragging');
+  }, { once: true });
   measure();
 }

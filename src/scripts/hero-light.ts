@@ -1,4 +1,6 @@
-import { reducedMotion } from './media';
+import { gsap } from '../motion/gsap';
+import { createLightDrift } from '../motion/light-drift';
+import { finePointerQuery, reducedMotion } from './media';
 import { createLightProgram, setLightColor } from './light-gl';
 import { lightRimFragment } from './light-rim';
 
@@ -8,6 +10,7 @@ const vertexSource = `
   uniform vec4 lens;
   uniform vec2 pointer;
   uniform float time;
+  uniform float scrollPhase;
   uniform float mirror;
   uniform float leftOffset;
   varying mediump vec3 light;
@@ -15,7 +18,7 @@ const vertexSource = `
   void main() {
     float t = rim.x;
     vec2 localPointer = vec2(mix(pointer.x, -pointer.x, mirror), pointer.y);
-    float sweep = t * 4.3 - time * 0.94 + localPointer.x * 0.36 - mirror * 1.0;
+    float sweep = t * 4.3 - time * 0.94 + scrollPhase + localPointer.x * 0.36 - mirror * 1.0;
     float glint = smoothstep(-0.28, 0.94, cos(sweep));
     float flex = sin(t * 2.35 - time * 0.76);
     float fade = smoothstep(0.0, 0.18, t) * (1.0 - smoothstep(0.67, 1.0, t));
@@ -46,7 +49,11 @@ function createRenderer(canvas: HTMLCanvasElement) {
 
   const program = createLightProgram(gl, vertexSource, lightRimFragment);
   const vertices = gl.createBuffer();
-  if (!program || !vertices) return;
+  if (!program || !vertices) {
+    gl.deleteProgram(program ?? null);
+    gl.deleteBuffer(vertices);
+    return;
+  }
 
   const segments = 56;
   const vertexCount = (segments + 1) * 2;
@@ -67,6 +74,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
   const lens = gl.getUniformLocation(program, 'lens');
   const pointer = gl.getUniformLocation(program, 'pointer');
   const time = gl.getUniformLocation(program, 'time');
+  const scrollPhase = gl.getUniformLocation(program, 'scrollPhase');
   const mirror = gl.getUniformLocation(program, 'mirror');
   const leftOffset = gl.getUniformLocation(program, 'leftOffset');
   const palette = getComputedStyle(canvas);
@@ -92,14 +100,19 @@ function createRenderer(canvas: HTMLCanvasElement) {
       gl.uniform4f(lens, width - parseFloat(edge.right) - radiusX, top + radiusY, radiusX, radiusY);
       gl.uniform1f(leftOffset, reflectedTop - top);
     },
-    draw(seconds: number, x: number, y: number) {
+    draw(seconds: number, phase: number, x: number, y: number) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(time, seconds);
+      gl.uniform1f(scrollPhase, phase);
       gl.uniform2f(pointer, x, y);
       gl.uniform1f(mirror, 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, vertexCount);
       gl.uniform1f(mirror, 1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, vertexCount);
+    },
+    dispose() {
+      gl.deleteBuffer(vertices);
+      gl.deleteProgram(program);
     },
   };
 }
@@ -107,12 +120,18 @@ function createRenderer(canvas: HTMLCanvasElement) {
 export function setupHeroLight(canvas: HTMLCanvasElement, waves: HTMLElement, hero: HTMLElement) {
   const playback = hero.querySelector('[data-gallery-playback]');
   const forcedColors = matchMedia('(forced-colors: active)');
+  const pointer = matchMedia(finePointerQuery);
+  const drift = createLightDrift();
+  const events = new AbortController();
+  const { signal } = events;
   let renderer: ReturnType<typeof createRenderer>;
+  let ready = false;
+  let startFrame = 0;
+  let gain = 1;
   let visible = false;
   let resized = true;
-  let frame = 0;
+  let ticking = false;
   let lastDraw = 0;
-  let time = 0;
   let x = 0;
   let y = 0;
   let targetX = 0;
@@ -121,8 +140,10 @@ export function setupHeroLight(canvas: HTMLCanvasElement, waves: HTMLElement, he
   let pendingPointer: PointerEvent | undefined;
   const staticLight = () => reducedMotion.matches || forcedColors.matches;
   const paused = () => playback?.hasAttribute('data-playback-paused');
+  const idle = () => !ready || staticLight() || !visible || document.hidden || Boolean(paused()) || gain <= .002;
+  const pointerMoving = () => Boolean(pendingPointer) || Math.abs(targetX - x) + Math.abs(targetY - y) > .002;
 
-  const draw = () => {
+  const paint = () => {
     if (!renderer) return;
     if (resized) {
       const { left, top, width, height } = canvas.getBoundingClientRect();
@@ -131,81 +152,149 @@ export function setupHeroLight(canvas: HTMLCanvasElement, waves: HTMLElement, he
       renderer.resize(waves, width, height);
       resized = false;
     }
-    renderer.draw(time, x, y);
+    renderer.draw(drift.phase / .94, drift.scrollPhase, x, y);
     if (!waves.hasAttribute('data-wave-rendered')) waves.setAttribute('data-wave-rendered', '');
   };
 
   const animate = (now: number) => {
-    frame = requestAnimationFrame(animate);
-    if (now - lastDraw < 1000 / 60 - 1) return;
-    const step = Math.min((now - lastDraw) / 1000, 0.065);
+    const elapsed = now - lastDraw;
+    const rate = pointer.matches ? (pointerMoving() ? 60 : 30) : 24;
+    if (elapsed < 1 / rate - .001) return;
+    const step = Math.min(elapsed, .065);
     lastDraw = now;
-    time += step;
+    drift.advance(step);
     if (pendingPointer && bounds) {
       const { left, top, width, height } = bounds;
       targetX = Math.max(-1, Math.min(1, (pendingPointer.pageX - left) / width * 2 - 1));
       targetY = Math.max(-1, Math.min(1, (pendingPointer.pageY - top) / height * 2 - 1));
       pendingPointer = undefined;
     }
-    x += (targetX - x) * step * 2.5;
-    y += (targetY - y) * step * 2.5;
-    draw();
+    const blend = 1 - Math.exp(-2.5 * step);
+    x += (targetX - x) * blend;
+    y += (targetY - y) * blend;
+    if (!pointerMoving()) {
+      x = targetX;
+      y = targetY;
+    }
+    paint();
+    if (!drift.active && !pointerMoving()) stop();
+  };
+
+  const stop = () => {
+    if (!ticking) return;
+    gsap.ticker.remove(animate);
+    ticking = false;
   };
 
   const sync = () => {
     const fixed = staticLight();
-    const idle = fixed || !visible || document.hidden || Boolean(paused());
-    waves.toggleAttribute('data-wave-idle', idle);
+    const resting = idle();
+    waves.toggleAttribute('data-wave-idle', resting);
     if (fixed) waves.removeAttribute('data-wave-rendered');
-    if (idle) {
-      cancelAnimationFrame(frame);
-      frame = 0;
+    if (resting) {
+      stop();
       return;
     }
-    if (waves.hasAttribute('data-wave-fallback') || frame) return;
+    if (waves.hasAttribute('data-wave-fallback')) return;
     renderer ??= createRenderer(canvas);
     if (!renderer) {
       waves.setAttribute('data-wave-fallback', '');
       return;
     }
-    draw();
-    lastDraw = performance.now();
-    frame = requestAnimationFrame(animate);
+    if (resized || !waves.hasAttribute('data-wave-rendered')) paint();
+    if (!ticking && (drift.active || pointerMoving())) {
+      lastDraw = gsap.ticker.time;
+      ticking = true;
+      gsap.ticker.add(animate);
+    }
   };
 
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
-    cancelAnimationFrame(frame);
-    frame = 0;
+    stop();
     renderer = undefined;
     resized = true;
     waves.removeAttribute('data-wave-rendered');
     waves.setAttribute('data-wave-fallback', '');
-  });
+  }, { signal });
   canvas.addEventListener('webglcontextrestored', () => {
     waves.removeAttribute('data-wave-fallback');
+    drift.wake();
     sync();
-  });
+  }, { signal });
   hero.addEventListener('pointermove', (event) => {
-    if (frame && event.pointerType !== 'touch') pendingPointer = event;
-  }, { passive: true });
+    if (idle() || !renderer || !pointer.matches || event.pointerType === 'touch') return;
+    pendingPointer = event;
+    drift.wake();
+    sync();
+  }, { passive: true, signal });
   hero.addEventListener('pointerleave', () => {
     pendingPointer = undefined;
     targetX = 0;
     targetY = 0;
-  });
-  if (playback) {
-    new MutationObserver(sync).observe(playback, { attributeFilter: ['data-playback-paused'] });
-  }
-  new ResizeObserver(() => {
-    resized = true;
-    if (visible && paused() && !staticLight()) draw();
-  }).observe(canvas);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
     sync();
-  }).observe(canvas);
-  reducedMotion.addEventListener('change', sync);
-  forcedColors.addEventListener('change', sync);
-  document.addEventListener('visibilitychange', sync);
+  }, { signal });
+  const playbackObserver = new MutationObserver(() => {
+    if (!paused()) drift.wake();
+    sync();
+  });
+  if (playback) playbackObserver.observe(playback, { attributeFilter: ['data-playback-paused'] });
+  const resize = new ResizeObserver(() => {
+    resized = true;
+    if (visible && paused() && !staticLight()) paint();
+    else sync();
+  });
+  resize.observe(canvas);
+  const intersection = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) drift.wake();
+    sync();
+  });
+  intersection.observe(canvas);
+  reducedMotion.addEventListener('change', sync, { signal });
+  forcedColors.addEventListener('change', sync, { signal });
+  document.addEventListener('visibilitychange', sync, { signal });
+
+  // Let the priority photo paint before compiling the decorative shader.
+  const photo = hero.querySelector<HTMLImageElement>('.hero-media__scene img');
+  const startAfterPaint = () => {
+    startFrame = requestAnimationFrame(() => {
+      startFrame = requestAnimationFrame(() => {
+        ready = true;
+        sync();
+      });
+    });
+  };
+  if (photo && !photo.complete) {
+    photo.addEventListener('load', startAfterPaint, { once: true, signal });
+    photo.addEventListener('error', startAfterPaint, { once: true, signal });
+  } else startAfterPaint();
+
+  return {
+    setGain(value: number) {
+      if (Math.abs(value - gain) < .001) return;
+      const previouslyVisible = gain > .002;
+      gain = value;
+      waves.style.opacity = gain === 1 ? '' : gain.toFixed(3);
+      if (previouslyVisible !== (gain > .002)) sync();
+    },
+    scroll(delta: number) {
+      if (idle() || !renderer) return;
+      drift.wake(delta);
+      sync();
+    },
+    dispose() {
+      stop();
+      cancelAnimationFrame(startFrame);
+      events.abort();
+      playbackObserver.disconnect();
+      resize.disconnect();
+      intersection.disconnect();
+      renderer?.dispose();
+      waves.removeAttribute('data-wave-rendered');
+      waves.removeAttribute('data-wave-idle');
+      waves.removeAttribute('data-wave-fallback');
+      waves.style.removeProperty('opacity');
+    },
+  };
 }

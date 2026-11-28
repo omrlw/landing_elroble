@@ -4,6 +4,7 @@ function watchGalleryPlayback(
   surface: HTMLElement,
   area: HTMLElement,
   update: (playing: boolean) => void,
+  signal: AbortSignal,
 ) {
   const button = area.querySelector<HTMLButtonElement>('[data-gallery-playback]');
   if (!button) return;
@@ -16,6 +17,7 @@ function watchGalleryPlayback(
   let playing = false;
 
   const sync = () => {
+    if (signal.aborted) return;
     const focused = document.activeElement;
     const usingKeyboard = focused !== button && area.contains(focused) && focused?.matches(':focus-visible');
     const dialogOpen = area.querySelector('dialog:is(:popover-open, [open])');
@@ -36,46 +38,48 @@ function watchGalleryPlayback(
   button.addEventListener('click', () => {
     enabled = !enabled;
     reflect();
-  });
+  }, { signal });
   area.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch' || hovering) return;
     hovering = true;
     sync();
-  });
+  }, { signal });
   area.addEventListener('pointerleave', (event) => {
     if (event.pointerType === 'touch') return;
     hovering = false;
     sync();
-  });
+  }, { signal });
   area.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary) return;
     pointer = event.pointerId;
     sync();
-  });
+  }, { signal });
   const release = (event: PointerEvent) => {
     if (event.pointerId !== pointer) return;
     pointer = undefined;
     sync();
   };
-  window.addEventListener('pointerup', release);
-  window.addEventListener('pointercancel', release);
+  window.addEventListener('pointerup', release, { signal });
+  window.addEventListener('pointercancel', release, { signal });
   window.addEventListener('blur', () => {
     pointer = undefined;
     hovering = false;
     sync();
-  });
-  area.addEventListener('focusin', sync);
-  area.addEventListener('focusout', () => queueMicrotask(sync));
+  }, { signal });
+  area.addEventListener('focusin', sync, { signal });
+  area.addEventListener('focusout', () => queueMicrotask(sync), { signal });
   for (const dialog of area.querySelectorAll('dialog')) {
-    dialog.addEventListener('toggle', sync);
-    dialog.addEventListener('close', sync);
+    dialog.addEventListener('toggle', sync, { signal });
+    dialog.addEventListener('close', sync, { signal });
   }
-  document.addEventListener('visibilitychange', sync);
-  reducedMotion.addEventListener('change', reflect);
-  new IntersectionObserver(([entry]) => {
+  document.addEventListener('visibilitychange', sync, { signal });
+  reducedMotion.addEventListener('change', reflect, { signal });
+  const observer = new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .25;
     sync();
-  }, { threshold: .25, rootMargin: '-72px 0px 0px' }).observe(surface);
+  }, { threshold: .25, rootMargin: '-72px 0px 0px' });
+  observer.observe(surface);
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   reflect();
 }
 
@@ -83,6 +87,7 @@ export function setupAutoAdvance(
   surface: HTMLElement,
   area: HTMLElement,
   advance: (stillPlaying: () => boolean) => void | Promise<void>,
+  signal: AbortSignal,
   delay = 7500,
 ) {
   let playing = false;
@@ -93,7 +98,7 @@ export function setupAutoAdvance(
   const restart = () => {
     const version = ++revision;
     clearTimeout(timer);
-    if (!playing || advancing) return;
+    if (signal.aborted || !playing || advancing) return;
     timer = window.setTimeout(async () => {
       advancing = true;
       try {
@@ -108,6 +113,7 @@ export function setupAutoAdvance(
   watchGalleryPlayback(surface, area, (active) => {
     playing = active;
     restart();
-  });
+  }, signal);
+  signal.addEventListener('abort', restart, { once: true });
   return restart;
 }
