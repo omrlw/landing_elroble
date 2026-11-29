@@ -76,9 +76,9 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
             <div class="container story__composition">
               {scene.key === 'table' && <AmbientLight profile="portrait" side="end" tone="forest" />}
               <div class="story__copy" data-story-copy data-reveal="story-heading">
-                <div class="story__botany" aria-hidden="true">
+                <div class="story__botany" aria-hidden="true" data-motion-part>
                   <span class:list={['story__glass liquid-glass liquid-glass--lens',
-                    scene.key === 'table' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']}></span>
+                    scene.key === 'table' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']} data-story-lens></span>
                   <Image class:list={['story__botanical', `story__botanical--${scene.botany}`]}
                     src={art.src} alt="" width={192} widths={[48, 64, 96, 144, 192, 256, 320].filter((width) => width <= art.src.width)}
                     sizes={`(width < 40rem) 40px, ${art.sizes}`} style={`--story-botanical-width: ${art.sizes}`}
@@ -87,7 +87,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
                 <Title id={titleId}>{scene.heading} <em>{scene.emphasis}</em></Title>
                 {scene.copy && <p>{scene.copy}</p>}
               </div>
-              <figure class="story__photo">
+              <figure class="story__photo" data-reveal="photo">
                 <div class="story__frame" data-story-frame>
                   <Image
                     src={scene.image}
@@ -102,7 +102,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
                   />
                 </div>
                 {index === 0 && (
-                  <div class="story__detail" aria-hidden="true" data-story-detail>
+                  <div class="story__detail" aria-hidden="true" data-story-detail data-motion-part>
                     <Image
                       src={hands}
                       alt=""
@@ -117,7 +117,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
                 )}
               </figure>
               {scene.key === 'table' && (
-                <div class="story__visit" id="historia-visita" data-story-visit tabindex="-1" role="group" aria-label="Visita a El Roble">
+                <div class="story__visit" id="historia-visita" data-story-visit data-reveal="card" tabindex="-1" role="group" aria-label="Visita a El Roble">
                   <p>Ven a conocer El Roble y conversemos sobre lo que necesita tu familia.</p>
                   <Cta variant="light" />
                 </div>
@@ -414,9 +414,8 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
   }
 
   [data-story-cinema] .story__scene--workshop {
-    --story-reveal: 100%;
     background: var(--color-cream);
-    clip-path: inset(var(--story-reveal) 0 0 round var(--story-panel-radius));
+    border-radius: var(--story-panel-radius);
   }
 
   [data-story-cinema] .story__scene--workshop .story__frame {
@@ -430,13 +429,6 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     align-content: end;
     align-items: end;
     column-gap: clamp(2rem, 4.2vw, 4.5rem);
-  }
-
-  [data-story-cinema] .story__scene--table {
-    --story-reveal-top: 58%;
-    --story-reveal-bottom: 32%;
-    --story-reveal-inline: 50%;
-    clip-path: inset(var(--story-reveal-top) var(--story-reveal-inline) var(--story-reveal-bottom) round var(--story-panel-radius));
   }
 
   @media (min-width: 40rem) {

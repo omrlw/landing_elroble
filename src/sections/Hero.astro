@@ -29,34 +29,6 @@ const credentials = [
 ---
 
 <section class="opening-hero" aria-labelledby="opening-title">
-  <script is:inline>
-    (() => {
-      const opening = document.currentScript?.parentElement;
-      const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-      const navigation = performance.getEntriesByType('navigation')[0];
-      if (!opening || !motion.matches || window.scrollY > 24 || navigation?.type === 'back_forward'
-        || (location.hash && location.hash !== '#inicio')) return;
-
-      const events = new AbortController();
-      const { signal } = events;
-      const finish = () => {
-        opening.removeAttribute('data-opening-motion');
-        events.abort();
-      };
-
-      opening.setAttribute('data-opening-motion', '');
-      opening.addEventListener('animationend', (event) => {
-        if (event.target.id === 'hero-gallery-photos') finish();
-      }, { signal });
-      opening.addEventListener('focusin', finish, { signal });
-      opening.addEventListener('pointerdown', finish, { signal });
-      motion.addEventListener('change', finish, { signal });
-      window.addEventListener('scroll', () => {
-        if (window.scrollY > 24) finish();
-      }, { passive: true, signal });
-      window.addEventListener('pagehide', finish, { signal });
-    })();
-  </script>
   <span class="opening-hero__waves" aria-hidden="true">
     <canvas class="opening-hero__light"></canvas>
   </span>
@@ -88,7 +60,7 @@ const credentials = [
       <div class="hero-media__shade" aria-hidden="true"></div>
       <Cta class="hero-media__tour" href="#recorrido" label="Ver el recorrido" variant="glass" />
       <div class="hero-media__experience liquid-glass liquid-glass--blur">
-        <p class="hero-media__year"><span>desde</span> <strong>{business.foundedYear}</strong></p>
+        <p class="hero-media__year"><span>desde</span> <strong data-motion-accent>{business.foundedYear}</strong></p>
         <p>Acompañando a personas mayores y sus familias.</p>
       </div>
       <fieldset class="gallery-pagination hero-media__paging" data-gallery-pagination>
@@ -111,7 +83,7 @@ const credentials = [
             width={128} widths={[64, 96, 128]} sizes="(min-width: 80rem) 64px, 52px" format="webp" />
           <span class="first-visit__copy">
             <span><span class="sr-only">Agendar </span>Primera visita</span>{' '}
-            <strong>Gratis</strong>
+            <strong data-motion-accent>Gratis</strong>
           </span>
         </a>
         <button class="first-visit__dismiss liquid-glass liquid-glass--clear liquid-glass--blur liquid-glass--underlay liquid-glass--interactive" type="button" aria-label="Cerrar promoción" hidden>
@@ -120,14 +92,14 @@ const credentials = [
       </aside>
     </div>
 
-    <div class="opening-hero__credentials liquid-glass liquid-glass--clear liquid-glass--optical">
+    <div class="opening-hero__credentials liquid-glass liquid-glass--clear liquid-glass--optical" data-reveal="card">
       <OpticalGlass />
       <div class="credentials-viewport" id="hero-credentials" role="region" aria-label="Credenciales de El Roble" tabindex="0">
         <div class="credentials-track">
           {[false, true].map((copy) => (
             <ul role="list" aria-hidden={copy ? 'true' : undefined}>
-              {credentials.map(({ label, icon }) => (
-                <li>
+              {credentials.map(({ label, icon }, index) => (
+                <li data-motion-part={!copy ? '' : undefined} style={`--badge-order:${index}`}>
                   <Pictogram name={icon} size={20} />
                   <span>{label}</span>
                 </li>
@@ -342,25 +314,48 @@ const credentials = [
   .opening-hero__intro p { max-inline-size: 65ch; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .opening-hero[data-opening-motion] h1 > :is(span, em) {
-      animation: opening-title var(--motion-title) var(--ease-soft) both;
+    :global(html[data-opening-motion]) .opening-hero h1 > span { animation: opening-title var(--motion-title) var(--ease-entrance) both; }
+    :global(html[data-opening-motion]) .opening-hero h1 > em {
+      animation: opening-title var(--motion-title) var(--ease-entrance) var(--motion-beat) both,
+        roble-emphasis var(--motion-card) var(--ease-entrance) .34s both;
     }
-    .opening-hero[data-opening-motion] h1 > em { animation-delay: var(--motion-beat); }
-    .opening-hero[data-opening-motion] .opening-hero__intro > p {
-      animation: opening-copy var(--motion-reveal) var(--ease-soft) calc(2 * var(--motion-beat)) both;
+    :global(html[data-opening-motion]) .opening-hero__intro > p {
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) .32s both;
     }
-    .opening-hero[data-opening-motion] .hero-media__photos {
-      animation: opening-photo var(--motion-scene) var(--ease-in-out) calc(1.5 * var(--motion-beat)) both;
+    :global(html[data-opening-motion]) .opening-hero :global(:is(.hero-media__tour, .opening-hero__discover)) {
+      --arrival-distance: .85rem;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) .44s both,
+        roble-glass-reflection var(--motion-glass) var(--ease-entrance) .38s both;
+    }
+    :global(html[data-opening-motion]) .hero-media {
+      --arrival-distance: 2rem;
+      --arrival-opacity: .54;
+      animation: roble-arrival var(--motion-photo) var(--ease-entrance) .21s both;
+    }
+    :global(html[data-opening-motion]) .hero-media__photos {
+      animation: opening-photo var(--motion-photo) var(--ease-entrance) .34s both;
+    }
+    :global(html[data-opening-motion]) :is(.hero-media__experience, .hero-media__paging, .first-visit__link) {
+      --arrival-scale: .91;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) .48s both,
+        roble-glass-reflection var(--motion-glass) var(--ease-entrance) .38s both;
+    }
+    :global(html[data-opening-motion]) :is(.hero-media__year, .first-visit__copy) strong {
+      animation: roble-emphasis var(--motion-card) var(--ease-entrance) .55s both;
+    }
+    :global(html[data-opening-motion]) .opening-hero__credentials:not([data-reveal-pending], [data-reveal-active]) {
+      animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) .39s both;
+    }
+    :global(html[data-opening-motion]) .opening-hero__credentials:not([data-reveal-pending], [data-reveal-active]) li {
+      --arrival-distance: .75rem;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) calc(.42s + var(--badge-order) * .09s) both;
     }
     @keyframes opening-title {
       from { translate: 0 clamp(1.5rem, 3vw, 2.75rem); clip-path: var(--motion-title-closed); }
       to { translate: 0; clip-path: var(--motion-title-open); }
     }
-    @keyframes opening-copy {
-      from { translate: 0 .875rem; opacity: 0; }
-    }
     @keyframes opening-photo {
-      from { scale: 1.085; opacity: .78; }
+      from { scale: 1.105; opacity: .72; }
     }
   }
 

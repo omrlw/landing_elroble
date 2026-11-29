@@ -80,7 +80,7 @@ const facilities = [
             );
           })}
         </div>
-        <div class="gallery-pagination liquid-glass--clear day__pagination" data-gallery-pagination>
+        <div class="gallery-pagination liquid-glass--clear day__pagination" data-gallery-pagination data-motion-part>
           {activities.map(({ title }, index) => (
             <label data-gallery-dot for={`day-activity-${index}`} title={title}>
               <span data-gallery-mark aria-hidden="true"></span>
@@ -89,16 +89,16 @@ const facilities = [
           <GalleryPlayback controls="day-activity-photos" />
         </div>
       </div>
-      <div class="day__panel">
+      <div class="day__panel" data-reveal="card">
         <h3 id="day-panel-title">Así acompañamos sus días.</h3>
         <fieldset class="day__activity-list" aria-labelledby="day-panel-title">
           {activities.map(({ title, mobileTitle, description, icon }, index) => (
-            <div class="day__activity gallery-single__item">
+            <div class="day__activity gallery-single__item" data-motion-part>
               <input class="day__radio" type="radio" id={`day-activity-${index}`} name="day-activity" checked={index === 0} data-gallery-control
                 aria-label={title} aria-describedby={`day-activity-description-${index}`} aria-controls="day-activity-photos" />
               <label class="day__activity-label gallery-single__copy liquid-glass liquid-glass--forest-panel liquid-glass--underlay liquid-glass--row liquid-glass__trigger"
                 for={`day-activity-${index}`}>
-                <span class="day__index" aria-hidden="true">0{index + 1}</span>
+                <span class="day__index" aria-hidden="true" data-motion-accent>0{index + 1}</span>
                 <span class="day__activity-title">
                   <span class:list={[mobileTitle && 'day__desktop-title']}>{title}</span>
                   {mobileTitle && <span class="day__mobile-title">{mobileTitle}</span>}
@@ -113,14 +113,14 @@ const facilities = [
         </fieldset>
       </div>
 
-      <div class="day__facilities">
+      <div class="day__facilities" data-reveal="photo">
         {facilities.map(({ image, alt }) => (
           <Image src={image} {alt} widths={[240, 360, 480, 640].filter((width) => width <= image.width)}
-            sizes="(max-width: 40rem) 44vw, (max-width: 73rem) 32vw, 24vw" format="webp" />
+            sizes="(max-width: 40rem) 44vw, (max-width: 73rem) 32vw, 24vw" format="webp" data-motion-part />
         ))}
       </div>
 
-      <div class="day__invite botanical-layout">
+      <div class="day__invite botanical-layout" data-reveal="card">
         <div class="day__invite-copy">
           <h3 class="day__desktop-title">Conoce el espacio donde puede <br />compartir sus días.</h3>
           <h3 class="day__mobile-title">Conoce El Roble.</h3>
@@ -245,6 +245,9 @@ const facilities = [
   @media (prefers-reduced-motion: no-preference) {
     .day__activity-label::after { transition: opacity var(--glass-row-motion) var(--ease-in-out); }
     .day__preview { transition: box-shadow var(--motion-state); }
+    .day__activity-label[data-gallery-copy-current] .day__index {
+      animation: roble-emphasis var(--motion-card) var(--ease-entrance) both;
+    }
   }
   .day__facilities { grid-area: facilities; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; gap: var(--space-related); }
   .day__facilities img { aspect-ratio: 165 / 100; border-radius: clamp(.5rem, 1.25vw, 1.25rem); }

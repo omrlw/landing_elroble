@@ -19,7 +19,7 @@ const widths = [48, 64, 96, 128, 192, 256, 384].filter((width) => width < source
 const sizes = 'clamp(4rem, 12vw, 8rem)';
 ---
 
-<span {...attrs} class:list={['botanical', `botanical--${motif}`, className]} aria-hidden="true">
+<span {...attrs} class:list={['botanical', `botanical--${motif}`, className]} aria-hidden="true" data-reveal="badge">
   <Image src={source} alt="" width={Math.min(256, source.width)} widths={widths}
     {sizes} format="webp" loading="lazy" decoding="async" />
 </span>

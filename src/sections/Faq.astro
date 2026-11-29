@@ -54,7 +54,7 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
   <div class="container faq-container">
     <header class="faq-heading" data-reveal="quiet-heading">
       <h2 id="faq-heading">Lo importante,<br /><em>antes de la visita.</em></h2>
-      <Image class="faq-sprig" src={oakTwig} alt="" aria-hidden="true"
+      <Image class="faq-sprig" src={oakTwig} alt="" aria-hidden="true" data-motion-part
         width={96} widths={[48, 96, 144, 192]}
         sizes="(min-width: 40rem) clamp(52px, 6vw, 88px), clamp(40px, 12vw, 48px)" format="webp" />
       <p>Lo esencial para conocer cómo funciona El Roble, qué incluye cada modalidad y cómo acompañamos a tu familiar.</p>
@@ -64,13 +64,13 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
       {questionColumns.map((column, index) => (
         <div class="question-column">
           {column.map(({ title, compact, answer }) => (
-            <details class="liquid-glass liquid-glass--clear liquid-glass--underlay liquid-glass--row" name={`preguntas-el-roble-${index + 1}`}>
+            <details class="liquid-glass liquid-glass--clear liquid-glass--underlay liquid-glass--row" name={`preguntas-el-roble-${index + 1}`} data-reveal="card">
               <summary class="liquid-glass__trigger">
                 <span class:list={['question-title', { 'has-compact': compact }]}>
                   <span class="full-question">{title}</span>
                   {compact && <span class="compact-question">{compact}</span>}
                 </span>
-                <span class="question-icon disclosure-medallion liquid-glass liquid-glass--clear liquid-glass--lens" aria-hidden="true">
+                <span class="question-icon disclosure-medallion liquid-glass liquid-glass--clear liquid-glass--lens" aria-hidden="true" data-motion-part>
                   <ActionIcon name="disclosure" />
                 </span>
               </summary>
@@ -81,7 +81,7 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
       ))}
     </div>
 
-    <div class="faq-close">
+    <div class="faq-close" data-reveal="card">
       <div class="faq-close-content">
         <h3>¿Tienes otra pregunta?</h3>
         <Cta />
@@ -142,7 +142,7 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
     border-radius: var(--radius-card);
   }
   details::before { border-radius: calc(var(--radius-card) - 1px); }
-  details[open] { --glass-rest-visibility: 1; }
+  details[open] { --glass-rest-visibility: 1; --glass-gesture: .25; }
   details:has(> summary:focus-visible) {
     outline: 2px solid var(--glass-focus);
     outline-offset: 2px;
@@ -165,6 +165,9 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
   .question-title { font: 700 var(--text-item) / var(--leading-item) var(--font-display); text-wrap: pretty; }
   .has-compact .full-question { display: none; }
   details[open] .question-icon { --disclosure-stroke-scale: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] .question-icon { animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) both; }
+  }
   .answer { padding: .15rem max(var(--question-gutter), 16%) var(--space-inset) var(--question-gutter); }
   .faq-close {
     display: grid;

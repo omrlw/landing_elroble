@@ -34,7 +34,7 @@ const principles = [
   <AmbientLight profile="rise" side="end" tone="forest" />
   <div class="container approach-inner">
     <header class="approach-heading" data-reveal="approach">
-      <Image class="approach-sprig" src={oliveSprig} alt="" aria-hidden="true"
+      <Image class="approach-sprig" src={oliveSprig} alt="" aria-hidden="true" data-motion-part
         width={256} widths={[48, 96, 160, 256]}
         sizes="clamp(28px, 7vw, 112px)" format="webp" />
       <h2 id="approach-title">Cuidar también es<br /><em>reconocer quién es.</em></h2>
@@ -48,10 +48,9 @@ const principles = [
     </header>
 
     <div class="approach-layout">
-      <picture class="approach-portrait" data-reveal="portrait">
+      <picture class="approach-portrait" data-reveal="photo">
         <source media="(max-width: 767px)" srcset={mobilePortrait.src} />
         <Image
-          data-reveal-image
           src={portrait}
           alt="Una mujer mayor con chaleco verde durante una actividad."
           format="webp"
@@ -60,18 +59,18 @@ const principles = [
         />
       </picture>
 
-      <div class="approach-note">
+      <div class="approach-note" data-reveal="card">
         <span class="approach-note-symbol pictogram-medallion liquid-glass liquid-glass--forest-panel liquid-glass--lens">
           <Pictogram name="autonomy" />
         </span>
         <p class="approach-note-desktop">Seguir eligiendo. Seguir participando.</p>
-        <p><em>Seguir siendo uno mismo.</em></p>
+        <p><em data-motion-accent>Seguir siendo uno mismo.</em></p>
       </div>
 
       {principles.map(({ id, title, description, tabletDescription }) => (
-        <article class={`approach-principle approach-principle--${id} liquid-glass liquid-glass--forest-panel`}>
+        <article class={`approach-principle approach-principle--${id} liquid-glass liquid-glass--forest-panel`} data-reveal="card">
           <div class="approach-principle-heading">
-            <h3><span>{title[0]}</span>{' '}{title[1]}</h3>
+            <h3><span data-motion-accent>{title[0]}</span>{' '}{title[1]}</h3>
             <span class="approach-principle-icon pictogram-medallion liquid-glass liquid-glass--forest-panel liquid-glass--lens">
               <Pictogram name={id} />
             </span>
@@ -81,7 +80,7 @@ const principles = [
         </article>
       ))}
 
-      <div class="approach-detail">
+      <div class="approach-detail" data-reveal="photo">
         <Image
           src={accompaniment}
           alt="Una mujer mayor coloca una ficha en su cartón de bingo junto a una acompañante."

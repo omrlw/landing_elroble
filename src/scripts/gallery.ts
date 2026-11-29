@@ -128,7 +128,7 @@ export function setupRadioGallery(root: HTMLElement, onSelect?: (index: number) 
     const timeline = gsap.timeline({ onComplete: finish });
     const tiles = [...scene.querySelectorAll<HTMLElement>('[data-gallery-tile]')]
       .filter((tile) => tile.getClientRects().length);
-    const length = stillPlaying ? duration.scene : duration.reveal;
+    const length = stillPlaying ? duration.photoAuto : duration.photoManual;
     const layers = tiles.length ? tiles : [scene];
 
     layers.forEach((layer, position) => {

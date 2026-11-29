@@ -24,6 +24,11 @@ export const duration = {
   reveal: seconds('reveal'),
   title: seconds('title'),
   beat: seconds('beat'),
+  card: seconds('card'),
+  photo: seconds('photo'),
+  photoManual: seconds('photo-manual'),
+  photoAuto: seconds('photo-auto'),
+  glass: seconds('glass'),
   scene: seconds('scene'),
   lightSettle: seconds('light-settle'),
 };
@@ -31,6 +36,7 @@ export const duration = {
 export const ease = {
   settle: curve('soft'),
   dissolve: curve('in-out'),
+  entrance: curve('entrance'),
 };
 
 export const titleMask = {

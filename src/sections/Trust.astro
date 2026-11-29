@@ -82,7 +82,7 @@ const photoSizes = [
           </div>
         ))}
       </div>
-      <fieldset class="gallery-pagination trust__pagination" data-gallery-pagination>
+      <fieldset class="gallery-pagination trust__pagination" data-gallery-pagination data-reveal="badge">
         <legend class="sr-only">Escenas de confianza</legend>
         {reasons.map(({ title }, index) => (
           <label title={title} data-gallery-dot>
@@ -97,7 +97,7 @@ const photoSizes = [
 
     <div class="trust__reasons">
       {reasons.map(({ title, text }, index) => (
-        <article class="trust__reason gallery-single__item gallery-single__copy liquid-glass liquid-glass--forest-panel liquid-glass--underlay liquid-glass--row" data-scene={index}>
+        <article class="trust__reason gallery-single__item gallery-single__copy liquid-glass liquid-glass--forest-panel liquid-glass--underlay liquid-glass--row" data-scene={index} data-reveal="card">
           <h3>
             <span class="trust__reason-title">{title}</span>
             <button class="trust__reason-trigger liquid-glass__trigger" type="button" aria-expanded={index === 0}
@@ -116,7 +116,7 @@ const photoSizes = [
       ))}
     </div>
 
-    <div class="trust__invitation">
+    <div class="trust__invitation" data-reveal="card">
       <div class="trust__invitation-copy">
         <div>
           <h3>Ven a conocernos.</h3>
@@ -280,6 +280,11 @@ const photoSizes = [
 
   .trust__reason-trigger[aria-expanded="true"] .trust__reason-icon {
     --disclosure-stroke-scale: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .trust__reason-trigger[aria-expanded="true"] .trust__reason-icon {
+      animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) both;
+    }
   }
 
   .trust__detail { --gallery-detail-open: var(--reason-active); }

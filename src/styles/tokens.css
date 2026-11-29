@@ -100,14 +100,20 @@
   /* Motion */
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.25, 1);
+  --ease-entrance: cubic-bezier(.22, .64, .28, 1);
   --motion-press: 120ms;
   --motion-exit: 160ms;
   --motion-state: 240ms;
   --motion-panel: 280ms;
   --motion-gallery: 450ms;
   --motion-reveal: 640ms;
-  --motion-title: 760ms;
-  --motion-beat: 140ms;
+  --motion-title: 920ms;
+  --motion-beat: 170ms;
+  --motion-card: 960ms;
+  --motion-photo: 1280ms;
+  --motion-photo-manual: 880ms;
+  --motion-photo-auto: 1080ms;
+  --motion-glass: 1200ms;
   --motion-title-closed: inset(-22% -.28em 98% -.28em);
   --motion-title-open: inset(-22% -.28em -26% -.28em);
   --motion-scene: 800ms;

@@ -64,9 +64,9 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
     </header>
 
     <div class="tour-layout">
-      <div class="tour-entrance" data-reveal="tour-photos">
+      <div class="tour-entrance">
         {entrancePhotos.map(({ id, photo, alt, label, desktopLabel }) => (
-          <figure class={`tour-photo tour-photo--${id}`} data-glass-scene>
+          <figure class={`tour-photo tour-photo--${id}`} data-glass-scene data-reveal="photo">
             <Image
               data-glass-image
               src={photo}
@@ -84,7 +84,7 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
       </div>
 
       {interiorPhotos.map(({ id, photo, alt, label, desktopLabel }) => (
-        <figure class={`tour-photo tour-photo--${id}`} data-glass-scene>
+        <figure class={`tour-photo tour-photo--${id}`} data-glass-scene data-reveal="photo">
           <Image
             data-glass-image
             src={photo}
@@ -103,14 +103,14 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
       <div class="tour-gallery" data-tour-gallery>
         <div class="tour-track" id="tour-photos" role="region" aria-label="Galería del centro" tabindex="0">
           {galleryPhotos.map(({ id, photo, alt, label }) => (
-            <figure class:list={['tour-slide', (id === 'entrance' || id === 'activities') && `tour-slide--${id}`]} data-glass-scene>
+            <figure class:list={['tour-slide', (id === 'entrance' || id === 'activities') && `tour-slide--${id}`]} data-glass-scene data-reveal="photo">
               {/* Size the wide source for the height of the portrait crop. */}
               <Image src={photo} alt={alt} format="webp" widths={[960, 1200]} sizes="934px" data-glass-image />
               <TourCaption icon={id}>{label}</TourCaption>
             </figure>
           ))}
         </div>
-        <div class="gallery-pagination liquid-glass--clear tour-pagination" data-gallery-pagination role="group" aria-label="Seleccionar foto" hidden>
+        <div class="gallery-pagination liquid-glass--clear tour-pagination" data-gallery-pagination role="group" aria-label="Seleccionar foto" data-reveal="badge" hidden>
           {galleryPhotos.map(({ label }, index) => (
             <button
               data-gallery-dot
@@ -125,7 +125,7 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
         </div>
       </div>
 
-      <div class="tour-invitation">
+      <div class="tour-invitation" data-reveal="card">
         <h3>Ven a recorrerlo.<br /><em>Conversemos sin prisa.</em></h3>
         <p class="tour-mobile">Conoce el centro y conversemos<br /> sobre tu familiar.</p>
         <p class="tour-expanded">Te invitamos a conocer el centro y<br /> conversar sobre tu familiar.</p>

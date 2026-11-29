@@ -45,13 +45,13 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
         <div class="site-nav__rail" data-nav-rail>
           <OpticalGlass class="site-nav__lens" indicator />
           <ul class="site-nav__list" role="list">
-            {primaryLinks.map(({ label, href }) => (
-              <li>
+            {primaryLinks.map(({ label, href }, index) => (
+              <li style={`--nav-motion-order:${index + 1}`}>
                 <a class:list={['site-nav__link', glassLink]} href={href}>{label}</a>
               </li>
             ))}
 
-            <li class="site-nav__group" data-nav-group>
+            <li class="site-nav__group" data-nav-group style={`--nav-motion-order:${primaryLinks.length + 1}`}>
               <button
                 class:list={['site-nav__trigger', glassLink]}
                 type="button"
@@ -69,8 +69,8 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
                 <div class="site-nav__dropdown">
                   <OpticalGlass class="site-nav__dropdown-lens" />
                   <ul class="site-nav__sublist" role="list">
-                    {moreLinks.map(({ label, href }) => (
-                      <li>
+                    {moreLinks.map(({ label, href }, index) => (
+                      <li style={`--nav-motion-order:${index}`}>
                         <a class:list={['site-nav__sublink', glassLink]} href={href}>{label}</a>
                       </li>
                     ))}
@@ -140,6 +140,34 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
 </script>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-opening-motion]) .site-header__inner > .site-header__brand {
+      --arrival-distance: -.7rem;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) .08s both;
+    }
+    :global(html[data-opening-motion]) .site-header__actions > :global(.liquid-glass) {
+      --arrival-distance: -.65rem;
+      --arrival-opacity: .68;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) .26s both,
+        roble-glass-reflection var(--motion-glass) var(--ease-entrance) .30s both;
+    }
+    @media (min-width: 73rem) {
+      :global(html[data-opening-motion]) .site-nav__list > li {
+        --arrival-distance: -.7rem;
+        --arrival-opacity: .64;
+        animation: roble-arrival var(--motion-card) var(--ease-entrance) calc(.12s + var(--nav-motion-order) * .07s) both;
+      }
+      .site-nav__group[data-open] .site-nav__sublist > li {
+        --arrival-distance: .65rem;
+        --arrival-opacity: .48;
+        animation: roble-arrival var(--motion-reveal) var(--ease-entrance) calc(var(--nav-motion-order) * .075s) both;
+      }
+      .site-nav__group[data-open] .site-nav__dropdown :global(.optical-glass) {
+        animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) both;
+      }
+    }
+  }
+
   @property --site-header-expanded {
     syntax: '<number>';
     inherits: true;

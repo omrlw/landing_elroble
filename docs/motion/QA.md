@@ -63,3 +63,11 @@ La entrada anterior podía pasar desapercibida por su recorrido corto y su marge
 
 Se comprobó la compilación en Chromium a 1440 × 1000, 820 × 1180, 390 × 844 y 320 × 704 y en WebKit en escritorio y móvil emulados. Los tamaños y posiciones finales de los titulares visibles coincidieron con la versión previa. Se verificaron las anclas de Historia, el retorno de foco, las galerías, el cambio a movimiento reducido durante una entrada y la lectura con JavaScript desactivado. Las cifras de rendimiento de arriba corresponden a la versión anterior a este ajuste.
 
+## Revisión general de movimiento
+
+Los recorridos de escritorio y móvil registraron entradas desde Cabecera hasta Contacto. Se probaron los rótulos, credenciales, promoción, tarjetas de actividades, retrato, cuadros del Recorrido, reseñas, acordeones, llamadas a la acción y datos de visita. El jardín y el bingo pasan de una escena completa a otra por opacidad, elevación y escala. El detalle de la foto y el CTA quedan legibles en sus pausas. [Coreografía vigente](CHOREOGRAPHY.md)
+
+El reflejo de entrada se pinta en una capa temporal y se mueve con transformación y opacidad. En Chrome se verificaron el desplazamiento de la luz en el control al pasar el puntero, el cambio de estado del FAQ por teclado y el retorno de Historia en scroll inverso. WebKit reprodujo las entradas de portada y Centro de día en ambos tamaños. Se mantuvieron la altura de la página, las anclas directas, el movimiento reducido y la lectura estable con JavaScript desactivado.
+
+Una corrida local por perfil con SwiftShader registró un p95 de intervalos de cuadro de 50 ms en escritorio y 16.8 ms en móvil. La optimización de la capa de reflejo redujo el recálculo de estilos de 2,825 a 828 ms en escritorio y de 3,028 a 1,071 ms en móvil entre las dos corridas del ajuste. El escritorio por software siguió más lento que la versión anterior con entradas más acotadas. Las mediciones corresponden al laboratorio y los teléfonos se emularon.
+

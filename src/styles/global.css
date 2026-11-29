@@ -4,9 +4,35 @@
 @import './glass.css';
 @import './gallery.css';
 
+@property --type-tint {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is(h1, h2, h3) em, [data-motion-accent] {
+    -webkit-text-fill-color: color-mix(in srgb, currentColor, var(--color-oak-highlight) calc(var(--type-tint, 0) * 28%));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  [data-reveal-pending] > :is(h2, h3) { clip-path: var(--motion-title-closed); }
-  [data-reveal-pending] > :is(p, div:has(p)) { opacity: 0; }
+  [data-reveal-pending='title']:not(:focus-within) > :is(h2, h3) { clip-path: var(--motion-title-closed); }
+  [data-reveal-pending='title']:not(:focus-within) > :is(p, div:has(p)) { opacity: .18; }
+  [data-reveal-pending='surface']:not(:focus-within) { opacity: .52; }
+
+  @keyframes roble-glass-reflection {
+    0% { --glass-flare: 0; --glass-light-position: 14%; }
+    42% { --glass-flare: .96; --glass-light-position: 43%; }
+    100% { --glass-flare: 0; --glass-light-position: 74%; }
+  }
+  @keyframes roble-emphasis {
+    0%, 100% { --type-tint: 0; }
+    42% { --type-tint: 1; }
+  }
+  @keyframes roble-arrival {
+    from { translate: 0 var(--arrival-distance, 1.25rem); scale: var(--arrival-scale, .978); opacity: var(--arrival-opacity, .42); }
+  }
 }
 
 @layer reset {

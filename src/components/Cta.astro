@@ -33,7 +33,7 @@ const variantClasses = {
   'cta liquid-glass liquid-glass--interactive',
   variantClasses[variant],
   className,
-]} href={href}>
+]} href={href} data-motion-part>
   {compactLabel ? (
     <>
       <span class="cta-label--full">{label}</span>
@@ -110,18 +110,19 @@ const variantClasses = {
   @media (prefers-reduced-motion: no-preference) {
     .cta {
       transition: box-shadow var(--glass-motion) var(--glass-ease), --glass-wash var(--glass-motion) var(--glass-ease),
+        --glass-gesture var(--motion-state) var(--glass-ease), --glass-light-position var(--motion-reveal) var(--ease-entrance),
         translate var(--motion-state) var(--ease-soft), scale var(--motion-state) var(--ease-soft);
     }
     .cta-icon--arrow svg { transition: translate var(--motion-state) var(--ease-soft); }
     .cta-icon { transition: scale var(--motion-state) var(--ease-soft); }
-    .cta:focus-visible .cta-icon--arrow svg { translate: .15rem 0; }
+    .cta:focus-visible .cta-icon--arrow svg { translate: .22rem 0; }
     .cta:active { translate: 0 1px; scale: .989; transition-duration: var(--motion-press); }
     .cta:active .cta-icon { scale: .94; transition-duration: var(--motion-press); }
 
     @media (hover: hover) and (pointer: fine) {
-      .cta:hover:not(:active) { translate: 0 -1px; }
-      .cta:hover .cta-icon--arrow svg { translate: .19rem 0; }
-      .cta:hover:not(:active) .cta-icon { scale: 1.06; }
+      .cta:hover:not(:active) { translate: 0 -3px; }
+      .cta:hover .cta-icon--arrow svg { translate: .28rem 0; }
+      .cta:hover:not(:active) .cta-icon { scale: 1.12; }
     }
   }
 </style>

@@ -16,16 +16,13 @@ const light = setupMotionLight(hero, story);
 const stopStory = story ? createStory(story, light.updateStory) : undefined;
 const compact = matchMedia(phoneLayoutQuery);
 const events = new AbortController();
-let active: gsap.Context | undefined;
+let stopReveals: (() => void) | undefined;
 let frame = 0;
 
 function syncMotion() {
   frame = 0;
-  active?.revert();
-  active = undefined;
-  if (!reducedMotion.matches) {
-    active = gsap.context(() => revealSections(compact.matches));
-  }
+  stopReveals?.();
+  stopReveals = reducedMotion.matches ? undefined : revealSections(compact.matches);
 }
 
 const queries = [reducedMotion, compact];
@@ -38,7 +35,7 @@ syncMotion();
 const dispose = () => {
   events.abort();
   cancelAnimationFrame(frame);
-  active?.revert();
+  stopReveals?.();
   stopStory?.();
   light.dispose();
   stopScroll();

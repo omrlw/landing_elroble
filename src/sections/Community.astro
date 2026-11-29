@@ -30,16 +30,16 @@ const posters = [
     <section class="community" id="comunidad" aria-labelledby="community-heading">
       <AmbientLight profile="fan" side="end" />
       <header data-reveal="quiet-heading">
-        <Image class="community-oak" src={oakTree} alt=""
+        <Image class="community-oak" src={oakTree} alt="" data-motion-part
           width={96} widths={[56, 96, 184]} sizes="clamp(56px, 7vw, 88px)" format="webp" />
         <h2 id="community-heading">La vida que <em>compartimos.</em></h2>
         <p class="community-description">Pequeños momentos de nuestro día a día.</p>
         <p class="community-compact-description">Entre talleres, juegos y charlas, así se vive un día en El Roble.</p>
       </header>
 
-      <ul class="posters" aria-label="Vistas previas de la comunidad en TikTok" data-reveal="posters">
+      <ul class="posters" aria-label="Vistas previas de la comunidad en TikTok">
         {posters.map(({ photo, description }) => (
-          <li>
+          <li data-reveal="photo">
             <a href={profileUrl} class="poster" aria-label={`${profileHandle}. ${description}. Abrir el perfil de El Roble en TikTok`} target="_blank" rel="noopener noreferrer" data-glass-scene>
               <Image
                 class="poster-image"
@@ -51,11 +51,11 @@ const posters = [
                 loading="lazy"
                 decoding="async"
               />
-              <span class="play liquid-glass liquid-glass--clear liquid-glass--optical" aria-hidden="true">
+              <span class="play liquid-glass liquid-glass--clear liquid-glass--optical" aria-hidden="true" data-motion-part>
                 <OpticalGlass sampleImage />
                 <ActionIcon name="play" size={24} />
               </span>
-              <span class="poster-profile">
+              <span class="poster-profile" data-motion-part>
                 <Pictogram name="tiktok" size={16} />
                 {profileHandle}
               </span>
@@ -64,12 +64,12 @@ const posters = [
         ))}
       </ul>
 
-      <div class="profile-links">
+      <div class="profile-links" data-reveal="card">
         <p>{profileHandle}</p>
         <a class="profile-text" href={profileUrl} target="_blank" rel="noopener noreferrer">
           Ver publicaciones en TikTok <ActionIcon name="arrow-up-right" />
         </a>
-        <a class="follow liquid-glass liquid-glass--action liquid-glass--interactive" href={profileUrl} target="_blank" rel="noopener noreferrer">
+        <a class="follow liquid-glass liquid-glass--action liquid-glass--interactive" href={profileUrl} target="_blank" rel="noopener noreferrer" data-motion-part>
           <Pictogram name="tiktok" size={20} />
           <span class="follow-desktop">Síguenos</span>
           <span class="follow-mobile">Ver en TikTok</span>
@@ -79,38 +79,38 @@ const posters = [
 
     <footer id="contacto" class="contact" tabindex="-1" aria-label="Información de contacto">
       <div class="footer-main">
-        <p class="footer-brand">
+        <p class="footer-brand" data-reveal="card">
           <picture>
             <source media="(min-width: 80rem)" srcset="/lower/footer-logo.svg" />
             <source media="(min-width: 40rem)" srcset="/lower/footer-logo-tablet.svg" />
             <img src="/lower/footer-logo-mobile.svg" alt="El Roble, Centro Geronto Geriátrico" />
           </picture>
         </p>
-        <div class="footer-navigation">
+        <div class="footer-navigation" data-reveal="card">
           <p>Cerca de ti,<br />y de tu familia.</p>
           <nav aria-label="Navegación del pie">
             <a class="liquid-glass liquid-glass--forest-panel liquid-glass--interactive" href="#centro-de-dia">Nuestro centro</a>
             <a class="liquid-glass liquid-glass--forest-panel liquid-glass--interactive" href="#preguntas">Preguntas frecuentes</a>
           </nav>
         </div>
-        <h2 class="contact-title">Visitas y contacto</h2>
+        <h2 class="contact-title" data-reveal="card">Visitas y contacto</h2>
         <address>
-          <a class="contact-row location" href={business.mapUrl} target="_blank" rel="noopener noreferrer">
-            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="map-pin" size={20} /></span>
+          <a class="contact-row location" href={business.mapUrl} target="_blank" rel="noopener noreferrer" data-reveal="card">
+            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens" data-motion-part><ActionIcon name="map-pin" size={20} /></span>
             <span class="contact-copy">
               <strong>Ubicación</strong>
               <span class="contact-value">{street}<span class="address-comma">, </span><span class="address-locality">{locality.join(', ')}</span></span>
             </span>
           </a>
-          <a class="contact-row phone" href={phoneUrl}>
-            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="phone" size={20} /></span>
+          <a class="contact-row phone" href={phoneUrl} data-reveal="card">
+            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens" data-motion-part><ActionIcon name="phone" size={20} /></span>
             <span class="contact-copy">
               <strong>Teléfono</strong>
               <span class="contact-value">{business.phone}</span>
             </span>
           </a>
-          <a class="contact-row" href={emailHref}>
-            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="mail" size={20} /></span>
+          <a class="contact-row" href={emailHref} data-reveal="card">
+            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens" data-motion-part><ActionIcon name="mail" size={20} /></span>
             <span class="contact-copy">
               <strong>Correo</strong>
               <span class="contact-value">{emailUser}@<wbr />{emailDomain}</span>
@@ -119,12 +119,12 @@ const posters = [
         </address>
       </div>
 
-      <div class="footer-meta">
+      <div class="footer-meta" data-reveal="card">
         <div class="socials">
           <span class="social-label">Síguenos</span>
-          <a class="liquid-glass liquid-glass--forest-panel liquid-glass--lens liquid-glass--interactive" href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label="El Roble en TikTok"><Pictogram name="tiktok" size={20} /></a>
-          <span class="social-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><Pictogram name="instagram" size={20} label="Instagram" /></span>
-          <span class="social-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><Pictogram name="facebook" size={20} label="Facebook" /></span>
+          <a class="liquid-glass liquid-glass--forest-panel liquid-glass--lens liquid-glass--interactive" href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label="El Roble en TikTok" data-motion-part><Pictogram name="tiktok" size={20} /></a>
+          <span class="social-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens" data-motion-part><Pictogram name="instagram" size={20} label="Instagram" /></span>
+          <span class="social-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens" data-motion-part><Pictogram name="facebook" size={20} label="Facebook" /></span>
         </div>
         <small>© 2026 El Roble</small>
         <small class="legal">Privacidad · Cookies · Términos</small>
@@ -258,7 +258,14 @@ const posters = [
     .profile-text:hover { text-decoration-thickness: .125em; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :is(.play, .contact-icon) { transition: --glass-wash var(--motion-state) var(--ease-soft); }
+    :is(.play, .contact-icon) {
+      transition: --glass-wash var(--motion-state) var(--ease-soft), --glass-gesture var(--motion-state) var(--glass-ease),
+        --glass-light-position var(--motion-reveal) var(--ease-entrance);
+    }
+    :is(.poster, .contact-row):focus-visible :is(.play, .contact-icon) { --glass-gesture: .7; }
+    @media (hover: hover) and (pointer: fine) {
+      :is(.poster, .contact-row):hover :is(.play, .contact-icon) { --glass-gesture: .65; --glass-light-position: 68%; }
+    }
   }
 
   @media (width < 40rem) {

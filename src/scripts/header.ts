@@ -19,6 +19,7 @@ export function setupHeader(header: HTMLElement) {
 
   if ('showPopover' in menu) {
     const drawerContent = menu.querySelectorAll('.site-nav__body, .site-nav__drawer-foot');
+    const rows = menu.querySelectorAll('.site-nav__list > li, .site-nav__sublist > li, .site-nav__schedule');
     let drawerMotion: gsap.core.Timeline | undefined;
     let focusFrame = 0;
 
@@ -27,6 +28,7 @@ export function setupHeader(header: HTMLElement) {
       drawerMotion = undefined;
       gsap.set(menu, { clearProps: 'transform' });
       gsap.set(drawerContent, { clearProps: 'transform,opacity' });
+      gsap.set(rows, { clearProps: 'transform,opacity' });
       gsap.set([menuIcon, closeIcon], { clearProps: 'transform,opacity' });
     };
 
@@ -52,14 +54,16 @@ export function setupHeader(header: HTMLElement) {
         if (!interrupted) {
           gsap.set(menu, { xPercent: 100 });
           gsap.set(drawerContent, { x: 14, opacity: 0.85 });
+          gsap.set(rows, { x: 18, opacity: .38 });
           gsap.set(closeIcon, { rotation: -45, scale: 0.65, opacity: 0 });
         }
-        drawerMotion = gsap.timeline({ defaults: { ease: ease.settle } })
+        drawerMotion = gsap.timeline({ defaults: { ease: ease.entrance } })
           .to(menu, { xPercent: 0, duration: duration.drawer, clearProps: 'transform' }, 0)
           .to(menuIcon, { scale: 0.8, opacity: 0, duration: duration.state }, 0)
           .to(drawerContent, {
             x: 0, opacity: 1, duration: duration.reveal, stagger: 0.055, clearProps: 'transform,opacity',
           }, 0.1)
+          .to(rows, { x: 0, opacity: 1, duration: duration.reveal, stagger: .056, clearProps: 'transform,opacity' }, .22)
           .to(closeIcon, {
             rotation: 0, scale: 1, opacity: 1, duration: duration.panel,
             clearProps: 'transform,opacity',

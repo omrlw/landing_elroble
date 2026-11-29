@@ -105,12 +105,12 @@ const activities = [
       </div>
     </header>
 
-    <div class="program-grid" data-reveal="program-photos">
+    <div class="program-grid">
       {activities.map((activity) => (
-        <article class:list={[`program-card program-card--${activity.id}`, activity.id !== 'art' && 'liquid-glass liquid-glass--reading']}>
+        <article class:list={[`program-card program-card--${activity.id}`, activity.id !== 'art' && 'liquid-glass liquid-glass--reading']} data-reveal="card">
           {activity.photo && (
             <div class="program-photo">
-              <Image
+              <Image data-motion-image
                 src={activity.photo}
                 alt={activity.alt}
                 format="webp"
@@ -123,7 +123,7 @@ const activities = [
             <div class:list={['pictogram-medallion liquid-glass liquid-glass--lens', activity.id === 'art' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']}>
               <Pictogram name={activity.icon} />
             </div>
-            <div class="program-copy">
+            <div class="program-copy" data-motion-part>
               <h3>
                 {activity.mobileTitle && <span class="program-mobile">{activity.mobileTitle}</span>}
                 {activity.desktopTitle ? (
@@ -145,10 +145,10 @@ const activities = [
       ))}
     </div>
 
-    <div class="program-close">
+    <div class="program-close" data-reveal="card">
       <p class="program-expanded">Conoce el espacio donde puede compartir sus días.</p>
       <Cta label="Recorrer el centro" href="#recorrido" />
-      <div class="program-decoration" aria-hidden="true">
+      <div class="program-decoration" aria-hidden="true" data-motion-part>
         <Image class="program-leaves--left" src={leavesLeft} alt="" width={240} widths={[128, 192, 240]}
           sizes="clamp(112px, 9.4vw, 160px)" format="webp" />
         <Image class="program-leaves--right" src={leavesRight} alt="" width={96} widths={[48, 96, 144, 192]}

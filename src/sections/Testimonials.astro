@@ -33,9 +33,10 @@ const placements = [
           <li
             class:list={['review-card liquid-glass liquid-glass--reading', { featured: review.featured }]}
             style={`--column:${column};--start:${start};--end:${end}`}
+            data-reveal="card"
           >
             <div class="review-body">
-              <span class="quote-mark" aria-hidden="true">“</span>
+              <span class="quote-mark" aria-hidden="true" data-motion-part>“</span>
               <blockquote>
                 <p class="quote">{review.excerpt ?? review.quote}</p>
                 <p class="tablet-quote">{review.tabletQuote}</p>
@@ -47,7 +48,7 @@ const placements = [
               )}
             </div>
 
-            <div class="author">
+            <div class="author" data-motion-part>
               {avatar ? (
                 <Image class="avatar" src={avatar} alt="" widths={[40, 52, 104]} sizes="(min-width: 80rem) 52px, 40px" />
               ) : (
@@ -56,7 +57,7 @@ const placements = [
               <div class="identity">
                 <p class="name">{review.name}</p>
                 <p class="relationship">Familia de residente</p>
-                <div class="rating" role="img" aria-label={`${review.rating} estrellas de 5`}>
+                <div class="rating" role="img" aria-label={`${review.rating} estrellas de 5`} data-motion-part>
                   <span class="stars" aria-hidden="true">
                     {Array.from({ length: 5 }, (_, star) => (
                       <svg class:list={['star', { 'star--empty': star >= review.rating }]} width="14" height="14" viewBox="0 0 14 14">
@@ -82,7 +83,7 @@ const placements = [
     </dialog>
   ))}
 
-  <div class="review-controls">
+  <div class="review-controls" data-reveal="badge">
     <div class="gallery-pagination" role="group" aria-label="Explorar reseñas" data-review-pagination data-gallery-pagination hidden>
       {Array.from({ length: 4 }, (_, index) => (
         <button type="button" data-gallery-dot aria-label={`Ver grupo de reseñas ${index + 1}`} aria-controls="review-track" aria-pressed={index === 0 ? 'true' : 'false'}>
@@ -123,6 +124,15 @@ const placements = [
 </script>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    .review-popover:popover-open { animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) both; }
+    .review-popover:popover-open blockquote {
+      --arrival-distance: .8rem;
+      --arrival-opacity: .56;
+      animation: roble-arrival var(--motion-reveal) var(--ease-entrance) .08s both;
+    }
+  }
+
   .testimonials {
     --ambient-y: 0px;
     --ambient-shift: -33%;
