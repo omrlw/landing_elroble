@@ -49,7 +49,7 @@
   --highlight-dark: inset 0 1px 1px color-mix(in srgb, var(--color-cream) 26%, transparent);
 
   /* Glass */
-  --glass-blur: blur(12px);
+  --glass-blur: blur(8px);
   --glass-forest-tint: linear-gradient(
     color-mix(in srgb, var(--color-action) 86%, transparent),
     color-mix(in srgb, var(--color-forest) 94%, transparent)
@@ -61,7 +61,7 @@
   --glass-divider: rgb(57 49 36 / 15%);
   --glass-edge-selected: rgb(41 37 31 / 36%);
   --glass-edge-forest: color-mix(in srgb, var(--color-paper) 26%, transparent);
-  --glass-highlight-clear: inset 0 1px 1px rgb(255 255 255 / 96%), inset 0 -1px 1px rgb(255 255 255 / 32%);
+  --glass-highlight-clear: inset 0 1px 1px rgb(255 255 255 / 72%), inset 0 -1px 1px rgb(255 255 255 / 22%);
   --glass-shadow-soft: 0 6px 14px -9px rgb(41 37 31 / 35%);
   --glass-shadow-reading: 0 12px 28px -22px rgb(47 38 26 / 30%);
   --glass-ease: cubic-bezier(.22, .66, .2, 1);
@@ -70,10 +70,10 @@
   --glass-sheen-forest: radial-gradient(ellipse at 18% 0%,
     color-mix(in srgb, var(--color-paper) 13%, transparent), transparent 70%);
   --glass-lens-clear: radial-gradient(circle at 29% 18%, var(--color-paper), var(--color-cream) 52%, color-mix(in srgb, var(--color-cream) 72%, var(--color-sand)));
-  --glass-sheen-clear: radial-gradient(ellipse at 24% 0%, rgb(255 255 255 / 54%), transparent 70%);
-  --optical-backdrop-blur: blur(5px);
-  --optical-bevel: inset 0 1px 1px rgb(255 255 255 / 77%),
-    inset 0 -1px 1px rgb(44 38 28 / 17%), inset 0 0 0 1px rgb(80 71 54 / 16%);
+  --glass-sheen-clear: radial-gradient(ellipse at 24% 0%, rgb(255 255 255 / 40%), transparent 70%);
+  --optical-backdrop-blur: blur(3px);
+  --optical-bevel: inset 0 1px 1px rgb(255 255 255 / 62%),
+    inset 0 -1px 1px rgb(44 38 28 / 13%), inset 0 0 0 1px rgb(80 71 54 / 13%);
   --glass-bevel-dark: inset 0 0 0 1px rgb(255 255 255 / 30%),
     inset 0 2px 3px -2px rgb(255 255 255 / 87%), inset 0 -2px 3px -2px rgb(252 249 241 / 30%);
   --glass-lens-forest: radial-gradient(circle at 30% 24%,
@@ -96,6 +96,8 @@
   --space-inset: clamp(1rem, .75rem + 1vw, 2rem);
   --section-gap: clamp(1.5rem, 0.98rem + 2.1vw, 3rem);
   --space-section: clamp(2.5rem, 1.85rem + 2.6vw, 4.75rem);
+  --visit-badge-size: 7rem;
+  --visit-badge-inset: clamp(1.25rem, 2.5vw, 2.5rem);
 
   /* Motion */
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
@@ -107,18 +109,16 @@
   --motion-panel: 280ms;
   --motion-gallery: 450ms;
   --motion-reveal: 640ms;
-  --motion-title: 920ms;
-  --motion-beat: 170ms;
-  --motion-card: 960ms;
-  --motion-photo: 1280ms;
-  --motion-photo-manual: 880ms;
-  --motion-photo-auto: 1080ms;
-  --motion-glass: 1200ms;
-  --motion-title-closed: inset(-22% -.28em 98% -.28em);
-  --motion-title-open: inset(-22% -.28em -26% -.28em);
-  --motion-scene: 800ms;
-  --motion-drawer: var(--motion-scene);
-  --motion-drawer-exit: 420ms;
+  --motion-title: 720ms;
+  --title-reveal-start: inset(-22% -.38em 62% -.38em);
+  --title-reveal-end: inset(-22% -.38em -32% -.38em);
+  --motion-card: 660ms;
+  --motion-photo: 820ms;
+  --motion-photo-manual: 540ms;
+  --motion-photo-auto: 800ms;
+  --motion-glass: 520ms;
+  --motion-drawer: 420ms;
+  --motion-drawer-exit: 280ms;
   --motion-light-settle: 3.6s;
 
   /* Anchor targets and the sticky story stage align to the compact bar. */

@@ -1,6 +1,7 @@
 import { gsap } from '../motion/gsap';
 import { createLightDrift } from '../motion/light-drift';
-import { finePointerQuery, reducedMotion } from './media';
+import { forcedColors, finePointer, reducedMotion } from './media';
+import { playbackChangeEvent } from './autoplay';
 import { createLightProgram, setLightColor } from './light-gl';
 import { lightRimFragment } from './light-rim';
 
@@ -119,8 +120,6 @@ function createRenderer(canvas: HTMLCanvasElement) {
 
 export function setupHeroLight(canvas: HTMLCanvasElement, waves: HTMLElement, hero: HTMLElement) {
   const playback = hero.querySelector('[data-gallery-playback]');
-  const forcedColors = matchMedia('(forced-colors: active)');
-  const pointer = matchMedia(finePointerQuery);
   const drift = createLightDrift();
   const events = new AbortController();
   const { signal } = events;
@@ -158,7 +157,7 @@ export function setupHeroLight(canvas: HTMLCanvasElement, waves: HTMLElement, he
 
   const animate = (now: number) => {
     const elapsed = now - lastDraw;
-    const rate = pointer.matches ? (pointerMoving() ? 60 : 30) : 24;
+    const rate = finePointer.matches ? (pointerMoving() ? 60 : 30) : 24;
     if (elapsed < 1 / rate - .001) return;
     const step = Math.min(elapsed, .065);
     lastDraw = now;
@@ -223,7 +222,7 @@ export function setupHeroLight(canvas: HTMLCanvasElement, waves: HTMLElement, he
     sync();
   }, { signal });
   hero.addEventListener('pointermove', (event) => {
-    if (idle() || !renderer || !pointer.matches || event.pointerType === 'touch') return;
+    if (idle() || !renderer || !finePointer.matches || event.pointerType === 'touch') return;
     pendingPointer = event;
     drift.wake();
     sync();
@@ -234,11 +233,10 @@ export function setupHeroLight(canvas: HTMLCanvasElement, waves: HTMLElement, he
     targetY = 0;
     sync();
   }, { signal });
-  const playbackObserver = new MutationObserver(() => {
+  playback?.addEventListener(playbackChangeEvent, () => {
     if (!paused()) drift.wake();
     sync();
-  });
-  if (playback) playbackObserver.observe(playback, { attributeFilter: ['data-playback-paused'] });
+  }, { signal });
   const resize = new ResizeObserver(() => {
     resized = true;
     if (visible && paused() && !staticLight()) paint();
@@ -287,7 +285,6 @@ export function setupHeroLight(canvas: HTMLCanvasElement, waves: HTMLElement, he
       stop();
       cancelAnimationFrame(startFrame);
       events.abort();
-      playbackObserver.disconnect();
       resize.disconnect();
       intersection.disconnect();
       renderer?.dispose();

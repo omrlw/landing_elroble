@@ -42,6 +42,8 @@ export function setupMotionLight(hero: HTMLElement | null, story: HTMLElement | 
   let position = window.scrollY;
   let height = window.innerHeight;
   let footerStart = 0;
+  let geometryChanged = true;
+  let frame = 0;
 
   function renderStory() {
     const gardenIn = storyProgress === undefined ? 0 : handoff(storyProgress, storyFrames.garden.start, storyFrames.garden.end);
@@ -66,19 +68,37 @@ export function setupMotionLight(hero: HTMLElement | null, story: HTMLElement | 
     ambient.setGain(closingArc, footer.gain * community.progress * (1 - .6 * closing));
   }
 
+  function schedule() {
+    if (!enabled || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const next = window.scrollY;
+      const delta = next - position;
+      position = next;
+      if (geometryChanged) {
+        height = window.innerHeight;
+        for (const edge of edges) {
+          edge.top = edge.section ? edge.section.getBoundingClientRect().top + position : Infinity;
+        }
+        const lastScroll = document.documentElement.scrollHeight - height;
+        footerStart = Math.min(footer.top - height * .7, lastScroll - height * .28);
+        geometryChanged = false;
+      }
+      render();
+      if (delta) {
+        opening?.scroll(delta);
+        ambient.scroll(delta);
+      }
+    });
+  }
+
   const media = gsap.matchMedia();
   media.add('(prefers-reduced-motion: no-preference)', () => {
     enabled = true;
     const sizes = new AbortController();
     const measure = () => {
-      position = window.scrollY;
-      height = window.innerHeight;
-      for (const edge of edges) {
-        edge.top = edge.section ? edge.section.getBoundingClientRect().top + position : Infinity;
-      }
-      const lastScroll = document.documentElement.scrollHeight - height;
-      footerStart = Math.min(footer.top - height * .7, lastScroll - height * .28);
-      render();
+      geometryChanged = true;
+      schedule();
     };
     // Measure scene edges after reflow, including FAQ disclosures and a change of Story mode.
     const resize = new ResizeObserver(measure);
@@ -89,6 +109,8 @@ export function setupMotionLight(hero: HTMLElement | null, story: HTMLElement | 
 
     return () => {
       enabled = false;
+      cancelAnimationFrame(frame);
+      frame = 0;
       sizes.abort();
       resize.disconnect();
       opening?.setGain(1);
@@ -98,20 +120,12 @@ export function setupMotionLight(hero: HTMLElement | null, story: HTMLElement | 
     };
   });
 
-  window.addEventListener('scroll', () => {
-    const next = window.scrollY;
-    const delta = next - position;
-    position = next;
-    if (!enabled || !delta) return;
-    render();
-    opening?.scroll(delta);
-    ambient.scroll(delta);
-  }, { passive: true, signal: events.signal });
+  window.addEventListener('scroll', schedule, { passive: true, signal: events.signal });
 
   return {
     updateStory(progress?: number) {
       storyProgress = progress;
-      if (enabled) renderStory();
+      schedule();
     },
     dispose() {
       events.abort();

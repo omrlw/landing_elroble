@@ -1,226 +1,158 @@
+import { phoneLayout } from '../scripts/media';
 import { duration, ease, gsap, titleMask } from './gsap';
 
-const seen = new WeakSet<HTMLElement>();
-const glass = '.liquid-glass, .gallery-pagination, .gallery-playback';
-const emphasis = 'h2 em, h3 em, [data-motion-accent]';
+const revealed = new WeakSet<HTMLElement>();
+const profiles = {
+  heading: { distance: [17, 26], opacity: .34, length: duration.title },
+  card: { distance: [18, 25], opacity: .44, length: duration.card },
+  photo: { distance: [22, 30], opacity: .4, length: duration.photo },
+} as const;
+type RevealKind = keyof typeof profiles;
 
-function visibleParts(element: HTMLElement, selector: string) {
-  return [...element.querySelectorAll<HTMLElement>(selector)].filter((part) =>
-    part.closest('[data-reveal]') === element && part.getClientRects().length > 0,
-  );
+function canReveal(element: HTMLElement, rect: DOMRectReadOnly) {
+  return rect.width > 0 && rect.height > 0 && !element.closest('[data-story-cinema]');
 }
 
-export function lightGlass(timeline: gsap.core.Timeline, elements: HTMLElement[], at: number, length = duration.glass) {
-  const surfaces = elements.map((surface) => ({ surface, needsPosition: getComputedStyle(surface).position === 'static' }));
-  const reflections = surfaces.map(({ surface, needsPosition }) => {
-    const reflection = document.createElement('span');
-    const light = document.createElement('span');
-    reflection.className = 'glass-motion-reflection';
-    reflection.setAttribute('aria-hidden', 'true');
-    reflection.append(light);
-    if (needsPosition) surface.setAttribute('data-glass-motion-host', '');
-    surface.append(reflection);
-    return { surface, reflection, light, needsPosition };
-  });
-  const targets = reflections.map(({ light }) => light);
-  if (targets.length) {
-    const stagger = length / 28;
-    timeline.fromTo(targets, { xPercent: -20, opacity: 0 }, {
-      xPercent: 4, opacity: .92, duration: length * .40, ease: ease.entrance, stagger,
-    }, at).to(targets, {
-      xPercent: 25, opacity: 0, duration: length * .60, ease: ease.dissolve, stagger,
-    }, at + length * .40 + (targets.length - 1) * stagger);
-  }
-  return () => {
-    for (const { surface, reflection, needsPosition } of reflections) {
-      reflection.remove();
-      if (needsPosition) surface.removeAttribute('data-glass-motion-host');
-    }
-  };
-}
+function createEntrance(element: HTMLElement, kind: RevealKind, distanceFactor: number, complete: () => void) {
+  const { distance, opacity, length } = profiles[kind];
+  const y = distance[phoneLayout.matches ? 0 : 1] * distanceFactor;
+  const fromOpacity = 1 - (1 - opacity) * distanceFactor;
+  const timeline = gsap.timeline({ paused: true, defaults: { ease: ease.entrance }, onComplete: complete });
 
-export function tintAccent(timeline: gsap.core.Timeline, elements: HTMLElement[], at: number, length = duration.card) {
-  if (!elements.length) return;
-  timeline.fromTo(elements, { '--type-tint': 0 }, {
-    '--type-tint': 1, duration: length * .42, ease: ease.entrance,
-  }, at).to(elements, { '--type-tint': 0, duration: length * .58, ease: ease.dissolve }, at + length * .42);
-}
-
-function buildEntrance(element: HTMLElement, title: HTMLElement | undefined, compact: boolean, timeline: gsap.core.Timeline, at: number) {
-  const kind = element.dataset.reveal;
-  const photo = kind === 'photo' || kind === 'gallery-photo';
-  const badge = kind === 'badge';
-  const length = photo ? duration.photo : duration.card;
+  const title = kind === 'heading' ? element.querySelector<HTMLElement>(':scope > :is(h2, h3)') : null;
+  const mask = kind === 'heading' && distanceFactor === 1;
+  timeline.fromTo(title ?? element, { y, opacity: fromOpacity, ...(mask && { clipPath: titleMask.start }) }, {
+    y: 0,
+    opacity: 1,
+    duration: length,
+    ...(mask && { clipPath: titleMask.end }),
+  }, 0);
 
   if (title) {
-    timeline.fromTo(title, { y: compact ? 27 : 39, clipPath: titleMask.closed }, {
-      y: 0, clipPath: titleMask.open, duration: duration.title,
-    }, at);
-
-    const support = visibleParts(element, ':scope > :is(p, div:has(p))');
-    if (support.length) timeline.fromTo(support, { y: compact ? 15 : 22, opacity: .18 }, {
-      y: 0, opacity: 1, duration: duration.card,
-    }, at + duration.beat * 1.38);
-  } else {
-    timeline.fromTo(element, {
-      y: badge ? 14 : compact ? (photo ? 28 : 22) : (photo ? 42 : 30),
-      opacity: photo ? .27 : .39,
-      scale: badge ? .83 : photo ? .966 : .978,
-    }, { y: 0, scale: 1, opacity: 1, duration: length }, at);
+    const copy = [...element.querySelectorAll<HTMLElement>(':scope > p, :scope > div > p')]
+      .filter((paragraph) => paragraph.getClientRects().length > 0 && paragraph.closest('[data-reveal]') === element);
+    if (copy.length) timeline.fromTo(copy, { y: y * .55, opacity: Math.max(.54, fromOpacity) }, {
+      y: 0,
+      opacity: 1,
+      duration: duration.card,
+    }, .085);
   }
 
-  const parts = visibleParts(element, '[data-motion-part], .pictogram-medallion').slice(0, 7);
-  if (parts.length) timeline.fromTo(parts, {
-    y: compact ? 10 : 13, opacity: .43, scale: .91,
-  }, {
-    y: 0, opacity: 1, scale: 1, duration: duration.card * .76, stagger: .082,
-  }, at + duration.beat);
+  const image = element.matches('[data-reveal-image]') ? element : element.querySelector('[data-reveal-image]');
+  if (image) timeline.fromTo(image, { scale: 1 + .065 * distanceFactor }, {
+    scale: 1,
+    duration: duration.photo,
+  }, 0);
 
-  const images = visibleParts(element, 'img[data-motion-image]').filter((image) =>
-    image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
-  );
-  if (images.length) timeline.fromTo(images, { scale: 1.09 }, { scale: 1, duration: duration.photo }, at);
+  const details = [...element.querySelectorAll<HTMLElement>('[data-reveal-detail], .pictogram-medallion')]
+    .filter((detail) => detail.closest('[data-reveal]') === element && detail.getClientRects().length > 0);
+  if (details.length) timeline.fromTo(details.slice(0, 3), { y: 8 * distanceFactor, opacity: .66 }, {
+    y: 0,
+    opacity: 1,
+    stagger: .04,
+    duration: duration.card * .8,
+  }, .075);
 
-  // Material and emphasis start after the frame is in motion.
-  const lenses = visibleParts(element, glass).slice(0, 5);
-  if (element.matches(glass)) lenses.unshift(element);
-  tintAccent(timeline, visibleParts(element, emphasis), at + duration.beat);
-  return lightGlass(timeline, lenses, at + duration.beat);
+  return timeline;
 }
 
-const managedByStory = (element: HTMLElement) => Boolean(
-  element.closest('[data-story-cinema] :is(.story__scene--workshop, .story__scene--table)'),
-);
-
-export function revealSections(compact: boolean) {
-  const observed = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
-  const titles = new Map<HTMLElement, HTMLElement>();
-  for (const element of observed) {
-    if (!element.dataset.reveal?.includes('heading') && !['trust', 'approach'].includes(element.dataset.reveal ?? '')) continue;
-    const title = element.querySelector<HTMLElement>(':scope > :is(h2, h3)');
-    if (title) titles.set(element, title);
-  }
-
-  const playing = new Map<HTMLElement, { timeline: gsap.core.Timeline; clear: () => void }>();
+export function revealSections() {
+  const active = new Map<HTMLElement, gsap.core.Timeline>();
   const events = new AbortController();
   const { signal } = events;
-  let observer: IntersectionObserver | undefined;
-  let viewport = '';
-  let topEdge = 0;
-  let resizeFrame = 0;
-  const isFragmentHeading = (element: HTMLElement) => titles.has(element) && element.closest(':target');
 
-  const finish = (element: HTMLElement) => {
-    const entrance = playing.get(element);
-    playing.delete(element);
-    entrance?.timeline.revert();
-    entrance?.clear();
-    element.removeAttribute('data-reveal-active');
-    observer?.unobserve(element);
-  };
+  function finish(element: HTMLElement) {
+    const animation = active.get(element);
+    active.delete(element);
+    animation?.revert();
+    element.removeAttribute('data-reveal-playing');
+  }
 
-  const settle = (element: HTMLElement) => {
-    seen.add(element);
-    element.removeAttribute('data-reveal-pending');
-    finish(element);
-  };
-
-  const enter = (element: HTMLElement, top: number, at: number) => {
-    if (seen.has(element) || managedByStory(element)) return;
-    if (top < topEdge || element.matches(':focus-within') || isFragmentHeading(element)) {
-      settle(element);
-      return;
+  function getEntrance(element: HTMLElement, factor: number) {
+    let animation = active.get(element);
+    if (!animation) {
+      const kind = element.dataset.reveal as RevealKind;
+      if (!profiles[kind]) return;
+      animation = createEntrance(element, kind, factor, () => finish(element));
+      active.set(element, animation);
     }
+    return animation;
+  }
 
-    seen.add(element);
-    element.removeAttribute('data-reveal-pending');
-    element.setAttribute('data-reveal-active', '');
-    const timeline = gsap.timeline({ defaults: { ease: ease.entrance }, onComplete: () => finish(element) });
-    playing.set(element, { timeline, clear: buildEntrance(element, titles.get(element), compact, timeline, at) });
-  };
-
-  const observe = () => {
-    resizeFrame = 0;
+  const prepare = new IntersectionObserver((entries) => {
     if (signal.aborted) return;
-    const next = `${innerWidth}x${innerHeight}`;
-    if (viewport === next) return;
-    viewport = next;
-    topEdge = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    observer?.disconnect();
-    observer = new IntersectionObserver((entries) => {
-      if (signal.aborted) return;
-      const offsets = new Map<Element | null, number>();
-      for (const entry of entries) {
-        const element = entry.target as HTMLElement;
-        const rect = entry.boundingClientRect;
-        if (playing.has(element) && !entry.isIntersecting && (rect.bottom <= topEdge || rect.top > innerHeight + 48)) {
-          finish(element);
-        }
-        if (!entry.isIntersecting || seen.has(element) || managedByStory(element)) continue;
-        const activation = Math.min(titles.has(element) ? 66 : 88, rect.height * .16);
-        if (entry.intersectionRect.height < activation || entry.intersectionRatio < .08) continue;
-        const group = element.parentElement;
-        const order = offsets.get(group) ?? 0;
-        enter(element, rect.top, Math.min(order, 4) * .105);
-        offsets.set(group, order + 1);
+    for (const { target, isIntersecting, boundingClientRect: rect } of entries) {
+      const element = target as HTMLElement;
+      if (revealed.has(element)) continue;
+      if (!isIntersecting) {
+        finish(element);
+      } else if (rect.top >= document.documentElement.clientHeight && canReveal(element, rect)
+        && !element.matches(':target, :focus-within')) {
+        getEntrance(element, 1);
       }
-    }, { rootMargin: `-${topEdge}px 0px 0px 0px`, threshold: [.08, .16, .28] });
+    }
+  }, { rootMargin: '0px 0px 168px' });
 
-    for (const element of observed) {
-      if (seen.has(element)) continue;
-      if (managedByStory(element)) {
-        element.removeAttribute('data-reveal-pending');
+  const enter = new IntersectionObserver((entries) => {
+    if (signal.aborted) return;
+    const positions = new Map<HTMLElement | null, number>();
+    const edge = document.documentElement.clientHeight;
+    for (const { target, isIntersecting, boundingClientRect: rect } of entries) {
+      const element = target as HTMLElement;
+      if (!isIntersecting || revealed.has(element) || !canReveal(element, rect)) continue;
+      settleObservation(element);
+      if (element.matches(':target, :focus-within')) {
+        finish(element);
         continue;
       }
-      const { top, bottom, height } = element.getBoundingClientRect();
-      if (!height) {
-        observer.observe(element);
-        continue;
-      }
-      // Leave the introduction and already visible reading positions intact.
-      if ((top < innerHeight - 48 && bottom > 0) || isFragmentHeading(element)) {
-        settle(element);
-      } else if (bottom > topEdge) {
-        element.setAttribute('data-reveal-pending', titles.has(element) ? 'title' : 'surface');
-        observer.observe(element);
-      }
-    }
-  };
 
-  const settleOnInteraction = (event: Event) => {
-    if (!(event.target instanceof Element)) return;
-    let element = event.target.closest<HTMLElement>('[data-reveal]');
-    while (element) {
-      settle(element);
-      element = element.parentElement?.closest<HTMLElement>('[data-reveal]') ?? null;
+      // A fast scroll can cross both margins between frames. Give the visible
+      // element an entrance too, with a lighter start and no waiting in line.
+      const alreadyInside = rect.top < edge - 40;
+      const animation = getEntrance(element, alreadyInside ? .66 : 1);
+      if (!animation) continue;
+      const parent = element.parentElement;
+      const position = positions.get(parent) ?? 0;
+      const delay = alreadyInside ? 0 : Math.min(position, 2) * .055;
+      positions.set(parent, position + 1);
+      element.setAttribute('data-reveal-playing', '');
+      animation.delay(delay).restart(true);
     }
-  };
+  }, { rootMargin: '0px 0px 22px' });
 
-  const settleFragment = () => {
-    const target = document.querySelector(':target');
-    if (!target) return;
-    for (const element of observed) {
-      if (!target.contains(element)) continue;
-      const { top, bottom } = element.getBoundingClientRect();
-      if (top < innerHeight && bottom > 0) settle(element);
-    }
-  };
+  function settleObservation(element: HTMLElement) {
+    revealed.add(element);
+    prepare.unobserve(element);
+    enter.unobserve(element);
+  }
 
-  observe();
-  settleFragment();
-  window.addEventListener('resize', () => {
-    if (!resizeFrame) resizeFrame = requestAnimationFrame(observe);
-  }, { passive: true, signal });
-  window.addEventListener('hashchange', settleFragment, { signal });
-  document.addEventListener('focusin', settleOnInteraction, { signal });
-  document.addEventListener('pointerdown', settleOnInteraction, { passive: true, signal });
-  return () => {
-    events.abort();
-    cancelAnimationFrame(resizeFrame);
-    observer?.disconnect();
-    for (const element of observed) {
-      element.removeAttribute('data-reveal-pending');
+  const edge = document.documentElement.clientHeight;
+  const elements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  const visibleInitially = [...elements].filter((element) => {
+    const rect = element.getBoundingClientRect();
+    return canReveal(element, rect) && rect.top < edge - 50 && rect.bottom > 0
+      && rect.left < document.documentElement.clientWidth && rect.right > 0;
+  });
+  for (const element of visibleInitially) revealed.add(element);
+  for (const element of elements) {
+    if (revealed.has(element)) continue;
+    prepare.observe(element);
+    enter.observe(element);
+  }
+
+  document.addEventListener('focusin', ({ target }) => {
+    if (!(target instanceof Element)) return;
+    for (const element of active.keys()) {
+      if (!element.contains(target)) continue;
+      settleObservation(element);
       finish(element);
     }
+  }, { signal });
+
+  return () => {
+    events.abort();
+    prepare.disconnect();
+    enter.disconnect();
+    for (const element of active.keys()) finish(element);
   };
 }

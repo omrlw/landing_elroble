@@ -3,7 +3,7 @@ import { createLightDrift } from '../motion/light-drift';
 import { ambientProfiles, ambientVertex, type AmbientProfile } from './ambient-shader';
 import { createLightProgram, setLightColor } from './light-gl';
 import { lightRimFragment } from './light-rim';
-import { finePointerQuery, reducedMotion } from './media';
+import { finePointer, forcedColors, reducedMotion } from './media';
 
 interface Surface {
   element: HTMLElement;
@@ -112,14 +112,13 @@ export function setupAmbientLight() {
   const visible = new Map<Surface, number>();
   const slots: Slot[] = [];
   const drift = createLightDrift();
-  const forcedColors = matchMedia('(forced-colors: active)');
-  const pointer = matchMedia(finePointerQuery);
   const events = new AbortController();
   const { signal } = events;
   let unavailable = false;
   let ticking = false;
   let dirty = false;
   let lastDraw = 0;
+  let shown: Surface[] = [];
 
   function release(slot: Slot) {
     slot.surface?.element.removeAttribute('data-light-live');
@@ -154,7 +153,7 @@ export function setupAmbientLight() {
 
   function draw(now: number) {
     const elapsed = now - lastDraw;
-    if (elapsed < 1 / (pointer.matches ? 30 : 24) - .001) return;
+    if (elapsed < 1 / (finePointer.matches ? 30 : 24) - .001) return;
     drift.advance(Math.min(elapsed, .075));
     lastDraw = now;
     for (const slot of slots) {
@@ -191,9 +190,13 @@ export function setupAmbientLight() {
     const wanted = running ? [...visible]
       .filter(([surface]) => surface.gain > .002)
       .sort((a, b) => b[1] - a[1]).slice(0, poolSize).map(([surface]) => surface) : [];
-    for (const surface of surfaces.values()) {
-      surface.element.toggleAttribute('data-light-visible', wanted.includes(surface));
+    for (const surface of shown) {
+      if (!wanted.includes(surface)) surface.element.removeAttribute('data-light-visible');
     }
+    for (const surface of wanted) {
+      if (!shown.includes(surface)) surface.element.setAttribute('data-light-visible', '');
+    }
+    shown = wanted;
     if (fixed) for (const slot of slots) if (slot.surface) release(slot);
     if (running) {
       for (const slot of slots) if (slot.surface && !wanted.includes(slot.surface)) release(slot);

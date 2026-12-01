@@ -7,7 +7,6 @@ export function createPagination(rail: HTMLElement | null, signal: AbortSignal) 
   indicator.className = 'gallery-indicator';
   indicator.setAttribute('aria-hidden', 'true');
   rail.append(indicator);
-  rail.setAttribute('data-pagination-ready', '');
 
   let active = 0;
   const place = () => {
@@ -27,7 +26,6 @@ export function createPagination(rail: HTMLElement | null, signal: AbortSignal) 
     resize.disconnect();
     markers[active]?.removeAttribute('data-dot-active');
     indicator.remove();
-    rail.removeAttribute('data-pagination-ready');
     rail.style.removeProperty('--dot-position');
   }, { once: true });
 

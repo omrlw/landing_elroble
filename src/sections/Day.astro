@@ -49,7 +49,7 @@ const facilities = [
 ];
 ---
 
-<section class="day" id="centro-de-dia" tabindex="-1" aria-labelledby="day-title">
+<section class="day" id="centro-de-dia" tabindex="-1" aria-labelledby="day-title" data-gallery="photos">
   <AmbientLight profile="sweep" side="end" />
   <div class="container day__inner">
     <div class="day__heading" data-reveal="heading">
@@ -61,28 +61,29 @@ const facilities = [
     </div>
 
     <div class="day__composition">
-      <div class="day__gallery" data-swipe-gallery data-reveal="gallery-photo">
+      <div class="day__gallery" data-swipe-gallery data-reveal="photo">
         <div class="day__scenes" id="day-activity-photos">
           {activities.map(({ image, alt }, index) => {
             const next = (index + 1) % activities.length;
             const { title, preview } = activities[next];
             return (
-              <div class="day__scene" data-scene={index} data-photo-scene>
+              <div class="day__scene" data-photo-scene={index}>
                 <div class="day__photo" data-gallery-tile>
                   <Image src={image} alt={alt} widths={[360, 480, 640, 900].filter((width) => width <= image.width)}
-                    sizes="(width < 40rem) calc(100vw - 2rem), (width < 73rem) 58vw, 27vw" format="webp" />
+                    sizes="(width < 40rem) calc(100vw - 2rem), (width < 73rem) 58vw, 27vw" format="webp"
+                    fetchpriority={index === 0 ? undefined : 'low'} />
                 </div>
                 <label class="day__preview" for={`day-activity-${next}`} data-gallery-tile>
-                  <Image src={preview} alt="" widths={[240, 360, 480, 640]} sizes="(width < 73rem) 32vw, 17vw" format="webp" />
+                  <Image src={preview} alt="" widths={[240, 360, 480, 640]} sizes="(width < 73rem) 32vw, 17vw" format="webp" fetchpriority="low" />
                   <span class="sr-only">Ver {title}</span>
                 </label>
               </div>
             );
           })}
         </div>
-        <div class="gallery-pagination liquid-glass--clear day__pagination" data-gallery-pagination data-motion-part>
+        <div class="gallery-pagination liquid-glass--clear day__pagination" data-gallery-pagination>
           {activities.map(({ title }, index) => (
-            <label data-gallery-dot for={`day-activity-${index}`} title={title}>
+            <label data-gallery-dot={index} for={`day-activity-${index}`} title={title}>
               <span data-gallery-mark aria-hidden="true"></span>
             </label>
           ))}
@@ -93,12 +94,12 @@ const facilities = [
         <h3 id="day-panel-title">Así acompañamos sus días.</h3>
         <fieldset class="day__activity-list" aria-labelledby="day-panel-title">
           {activities.map(({ title, mobileTitle, description, icon }, index) => (
-            <div class="day__activity gallery-single__item" data-motion-part>
-              <input class="day__radio" type="radio" id={`day-activity-${index}`} name="day-activity" checked={index === 0} data-gallery-control
+            <div class="day__activity gallery-single__item">
+              <input class="day__radio" type="radio" id={`day-activity-${index}`} name="day-activity" value={index} checked={index === 0} data-gallery-control
                 aria-label={title} aria-describedby={`day-activity-description-${index}`} aria-controls="day-activity-photos" />
-              <label class="day__activity-label gallery-single__copy liquid-glass liquid-glass--forest-panel liquid-glass--underlay liquid-glass--row liquid-glass__trigger"
+              <label class="day__activity-label liquid-glass liquid-glass--forest-panel liquid-glass--underlay liquid-glass--row liquid-glass__trigger" data-gallery-caption={index}
                 for={`day-activity-${index}`}>
-                <span class="day__index" aria-hidden="true" data-motion-accent>0{index + 1}</span>
+                <span class="day__index" aria-hidden="true">0{index + 1}</span>
                 <span class="day__activity-title">
                   <span class:list={[mobileTitle && 'day__desktop-title']}>{title}</span>
                   {mobileTitle && <span class="day__mobile-title">{mobileTitle}</span>}
@@ -113,10 +114,10 @@ const facilities = [
         </fieldset>
       </div>
 
-      <div class="day__facilities" data-reveal="photo">
+      <div class="day__facilities">
         {facilities.map(({ image, alt }) => (
           <Image src={image} {alt} widths={[240, 360, 480, 640].filter((width) => width <= image.width)}
-            sizes="(max-width: 40rem) 44vw, (max-width: 73rem) 32vw, 24vw" format="webp" data-motion-part />
+            sizes="(width < 40rem) 44vw, (width < 73rem) 32vw, 24vw" format="webp" data-reveal="photo" />
         ))}
       </div>
 
@@ -131,12 +132,6 @@ const facilities = [
     </div>
   </div>
 </section>
-
-<script>
-  import { setupRadioGallery } from '../scripts/gallery';
-  const day = document.querySelector<HTMLElement>('#centro-de-dia');
-  if (day) setupRadioGallery(day);
-</script>
 
 <style>
   .day {
@@ -166,13 +161,10 @@ const facilities = [
     isolation: isolate;
   }
   .day__scenes { display: contents; }
-  .day__scene { --photo-display: contents; display: none; }
+  .day__scene { --photo-display: contents; }
   .day__photo { grid-area: photo; position: relative; aspect-ratio: 366 / 320; overflow: hidden; border-radius: clamp(1rem, 2vw, 1.75rem); }
   .day__photo, .day__preview, .day__facilities img { box-shadow: var(--shadow-card); }
   .day__pagination { grid-area: pagination; z-index: 3; }
-  .day__composition:has(#day-activity-0:checked) .day__pagination:not([data-pagination-ready]) label:nth-child(1) [data-gallery-mark],
-  .day__composition:has(#day-activity-1:checked) .day__pagination:not([data-pagination-ready]) label:nth-child(2) [data-gallery-mark],
-  .day__composition:has(#day-activity-2:checked) .day__pagination:not([data-pagination-ready]) label:nth-child(3) [data-gallery-mark] { inline-size: var(--gallery-indicator-width); opacity: 1; }
   .day__photo img, .day__preview img, .day__facilities img {
     display: block;
     inline-size: 100%;
@@ -180,10 +172,7 @@ const facilities = [
     object-fit: cover;
   }
   .day__photo img { position: absolute; inset: 0; object-position: center 14%; }
-  .day__scene[data-scene="2"] .day__photo img { object-position: 58% 14%; }
-  .day:not([data-gallery-ready]):has(#day-activity-0:checked) .day__scene[data-scene="0"],
-  .day:not([data-gallery-ready]):has(#day-activity-1:checked) .day__scene[data-scene="1"],
-  .day:not([data-gallery-ready]):has(#day-activity-2:checked) .day__scene[data-scene="2"] { display: contents; }
+  .day__scene[data-photo-scene="2"] .day__photo img { object-position: 58% 14%; }
   .day__preview { grid-area: preview; position: relative; display: none; overflow: hidden; border-radius: 1.75rem; cursor: pointer; }
   .day__preview img { position: absolute; inset: 0; }
   .day__panel { grid-area: panel; display: grid; align-content: center; gap: var(--space-related); padding: var(--space-inset); border-radius: clamp(1.5rem, 3vw, 1.75rem); background: var(--surface-forest); color: var(--color-cream); box-shadow: var(--shadow-card); }
@@ -224,10 +213,6 @@ const facilities = [
     --glass-highlight: var(--highlight-light);
     --glass-depth: 0 0 transparent;
     --glass-press: var(--glass-press-clear);
-    --gallery-detail-open: 1;
-    --gallery-detail-size: 1fr;
-    --gallery-detail-visibility: visible;
-    --gallery-item-visibility: visible;
 
     .day__index { background: var(--color-forest); color: var(--color-paper); }
     &::before { transition: none; }
@@ -245,9 +230,6 @@ const facilities = [
   @media (prefers-reduced-motion: no-preference) {
     .day__activity-label::after { transition: opacity var(--glass-row-motion) var(--ease-in-out); }
     .day__preview { transition: box-shadow var(--motion-state); }
-    .day__activity-label[data-gallery-copy-current] .day__index {
-      animation: roble-emphasis var(--motion-card) var(--ease-entrance) both;
-    }
   }
   .day__facilities { grid-area: facilities; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; gap: var(--space-related); }
   .day__facilities img { aspect-ratio: 165 / 100; border-radius: clamp(.5rem, 1.25vw, 1.25rem); }

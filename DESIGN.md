@@ -41,7 +41,7 @@ Centro de día abre con `--space-section`, igual que Programa. Usa ese mismo int
 
 Por debajo de 40 rem, la escala se fija en 8 px para detalles, 12 px entre elementos relacionados, 16 px para rellenos y márgenes de página, 24 px entre grupos y 40 px entre secciones en un fondo continuo. Confianza y Enfoque tienen un margen exterior de 8 px. Su contenido se alinea a 16 px del borde de la pantalla, igual que el resto de la página. El fondo de Testimonios llega a ambos bordes de la pantalla.
 
-El titular del hero usa `--text-hero` de 44 a 60 px en móvil. La introducción sigue al titular con `--space-related`. El sello de primera visita parte de la esquina superior de la foto. En ventanas de menos de 40 rem de alto, parte del lado izquierdo para separarse de WhatsApp. Al avanzar por la página, la promoción se acopla dentro de la cabecera móvil para dejar los títulos libres.
+El titular del hero usa `--text-hero` de 44 a 60 px en móvil. La introducción sigue al titular con `--space-related`. El sello de primera visita parte de la esquina superior de la foto. En ventanas de menos de 40 rem de alto, parte del lado izquierdo para separarse de WhatsApp. Al avanzar por la página, la promoción se acopla dentro de la cabecera móvil. A partir de 40 rem conserva su formato circular debajo de la cabecera.
 
 Enfoque deja libre el ancho del título por debajo de 23.5 rem. En Testimonios, las tarjetas ocupan hasta un 88% del carrusel y dejan visible el borde de la siguiente reseña. La reseña más larga marca la altura de la fila.
 
@@ -157,14 +157,16 @@ En el FAQ, cada pregunta usa vidrio claro, el radio `--radius-card` y un contorn
 - Para fondos variables, la cabecera y las credenciales usan el desenfoque CSS de `--optical-backdrop-blur`. En Chromium se mejora con un filtro SVG de fondo. El soporte de estos filtros varía según el motor. [Seguimiento en Firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=1961378) y [seguimiento en WebKit](https://bugs.webkit.org/show_bug.cgi?id=245510).
 - [glass.ts](src/scripts/glass.ts) comparte los observadores de las escenas y agrupa los cambios antes de dibujar. Prepara las lentes hasta 120 px fuera del área visible. Al salir de ese margen, libera la copia y el filtro.
 - [OpticalFilterDefinitions.astro](src/components/OpticalFilterDefinitions.astro) declara el filtro SVG una vez por página. [optical-filter.ts](src/scripts/optical-filter.ts) lo ajusta al tamaño de la lente y del área muestreada. Ahí se define la intensidad de refracción. La escarcha se mide en píxeles CSS. Las fotos toman su valor de `glass.ts` y la cabecera puede ajustarla con `--optical-frost`.
-- [optical-map.ts](src/scripts/optical-map.ts) calcula la curva del borde y su reflejo con Canvas 2D. Genera el PNG en memoria cuando entra una geometría nueva y conserva hasta 48 mapas por tamaño, radio y densidad de píxel. La resolución del mapa llega hasta 2 píxeles por píxel CSS. WebKit vuelve a aplicar el filtro tras cargar el mapa para que repinte la imagen.
+- La curva del borde y su reflejo se calculan con Canvas 2D. Se conservan hasta 48 mapas PNG por tamaño, radio y densidad, con un máximo de 1,5 píxeles por píxel CSS. WebKit vuelve a aplicar el filtro tras cargar el mapa para que repinte la imagen. [optical-map.ts](src/scripts/optical-map.ts)
 - [nav-glass.ts](src/scripts/nav-glass.ts) anima la cápsula con el GSAP existente. Con movimiento reducido la cápsula se coloca de inmediato. Con transparencia reducida o colores forzados, el adaptador libera filtros y copias y el CSS conserva la legibilidad. Los controles siguen siendo enlaces, botones y `summary` nativos.
 
 ### Verificación del vidrio
 
 Usa `npm run check`, `npm run build` y `npm run preview` para revisar el resultado de producción. Compara capturas antes y después, con el mismo navegador, tamaño y escala de píxel. Revisa el hero al entrar y al cambiar de foto, la cápsula y el desplegable de escritorio, los rótulos de Recorrido y el botón de Comunidad. Activa transparencia reducida y comprueba que se retiren las capas ópticas. Al volver a una escena tras desplazarte, la refracción debe aparecer de nuevo.
 
-El sello de primera visita tiene una superficie roble, la ramita «Margen izquierdo» de Genial en el borde superior izquierdo y un cierre circular en vidrio claro. «Gratis» lleva la tipografía de títulos en cursiva. El sello parte de su posición en la portada y, a partir de 40 rem, se acopla debajo de la cabecera al deslizar. La ramita se mueve brevemente cada doce segundos y respeta la preferencia de movimiento reducido. La tarjeta de talleres de arte conserva su fondo bosque y un medallón translúcido.
+El sello de primera visita tiene una superficie roble, la ramita «Margen izquierdo» de Genial en el borde superior izquierdo y un cierre circular en vidrio claro. «Gratis» lleva la tipografía de títulos en cursiva. La ramita se mueve brevemente cada doce segundos en la portada y respeta la preferencia de movimiento reducido. La tarjeta de talleres de arte conserva su fondo bosque y un medallón translúcido.
+
+En Programa, la introducción reserva espacio lateral para el sello circular cuando está acoplado en escritorio.
 
 ## Sombras y estados
 
@@ -178,9 +180,12 @@ Las llamadas a la acción se construyen con [Cta.astro](src/components/Cta.astro
 
 ## Movimiento
 
-- Usa Historia como referencia. El movimiento guía la mirada entre escenas. Primero destaca un detalle, después abre el encuadre para mostrar su contexto y deja una pausa para leer antes de la siguiente transición.
-- Las fotos y sus marcos llegan por fundido, elevación y escala suave. Los cambios de plano ligados al scroll conservan sus esquinas redondeadas y el texto saliente cede al plano que entra.
-- La curva `--ease-entrance` reúne titulares, tarjetas, marcos, rótulos y badges. Los apoyos y los medallones entran después del elemento principal. Los resaltados del texto cambian de tono al asentarse. Deja las acciones disponibles desde el primer cuadro y reserva las secuencias fijadas para momentos narrativos en pantallas con espacio suficiente.
-- Los reflejos del vidrio recorren el borde durante la entrada. Puntero, foco y presión modulan la misma luz. Las superficies quedan en reposo al asentarse.
-- El menú móvil y de tablet se desliza desde el borde derecho con GSAP. La entrada comparte la duración y la curva de desaceleración de las imágenes del carrusel. La X gira al aparecer y al cerrar, y el icono de menú vuelve al terminar la salida. Con movimiento reducido, el panel abre y cierra de inmediato.
-- En teléfonos en vertical con al menos 44 rem de altura, Historia reutiliza la línea de tiempo fijada con texto y foto en una columna. El detalle de las manos abre el relato y las fotos del jardín y del bingo se revelan con el scroll. En teléfonos más bajos, las tres escenas siguen el flujo normal y se animan al entrar en pantalla. Con movimiento reducido, el relato queda en el flujo normal con sus enlaces y acciones.
+- Marca los encabezados, las tarjetas y los marcos de foto con `data-reveal` y los valores `heading`, `card` y `photo`. El elemento marcado debe generar una caja CSS. GSAP inicia el fundido y el desplazamiento de 17 a 30 px al alcanzar el borde. Los elementos que entran juntos se escalonan hasta 110 ms. Al cruzar el margen de preparación rápidamente, la entrada empieza de inmediato con un recorrido más corto. `data-reveal-image` añade escala a una foto dentro de su marco. [sections.ts](src/motion/sections.ts)
+- El contenido arranca visible. Las entradas respetan el foco, los enlaces directos y la preferencia de movimiento reducido. Mantén las decoraciones absolutas en un contenedor estable, como las hojas de Programa.
+- Lenis suaviza el desplazamiento con puntero fino. En Historia, ScrollTrigger sigue el progreso del scroll para pasar del detalle de las manos al jardín y al bingo. El título y el foco siguen a la escena dominante en cada fundido. La secuencia queda fija en pantallas amplias con suficiente altura y en teléfonos en vertical con al menos 44 rem de alto. En las demás pantallas y con movimiento reducido, las escenas siguen el flujo normal. [story.ts](src/motion/story.ts)
+- Los reflejos del vidrio se concentran en el borde. Puntero, foco y presión modulan su intensidad. El menú móvil usa el estado del popover para el deslizamiento, la entrada escalonada de enlaces y el giro del icono de cierre. Con movimiento reducido, el panel abre y cierra de inmediato.
+
+## Carga de fotografías
+
+- Usa variantes adaptables de Astro. La foto inicial de portada tiene prioridad alta y un recorte centrado de 9:10 para móvil. Las fotos de las secciones siguientes se cargan de forma diferida. Historia prepara sus escenas fijas cuando se acerca a la ventana.
+- Los carruseles preparan la siguiente foto tres segundos antes del avance automático. La foto actual permanece visible hasta que se decodifica la imagen principal de la última selección. Las fotos secundarias pueden terminar de cargarse en su marco. [photo-gallery.ts](src/scripts/photo-gallery.ts)

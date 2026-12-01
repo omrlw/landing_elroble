@@ -1,24 +1,44 @@
 ---
-import { Image, Picture } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Cta from '../components/Cta.astro';
 import ActionIcon from '../components/ActionIcon.astro';
 import Pictogram from '../components/Pictogram.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
 import OpticalGlass from '../components/OpticalGlass.astro';
 import { business, firstVisitUrl } from '../config/business';
+import { getPortraitImage, portraitAspect, portraitMedia } from '../config/photography';
 import hero from '../assets/opening/hero.png';
 import sharedActivity from '../assets/opening/hero-actividad-compartida.jpg';
 import room from '../assets/opening/hero-salon-luminoso.jpg';
+import roomMobile from '../assets/opening/hero-salon-luminoso-mobile.webp';
 import workshop from '../assets/opening/hero-materiales-del-taller.jpg';
 import oakLeaf from '../assets/botanical/hero-oak-leaf.webp';
 import promoSprig from '../assets/botanical/genial-left-sprig.webp';
 
+const photoQuality = 78;
+const [openingPortrait, roomPortrait] = await Promise.all([
+  getPortraitImage(hero, photoQuality),
+  getPortraitImage(roomMobile, photoQuality),
+]);
+
 const photos = [
-  { src: hero, alt: 'Entrada de El Roble con un sendero entre jardines' },
+  { src: hero, portrait: openingPortrait, alt: 'Entrada de El Roble con un sendero entre jardines' },
   { src: sharedActivity, alt: 'Varias personas comparten un juego de mesa en el salón', position: '50% 35%' },
-  { src: room, alt: 'Salón de El Roble con mesas de madera y ventanas decoradas', position: '56% 50%' },
+  { src: room, portrait: roomPortrait, alt: 'Salón de El Roble con mesas de madera y ventanas decoradas', position: '56% 50%' },
   { src: workshop, alt: 'Tablero de actividades y materiales preparados para un taller', position: '50% 54%' },
 ];
+
+const photoWidths = [480, 768, 960, 1200, 1320, 1440, 1680, 1920, 2240];
+
+function photoSizes(aspect: number) {
+  // A landscape photo can fill the frame by height before filling it by width.
+  const coverHeight = `calc(clamp(23.375rem, 14rem + 25vw, 40rem) * ${aspect})`;
+  return [
+    `${portraitMedia} calc((100vw - 2rem) * ${Math.max(1, aspect / portraitAspect)})`,
+    `(width < 48rem) max(calc(100vw - clamp(1.5rem, 10.58vw - 1.08rem, 4rem)), ${coverHeight})`,
+    `max(min(1600px, calc(100vw - clamp(4rem, 15.28vw - 3.34rem, 15rem))), ${coverHeight})`,
+  ].join(', ');
+}
 
 const credentials = [
   { label: 'Acreditación MIMP', icon: 'mimp' },
@@ -46,27 +66,33 @@ const credentials = [
       </div>
     </div>
 
-    <div class="hero-media" data-swipe-gallery>
+    <div class="hero-media" data-gallery="photos" data-swipe-gallery>
       <div class="hero-media__photos" id="hero-gallery-photos">
-        {photos.map(({ src, alt, position }, index) => (
-          <div class="hero-media__scene" data-photo-scene>
-            <Picture {src} {alt} style={position ? `object-position: ${position}` : undefined} formats={['avif']} fallbackFormat="webp" quality={82}
-              widths={[480, 768, 960, 1200, 1680, 2240].filter((width) => width <= src.width)}
-              sizes="(max-width: 40rem) 52rem, (max-width: 73rem) max(60rem, calc(100vw - 64px)), min(87.5vw, 1600px)"
-              loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'low'} decoding="async" />
-          </div>
-        ))}
+        {photos.map(({ src, alt, position, portrait }, index) => {
+          const sizes = photoSizes(src.width / src.height);
+          return (
+            <div class="hero-media__scene" data-photo-scene={index}>
+              <picture>
+                {portrait && <source media={portraitMedia} srcset={portrait.srcSet.attribute} sizes="calc(100vw - 2rem)" />}
+                <Image {src} {alt} style={position ? `object-position: ${position}` : undefined} format="webp" quality={photoQuality}
+                  widths={photoWidths.filter((width) => width < src.width).concat(src.width)}
+                  {sizes}
+                  loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'low'} decoding="async" />
+              </picture>
+            </div>
+          );
+        })}
       </div>
       <div class="hero-media__shade" aria-hidden="true"></div>
       <Cta class="hero-media__tour" href="#recorrido" label="Ver el recorrido" variant="glass" />
       <div class="hero-media__experience liquid-glass liquid-glass--blur">
-        <p class="hero-media__year"><span>desde</span> <strong data-motion-accent>{business.foundedYear}</strong></p>
+        <p class="hero-media__year"><span>desde</span> <strong>{business.foundedYear}</strong></p>
         <p>Acompañando a personas mayores y sus familias.</p>
       </div>
       <fieldset class="gallery-pagination hero-media__paging" data-gallery-pagination>
         <legend class="sr-only">Fotografías de El Roble</legend>
         {photos.map(({ alt }, index) => (
-          <label data-gallery-dot>
+          <label data-gallery-dot={index}>
             <input type="radio" name="opening-photo" value={index} checked={index === 0} data-gallery-control
               aria-label={alt} aria-controls="hero-gallery-photos" />
             <span data-gallery-mark aria-hidden="true"></span>
@@ -83,7 +109,7 @@ const credentials = [
             width={128} widths={[64, 96, 128]} sizes="(min-width: 80rem) 64px, 52px" format="webp" />
           <span class="first-visit__copy">
             <span><span class="sr-only">Agendar </span>Primera visita</span>{' '}
-            <strong data-motion-accent>Gratis</strong>
+            <strong>Gratis</strong>
           </span>
         </a>
         <button class="first-visit__dismiss liquid-glass liquid-glass--clear liquid-glass--blur liquid-glass--underlay liquid-glass--interactive" type="button" aria-label="Cerrar promoción" hidden>
@@ -99,7 +125,7 @@ const credentials = [
           {[false, true].map((copy) => (
             <ul role="list" aria-hidden={copy ? 'true' : undefined}>
               {credentials.map(({ label, icon }, index) => (
-                <li data-motion-part={!copy ? '' : undefined} style={`--badge-order:${index}`}>
+                <li style={`--badge-order:${index}`}>
                   <Pictogram name={icon} size={20} />
                   <span>{label}</span>
                 </li>
@@ -111,127 +137,6 @@ const credentials = [
     </div>
   </div>
 </section>
-
-<script>
-  import { duration } from '../motion/gsap';
-  import { setupRadioGallery } from '../scripts/gallery';
-  import { phoneLayoutQuery, reducedMotion } from '../scripts/media';
-
-  const media = document.querySelector<HTMLElement>('.hero-media');
-  if (media) setupRadioGallery(media);
-
-  const credentials = document.querySelector<HTMLElement>('#hero-credentials');
-  const track = credentials?.querySelector<HTMLElement>('.credentials-track');
-  const playback = media?.querySelector<HTMLButtonElement>('[data-gallery-playback]');
-  const promo = document.querySelector<HTMLElement>('[data-first-visit]');
-
-  if (credentials && track && playback) {
-    const phone = matchMedia(phoneLayoutQuery);
-    const events = new AbortController();
-    const { signal } = events;
-    const syncPlayback = () => {
-      const paused = playback.hasAttribute('data-playback-paused');
-      const loop = phone.matches && !paused && !reducedMotion.matches && !playback.hidden;
-      const wasLooping = credentials.hasAttribute('data-credentials-loop');
-      const transform = wasLooping && !loop ? getComputedStyle(track).transform : 'none';
-
-      credentials.toggleAttribute('data-credentials-loop', loop);
-      promo?.toggleAttribute('data-visit-motion-paused', paused);
-      if (phone.matches && !loop) credentials.tabIndex = 0;
-      else credentials.removeAttribute('tabindex');
-      if (transform !== 'none') credentials.scrollLeft = -new DOMMatrixReadOnly(transform).m41;
-    };
-    const observer = new MutationObserver(syncPlayback);
-    observer.observe(playback, { attributeFilter: ['data-playback-paused', 'hidden'] });
-    phone.addEventListener('change', syncPlayback, { signal });
-    reducedMotion.addEventListener('change', syncPlayback, { signal });
-    syncPlayback();
-    if (import.meta.hot) import.meta.hot.dispose(() => {
-      observer.disconnect();
-      events.abort();
-    });
-  }
-
-  const promoOrigin = document.querySelector<HTMLElement>('[data-first-visit-origin]');
-  const header = document.querySelector<HTMLElement>('[data-site-header]');
-  const promoDock = header?.querySelector<HTMLElement>('[data-first-visit-dock]');
-  const dismiss = promo?.querySelector<HTMLButtonElement>('.first-visit__dismiss');
-  const storageKey = 'el-roble-first-visit-dismissed';
-
-  if (promo && dismiss) {
-    const listeners = new AbortController();
-    const phone = matchMedia(phoneLayoutQuery);
-    let pendingFrame = 0;
-    let placement: Animation | undefined;
-    const disposePlacement = () => {
-      listeners.abort();
-      cancelAnimationFrame(pendingFrame);
-      placement?.cancel();
-    };
-
-    const updatePlacement = (animate: boolean) => {
-      if (!promoOrigin || !header) return;
-      const origin = promoOrigin.getBoundingClientRect();
-      // Move before the branch reaches the sticky header.
-      const docked = origin.top <= header.getBoundingClientRect().bottom + 24;
-      const destination = docked && phone.matches && promoDock ? promoDock : promoOrigin;
-      if (docked === promo.hasAttribute('data-docked') && promo.parentElement === destination) return;
-
-      const previous = animate && !reducedMotion.matches ? promo.getBoundingClientRect() : undefined;
-      placement?.cancel();
-      promo.toggleAttribute('data-docked', docked);
-      promo.toggleAttribute('data-header-dock', destination === promoDock);
-      if (promo.parentElement !== destination) {
-        const focused = document.activeElement;
-        destination.append(promo);
-        if (focused instanceof HTMLElement && promo.contains(focused)) focused.focus({ preventScroll: true });
-      }
-      if (!previous) return;
-
-      const next = promo.getBoundingClientRect();
-      const distance = previous.top - next.top;
-      placement = promo.animate([
-        {
-          transform: Math.abs(distance) < next.height
-            ? `translate(${previous.right - next.right}px, ${distance}px) scale(${previous.width / next.width})`
-            : 'translateY(8px)',
-          opacity: Math.abs(distance) < next.height ? 1 : .75,
-        },
-        { transform: 'none', opacity: 1 },
-      ], { duration: duration.panel * 1000, easing: 'cubic-bezier(.22, .66, .2, 1)' });
-    };
-
-    const schedulePlacement = () => {
-      if (pendingFrame) return;
-      pendingFrame = requestAnimationFrame(() => {
-        pendingFrame = 0;
-        updatePlacement(true);
-      });
-    };
-
-    try { promo.hidden = sessionStorage.getItem(storageKey) === 'true'; } catch { /* Optional storage. */ }
-    if (!promo.hidden) {
-      dismiss.hidden = false;
-      updatePlacement(false);
-      const options = { passive: true, signal: listeners.signal };
-      window.addEventListener('scroll', schedulePlacement, options);
-      window.addEventListener('resize', schedulePlacement, options);
-      reducedMotion.addEventListener('change', () => placement?.cancel(), options);
-
-      dismiss.addEventListener('click', () => {
-        try { sessionStorage.setItem(storageKey, 'true'); } catch { /* Storage is optional. */ }
-        if (promo.contains(document.activeElement)) {
-          const target = promo.hasAttribute('data-docked') ? '.site-header__brand' : '.opening-hero__discover';
-          document.querySelector<HTMLAnchorElement>(target)?.focus({ preventScroll: true });
-        }
-        disposePlacement();
-        promo.inert = true;
-        promo.hidden = true;
-      }, { once: true, signal: listeners.signal });
-    }
-    if (import.meta.hot) import.meta.hot.dispose(disposePlacement);
-  }
-</script>
 
 <style>
   .opening-hero {
@@ -314,48 +219,45 @@ const credentials = [
   .opening-hero__intro p { max-inline-size: 65ch; }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-opening-motion]) .opening-hero h1 > span { animation: opening-title var(--motion-title) var(--ease-entrance) both; }
+    :global(html[data-opening-motion]) .opening-hero h1 {
+      --arrival-distance: clamp(1rem, 2.25vw, 1.85rem);
+      --arrival-opacity: .38;
+    }
+    :global(html[data-opening-motion]) .opening-hero h1 > span {
+      animation: opening-title var(--motion-title) var(--ease-entrance) backwards;
+    }
     :global(html[data-opening-motion]) .opening-hero h1 > em {
-      animation: opening-title var(--motion-title) var(--ease-entrance) var(--motion-beat) both,
-        roble-emphasis var(--motion-card) var(--ease-entrance) .34s both;
+      animation: opening-title var(--motion-title) var(--ease-entrance) 80ms backwards;
     }
     :global(html[data-opening-motion]) .opening-hero__intro > p {
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) .32s both;
+      --arrival-distance: .875rem;
+      --arrival-opacity: .5;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) 120ms backwards;
     }
-    :global(html[data-opening-motion]) .opening-hero :global(:is(.hero-media__tour, .opening-hero__discover)) {
-      --arrival-distance: .85rem;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) .44s both,
-        roble-glass-reflection var(--motion-glass) var(--ease-entrance) .38s both;
-    }
-    :global(html[data-opening-motion]) .hero-media {
-      --arrival-distance: 2rem;
-      --arrival-opacity: .54;
-      animation: roble-arrival var(--motion-photo) var(--ease-entrance) .21s both;
+    :global(html[data-opening-motion]) .opening-hero__intro > :global(.opening-hero__discover) {
+      --arrival-distance: .55rem;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) 160ms backwards;
     }
     :global(html[data-opening-motion]) .hero-media__photos {
-      animation: opening-photo var(--motion-photo) var(--ease-entrance) .34s both;
+      animation: opening-photo var(--motion-photo) var(--ease-entrance) 80ms backwards;
     }
-    :global(html[data-opening-motion]) :is(.hero-media__experience, .hero-media__paging, .first-visit__link) {
-      --arrival-scale: .91;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) .48s both,
-        roble-glass-reflection var(--motion-glass) var(--ease-entrance) .38s both;
+    :global(html[data-opening-motion]) :is(.hero-media__experience, .hero-media__paging, .first-visit__link),
+    :global(html[data-opening-motion]) .hero-media > :global(.hero-media__tour) {
+      --arrival-distance: .55rem;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) 128ms backwards,
+        roble-glass-reflection var(--motion-glass) var(--ease-entrance) 160ms backwards;
     }
-    :global(html[data-opening-motion]) :is(.hero-media__year, .first-visit__copy) strong {
-      animation: roble-emphasis var(--motion-card) var(--ease-entrance) .55s both;
-    }
-    :global(html[data-opening-motion]) .opening-hero__credentials:not([data-reveal-pending], [data-reveal-active]) {
-      animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) .39s both;
-    }
-    :global(html[data-opening-motion]) .opening-hero__credentials:not([data-reveal-pending], [data-reveal-active]) li {
-      --arrival-distance: .75rem;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) calc(.42s + var(--badge-order) * .09s) both;
+    :global(html[data-opening-motion]) .opening-hero__credentials li {
+      --arrival-distance: .65rem;
+      --arrival-opacity: .55;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) calc(140ms + var(--badge-order) * 45ms) backwards;
     }
     @keyframes opening-title {
-      from { translate: 0 clamp(1.5rem, 3vw, 2.75rem); clip-path: var(--motion-title-closed); }
-      to { translate: 0; clip-path: var(--motion-title-open); }
+      from { translate: 0 var(--arrival-distance); clip-path: var(--title-reveal-start); opacity: var(--arrival-opacity); }
+      to { clip-path: var(--title-reveal-end); }
     }
     @keyframes opening-photo {
-      from { scale: 1.105; opacity: .72; }
+      from { scale: 1.07; opacity: .72; }
     }
   }
 
@@ -376,14 +278,8 @@ const credentials = [
   }
   .hero-media__photos, .hero-media__scene, .hero-media__shade { position: absolute; inset: 0; }
   .hero-media__photos { z-index: -2; }
-  .hero-media__scene { display: none; }
-  .hero-media:not([data-gallery-ready]) .hero-media__scene:first-child { display: block; }
   .hero-media__scene picture, .hero-media__scene img { display: block; inline-size: 100%; block-size: 100%; }
   .hero-media__scene img { object-fit: cover; }
-  .hero-media:not([data-gallery-ready]):has(input:not([value="0"]):checked) .hero-media__scene:first-child { display: none; }
-  .hero-media:not([data-gallery-ready]):has(input[value="1"]:checked) .hero-media__scene:nth-child(2),
-  .hero-media:not([data-gallery-ready]):has(input[value="2"]:checked) .hero-media__scene:nth-child(3),
-  .hero-media:not([data-gallery-ready]):has(input[value="3"]:checked) .hero-media__scene:nth-child(4) { display: block; }
   .hero-media__shade {
     z-index: -1;
     pointer-events: none;
@@ -448,17 +344,16 @@ const credentials = [
     aspect-ratio: 1;
     transform-origin: top right;
   }
-  .first-visit[data-docked] {
-    position: fixed;
-    inset-block-start: calc(var(--header-block-size) + 1.75rem);
-    inset-inline-end: clamp(1.25rem, 2.5vw, 2.5rem);
-    inline-size: 7rem;
+  @media (min-width: 40rem) {
+    .first-visit[data-docked] {
+      position: fixed;
+      inset-block-start: calc(var(--header-block-size) + 1.75rem);
+      inset-inline-end: var(--visit-badge-inset);
+      inline-size: var(--visit-badge-size);
+    }
+    .first-visit[data-docked] .first-visit__leaf { inset-block-start: -1.125rem; inline-size: 3rem; }
+    .first-visit[data-docked] .first-visit__copy strong { font-size: 2.125rem; }
   }
-  .first-visit[data-docked] .first-visit__leaf {
-    inset-block-start: -1.125rem;
-    inline-size: 3rem;
-  }
-  .first-visit[data-docked] .first-visit__copy strong { font-size: 2.125rem; }
   .first-visit__link {
     --glass-fill: radial-gradient(ellipse at 30% 8%, var(--color-oak-highlight), var(--color-oak) 82%);
     --glass-edge: color-mix(in srgb, var(--color-honey) 46%, transparent);
@@ -508,7 +403,24 @@ const credentials = [
     border-radius: 50%;
   }
   .first-visit__dismiss::before { inset: .5rem; }
-  .first-visit__dismiss[hidden] { display: none; }
+
+  .first-visit[data-header-dock] {
+    --first-visit-label-size: .75rem;
+    display: flex;
+    align-items: center;
+    inline-size: max-content;
+    aspect-ratio: auto;
+  }
+  .first-visit[data-header-dock] .first-visit__link {
+    flex: none;
+    inline-size: auto;
+    block-size: var(--control-size);
+    padding: 0 var(--space-detail);
+    border-radius: var(--radius-pill);
+  }
+  .first-visit[data-header-dock] .first-visit__leaf { display: none; }
+  .first-visit[data-header-dock] .first-visit__copy strong { font-size: 1.125rem; }
+  .first-visit[data-header-dock] .first-visit__dismiss { position: relative; inset: auto; }
 
   @media (prefers-reduced-transparency: reduce) {
     .first-visit__dismiss { --glass-backdrop: var(--surface-paper); --glass-filter: none; }
@@ -658,24 +570,6 @@ const credentials = [
     }
     .first-visit__leaf { inline-size: 2.625rem; }
     .first-visit { --first-visit-label-size: .75rem; }
-    .first-visit[data-header-dock] {
-      display: flex;
-      align-items: center;
-      position: relative;
-      inset: auto;
-      inline-size: max-content;
-      aspect-ratio: auto;
-    }
-    .first-visit[data-header-dock] .first-visit__link {
-      flex: none;
-      inline-size: auto;
-      block-size: var(--control-size);
-      padding: 0 var(--space-detail);
-      border-radius: var(--radius-pill);
-    }
-    .first-visit[data-header-dock] .first-visit__leaf { display: none; }
-    .first-visit[data-header-dock] .first-visit__copy strong { font-size: 1.125rem; }
-    .first-visit[data-header-dock] .first-visit__dismiss { position: relative; inset: auto; }
   }
   @media (40rem <= width < 73rem) {
     .opening-hero { --opening-gap: 2rem; padding-block-start: 2.25rem; }

@@ -33,7 +33,7 @@ const variantClasses = {
   'cta liquid-glass liquid-glass--interactive',
   variantClasses[variant],
   className,
-]} href={href} data-motion-part>
+]} href={href} aria-label={compactLabel ? label : undefined}>
   {compactLabel ? (
     <>
       <span class="cta-label--full">{label}</span>
@@ -109,8 +109,7 @@ const variantClasses = {
 
   @media (prefers-reduced-motion: no-preference) {
     .cta {
-      transition: box-shadow var(--glass-motion) var(--glass-ease), --glass-wash var(--glass-motion) var(--glass-ease),
-        --glass-gesture var(--motion-state) var(--glass-ease), --glass-light-position var(--motion-reveal) var(--ease-entrance),
+      transition: var(--glass-interactions),
         translate var(--motion-state) var(--ease-soft), scale var(--motion-state) var(--ease-soft);
     }
     .cta-icon--arrow svg { transition: translate var(--motion-state) var(--ease-soft); }

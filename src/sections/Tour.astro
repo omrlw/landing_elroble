@@ -4,9 +4,12 @@ import { Image } from 'astro:assets';
 import AmbientLight from '../components/AmbientLight.astro';
 import Cta from '../components/Cta.astro';
 import TourCaption from '../components/TourCaption.astro';
+import { getPortraitImage, portraitMedia } from '../config/photography';
 import activities from '../assets/tour/activities.png';
+import activitiesMobile from '../assets/tour/activities-mobile.webp';
 import details from '../assets/tour/details.png';
 import entrance from '../assets/tour/entrance.png';
+import entranceMobile from '../assets/tour/entrance-mobile.webp';
 import BotanicalArt from '../components/BotanicalArt.astro';
 import ramp from '../assets/tour/ramp.png';
 
@@ -14,6 +17,7 @@ const entrancePhotos = [
   {
     id: 'entrance' as const,
     photo: entrance,
+    mobile: entranceMobile,
     label: 'Entrada y jardín',
     desktopLabel: 'Una primera mirada.',
     alt: 'Jardín y camino hacia la entrada del centro.',
@@ -21,6 +25,7 @@ const entrancePhotos = [
   {
     id: 'ramp' as const,
     photo: ramp,
+    mobile: ramp,
     label: 'Rampa de acceso',
     desktopLabel: 'Un poco más cerca.',
     alt: 'Vista cercana de la rampa que lleva a la entrada del centro.',
@@ -31,6 +36,7 @@ const interiorPhotos = [
   {
     id: 'activities' as const,
     photo: activities,
+    mobile: activitiesMobile,
     label: 'Salón de actividades',
     desktopLabel: 'La vida que compartimos.',
     alt: 'Salón con mesas y materiales de actividades.',
@@ -38,13 +44,16 @@ const interiorPhotos = [
   {
     id: 'details' as const,
     photo: details,
+    mobile: details,
     label: 'Detalles del salón',
     desktopLabel: 'También en los detalles.',
     alt: 'Materiales y juegos en el salón del centro.',
   },
 ];
 
-const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
+const galleryPhotos = await Promise.all([...entrancePhotos, ...interiorPhotos].map(
+  async ({ mobile, ...photo }) => ({ ...photo, portrait: await getPortraitImage(mobile, 80) }),
+));
 ---
 
 <section class="tour" id="recorrido" tabindex="-1" aria-labelledby="tour-title">
@@ -100,17 +109,20 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
         </figure>
       ))}
 
-      <div class="tour-gallery" data-tour-gallery>
-        <div class="tour-track" id="tour-photos" role="region" aria-label="Galería del centro" tabindex="0">
-          {galleryPhotos.map(({ id, photo, alt, label }) => (
-            <figure class:list={['tour-slide', (id === 'entrance' || id === 'activities') && `tour-slide--${id}`]} data-glass-scene data-reveal="photo">
-              {/* Size the wide source for the height of the portrait crop. */}
-              <Image src={photo} alt={alt} format="webp" widths={[960, 1200]} sizes="934px" data-glass-image />
+      <div class="tour-gallery" data-gallery="track">
+        <div class="tour-track" data-gallery-track id="tour-photos" role="region" aria-label="Galería del centro" tabindex="0" data-reveal="photo">
+          {galleryPhotos.map(({ id, photo, alt, label, portrait }) => (
+            <figure class:list={['tour-slide', (id === 'entrance' || id === 'activities') && `tour-slide--${id}`]} data-glass-scene>
+              <picture>
+                <source media={portraitMedia} srcset={portrait.srcSet.attribute} sizes="calc(100vw - 52px)" />
+                {/* At tablet widths, the wide photo covers the 420px-tall slide. */}
+                <Image src={photo} alt={alt} format="webp" widths={[960, 1200]} sizes="934px" data-glass-image />
+              </picture>
               <TourCaption icon={id}>{label}</TourCaption>
             </figure>
           ))}
         </div>
-        <div class="gallery-pagination liquid-glass--clear tour-pagination" data-gallery-pagination role="group" aria-label="Seleccionar foto" data-reveal="badge" hidden>
+        <div class="gallery-pagination liquid-glass--clear tour-pagination" data-gallery-pagination role="group" aria-label="Seleccionar foto" hidden>
           {galleryPhotos.map(({ label }, index) => (
             <button
               data-gallery-dot
@@ -134,15 +146,6 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
     </div>
   </div>
 </section>
-
-<script>
-  import { setupSnapTrack } from '../scripts/gallery';
-
-  for (const gallery of document.querySelectorAll<HTMLElement>('[data-tour-gallery]')) {
-    const track = gallery.querySelector<HTMLElement>('.tour-track');
-    if (track) setupSnapTrack(track, [...gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-dot]')], { playbackArea: gallery });
-  }
-</script>
 
 <style>
   .tour {
@@ -209,7 +212,7 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
     scroll-snap-align: start;
   }
 
-  .tour-slide > img,
+  .tour-slide > picture > img,
   .tour-photo > img {
     position: absolute;
     inset: 0;
@@ -218,8 +221,8 @@ const galleryPhotos = [...entrancePhotos, ...interiorPhotos];
     object-fit: cover;
   }
 
-  .tour-slide--entrance > img { object-position: 43% center; }
-  .tour-slide--activities > img { object-position: 66.6% center; }
+  .tour-slide--entrance > picture > img { object-position: 43% center; }
+  .tour-slide--activities > picture > img { object-position: 66.6% center; }
 
   .tour-tag {
     position: absolute;

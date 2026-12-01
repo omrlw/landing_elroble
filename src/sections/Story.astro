@@ -48,7 +48,7 @@ const scenes = [
   },
 ];
 
-const widths = [400, 640, 800, 1024, 1440];
+const widths = [400, 640, 800, 1024, 1152, 1440];
 const portraitSizes = '(min-width: 62rem) 42vw, (min-width: 48rem) 47vw, (width < 40rem) calc(100vw - 2rem), 96vw';
 const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem), 90vw';
 ---
@@ -75,34 +75,36 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
             {scene.key !== 'table' && <AmbientLight profile="portrait" side={scene.key === 'hands' ? 'start' : 'end'} />}
             <div class="container story__composition">
               {scene.key === 'table' && <AmbientLight profile="portrait" side="end" tone="forest" />}
-              <div class="story__copy" data-story-copy data-reveal="story-heading">
-                <div class="story__botany" aria-hidden="true" data-motion-part>
+              <div class="story__copy">
+                <div class="story__botany" aria-hidden="true">
                   <span class:list={['story__glass liquid-glass liquid-glass--lens',
-                    scene.key === 'table' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']} data-story-lens></span>
+                    scene.key === 'table' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']}></span>
                   <Image class:list={['story__botanical', `story__botanical--${scene.botany}`]}
                     src={art.src} alt="" width={192} widths={[48, 64, 96, 144, 192, 256, 320].filter((width) => width <= art.src.width)}
                     sizes={`(width < 40rem) 40px, ${art.sizes}`} style={`--story-botanical-width: ${art.sizes}`}
-                    format="webp" loading="lazy" decoding="async" data-story-botanical />
+                    format="webp" loading="lazy" decoding="async" />
                 </div>
-                <Title id={titleId}>{scene.heading} <em>{scene.emphasis}</em></Title>
+                <Title id={titleId} data-reveal="heading">{scene.heading} <em>{scene.emphasis}</em></Title>
                 {scene.copy && <p>{scene.copy}</p>}
               </div>
               <figure class="story__photo" data-reveal="photo">
                 <div class="story__frame" data-story-frame>
                   <Image
+                    data-reveal-image
                     src={scene.image}
                     alt={scene.alt}
                     widths={scene.key === 'table' ? [...widths, 1800, 2048] : widths}
                     sizes={scene.key === 'table' ? '100vw' : scene.key === 'workshop' ? gardenSizes : portraitSizes}
                     format="webp"
-                    quality={82}
-                    loading={index === 0 ? 'eager' : 'lazy'}
+                    quality={74}
+                    loading="lazy"
+                    fetchpriority={index === 0 ? undefined : 'low'}
                     decoding="async"
                     data-story-image
                   />
                 </div>
                 {index === 0 && (
-                  <div class="story__detail" aria-hidden="true" data-story-detail data-motion-part>
+                  <div class="story__detail" aria-hidden="true" data-story-detail>
                     <Image
                       src={hands}
                       alt=""
@@ -117,7 +119,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
                 )}
               </figure>
               {scene.key === 'table' && (
-                <div class="story__visit" id="historia-visita" data-story-visit data-reveal="card" tabindex="-1" role="group" aria-label="Visita a El Roble">
+                <div class="story__visit" id="historia-visita" data-story-visit tabindex="-1" role="group" aria-label="Visita a El Roble">
                   <p>Ven a conocer El Roble y conversemos sobre lo que necesita tu familia.</p>
                   <Cta variant="light" />
                 </div>
@@ -350,6 +352,8 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     position: absolute;
     inset-block-start: calc(var(--story-travel) * var(--cue-progress));
     inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
     pointer-events: none;
   }
 
@@ -363,6 +367,8 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
   }
 
   [data-story-cinema] [data-story-covered] { visibility: hidden; }
+  [data-story-cinema] .story__copy { transition: opacity var(--motion-press) var(--ease-in-out); }
+  [data-story-cinema] .story__scene[inert] .story__copy { opacity: 0; }
 
   [data-story-cinema] .story__scene:is(.story__scene--workshop, .story__scene--table) {
     inset: var(--story-edge);

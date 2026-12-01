@@ -52,9 +52,9 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
 <section class="faq" id="preguntas" tabindex="-1" aria-labelledby="faq-heading">
   <AmbientLight profile="sweep" side="end" />
   <div class="container faq-container">
-    <header class="faq-heading" data-reveal="quiet-heading">
+    <header class="faq-heading" data-reveal="heading">
       <h2 id="faq-heading">Lo importante,<br /><em>antes de la visita.</em></h2>
-      <Image class="faq-sprig" src={oakTwig} alt="" aria-hidden="true" data-motion-part
+      <Image class="faq-sprig" src={oakTwig} alt="" aria-hidden="true"
         width={96} widths={[48, 96, 144, 192]}
         sizes="(min-width: 40rem) clamp(52px, 6vw, 88px), clamp(40px, 12vw, 48px)" format="webp" />
       <p>Lo esencial para conocer cómo funciona El Roble, qué incluye cada modalidad y cómo acompañamos a tu familiar.</p>
@@ -70,7 +70,7 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
                   <span class="full-question">{title}</span>
                   {compact && <span class="compact-question">{compact}</span>}
                 </span>
-                <span class="question-icon disclosure-medallion liquid-glass liquid-glass--clear liquid-glass--lens" aria-hidden="true" data-motion-part>
+                <span class="question-icon disclosure-medallion liquid-glass liquid-glass--clear liquid-glass--lens" aria-hidden="true">
                   <ActionIcon name="disclosure" />
                 </span>
               </summary>

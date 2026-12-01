@@ -5,12 +5,12 @@ const lightDirection = -125 * Math.PI / 180;
 const lightX = Math.cos(lightDirection);
 const lightY = Math.sin(lightDirection);
 const rimWidth = 1.5;
-const rimBrightness = .45;
+const rimBrightness = .30;
 const cacheLimit = 48;
+const neutralPixel = new Uint32Array(Uint8Array.of(neutralChannel, neutralChannel, neutralChannel, 255).buffer)[0];
 
 interface OpticalMap {
-  url: string;
-  decoded: boolean;
+  url?: string;
   ready: Promise<void>;
 }
 
@@ -53,13 +53,29 @@ function drawMap(width: number, height: number, radius: number, density: number)
   const activeRim = Math.max(curvedEdge, 5 * rimWidth);
   const feather = Math.max(stepX, stepY);
   const profile = bendProfile ??= sampleBendProfile();
+  const pixels = new Uint32Array(bitmap.data.buffer);
+  const neutralInset = Math.max(activeRim, feather / 2);
+  const rimColumns = Math.ceil(neutralInset / stepX + .5);
+  const cornerColumns = Math.ceil(Math.max(cornerRadius, neutralInset) / stepX + .5);
 
   // Red and green encode displacement, blue encodes the highlight, alpha clips the lens.
-  let pixel = 0;
   for (let row = 0; row < rows; row++) {
     const y = (row + .5) * stepY - halfHeight;
     const vertical = Math.abs(y) - (halfHeight - cornerRadius);
-    for (let column = 0; column < columns; column++, pixel += 4) {
+    const rowStart = row * columns;
+    let rightEdge = columns;
+    let leftEdge = columns;
+    if (cornerRadius - vertical >= neutralInset) {
+      const side = vertical > 0 ? cornerColumns : rimColumns;
+      if (side * 2 < columns) {
+        leftEdge = side;
+        rightEdge = columns - side;
+        // The flat center has no refraction or antialiasing.
+        pixels.fill(neutralPixel, rowStart + leftEdge, rowStart + rightEdge);
+      }
+    }
+    for (let column = 0; column < columns; column++) {
+      if (column === leftEdge) column = rightEdge;
       const x = (column + .5) * stepX - halfWidth;
       const horizontal = Math.abs(x) - (halfWidth - cornerRadius);
       const isCorner = horizontal > 0 && vertical > 0;
@@ -88,6 +104,7 @@ function drawMap(width: number, height: number, radius: number, density: number)
         const lighting = .12 + .88 * (incidence > 0 ? incidence : -.4 * incidence);
         blue += Math.round(maxChannelOffset * rimBrightness * (line * line + .3 * glow * glow) * lighting);
       }
+      const pixel = (rowStart + column) * 4;
       bitmap.data[pixel] = red;
       bitmap.data[pixel + 1] = green;
       bitmap.data[pixel + 2] = blue;
@@ -95,7 +112,23 @@ function drawMap(width: number, height: number, radius: number, density: number)
     }
   }
   context.putImageData(bitmap, 0, 0);
-  return canvas.toDataURL('image/png');
+  return canvas;
+}
+
+function encodeMap(canvas: HTMLCanvasElement) {
+  return new Promise<string | undefined>((resolve) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        resolve(undefined);
+        return;
+      }
+      const reader = new FileReader();
+      reader.addEventListener('loadend', () => {
+        resolve(typeof reader.result === 'string' ? reader.result : undefined);
+      }, { once: true });
+      reader.readAsDataURL(blob);
+    }, 'image/png');
+  });
 }
 
 export function getOpticalMap(width: number, height: number, radius: number, density: number) {
@@ -107,16 +140,19 @@ export function getOpticalMap(width: number, height: number, radius: number, den
     return cached;
   }
 
-  const url = drawMap(width, height, radius, density);
-  if (!url) return;
-  const image = new Image();
-  image.src = url;
+  const canvas = drawMap(width, height, radius, density);
+  if (!canvas) return;
   const map: OpticalMap = {
-    url,
-    decoded: false,
-    ready: image.decode().then(() => {
-      map.decoded = true;
-    }, () => {
+    ready: encodeMap(canvas).then(async (url) => {
+      if (url) {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        map.url = url;
+      } else if (cache.get(key) === map) {
+        cache.delete(key);
+      }
+    }).catch(() => {
       if (cache.get(key) === map) cache.delete(key);
     }),
   };

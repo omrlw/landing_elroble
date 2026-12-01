@@ -144,34 +144,26 @@ function setupGlass() {
   }
 
   for (const stage of document.querySelectorAll<HTMLElement>('[data-glass-scene]')) {
+    const image = stage.querySelector<HTMLImageElement>('[data-glass-image]');
+    if (!image) continue;
     watchVisibility(stage, () => {
       const lenses = [...stage.querySelectorAll<HTMLElement>('[data-optical-image]')].flatMap((element): ImageLens[] => {
         const sample = element.querySelector<HTMLElement>('[data-optical-sample]');
         return sample ? [{ element, sample }] : [];
       });
-      const staticImage = stage.querySelector<HTMLImageElement>('[data-glass-image]');
       const draw = () => {
-        // Keep the live photo visible during a dissolve or the opening zoom.
-        const source = staticImage ?? (stage.querySelector('[data-photo-state="leaving"], [data-photo-moving]')
-          ? null
-          : stage.querySelector<HTMLImageElement>('[data-photo-state="active"] img'));
-        if (!source?.complete || !source.naturalWidth) {
+        if (!image.complete || !image.naturalWidth) {
           lenses.forEach(hideSample);
           return;
         }
-        const rect = source.getBoundingClientRect();
-        const style = getComputedStyle(source);
-        for (const lens of lenses) drawImageLens(lens, source, rect, style, refresh);
+        const rect = image.getBoundingClientRect();
+        const style = getComputedStyle(image);
+        for (const lens of lenses) drawImageLens(lens, image, rect, style, refresh);
       };
       const refresh = () => schedule(draw);
-      const stopSize = [stage, ...lenses.flatMap(({ element, sample }) => [element, sample]), ...(staticImage ? [staticImage] : [])]
+      const stopSize = [stage, image, ...lenses.flatMap(({ element, sample }) => [element, sample])]
         .map((element) => watchSize(element, refresh));
-      const state = staticImage ? undefined : new MutationObserver(refresh);
-      state?.observe(stage, { subtree: true, attributes: true, attributeFilter: ['data-photo-state', 'data-photo-moving'] });
-      const onLoad = ({ target }: Event) => {
-        if (target === staticImage || (target instanceof HTMLImageElement && target.closest('[data-photo-state]'))) refresh();
-      };
-      stage.addEventListener('load', onLoad, true);
+      image.addEventListener('load', refresh);
       stage.addEventListener('transitionend', refresh);
       activeScenes.add(draw);
       refresh();
@@ -180,8 +172,7 @@ function setupGlass() {
         activeScenes.delete(draw);
         pending.delete(draw);
         stopSize.forEach((stop) => stop());
-        state?.disconnect();
-        stage.removeEventListener('load', onLoad, true);
+        image.removeEventListener('load', refresh);
         stage.removeEventListener('transitionend', refresh);
         for (const lens of lenses) {
           hideSample(lens);
@@ -201,15 +192,13 @@ function setupGlass() {
   };
 }
 
-let stopGlass: (() => void) | undefined;
-function syncPreferences() {
-  stopGlass?.();
-  stopGlass = reduceTransparency.matches ? undefined : setupGlass();
+export function watchGlass(signal: AbortSignal) {
+  let stopGlass: (() => void) | undefined;
+  const sync = () => {
+    stopGlass?.();
+    stopGlass = reduceTransparency.matches ? undefined : setupGlass();
+  };
+  reduceTransparency.addEventListener('change', sync, { signal });
+  signal.addEventListener('abort', () => stopGlass?.(), { once: true });
+  sync();
 }
-
-syncPreferences();
-reduceTransparency.addEventListener('change', syncPreferences);
-if (import.meta.hot) import.meta.hot.dispose(() => {
-  reduceTransparency.removeEventListener('change', syncPreferences);
-  stopGlass?.();
-});

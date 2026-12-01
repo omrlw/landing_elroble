@@ -25,8 +25,6 @@ El hero abre con arcos de vidrio en ambos márgenes sobre una base crema cálida
 
 El componente conserva los perfiles, los lados y los tonos de cada superficie. Se reutilizan hasta dos lienzos WebGL, compuestos directamente en la sección visible, y se rasterizan solo las franjas de cada bisel. El ticker dibuja durante la deriva y sus relevos, y descansa cuando el reflejo se asienta. Al ocultar la pestaña se suspende el dibujo. Los lienzos se liberan de la sección al salir de pantalla. [Componente](../src/components/AmbientLight.astro) · [Pool](../src/scripts/ambient-light.ts) · [Relevos](../src/motion/light.ts)
 
-En una muestra de 2,1 segundos en la primera escena de Historia, las llamadas que copiaban un lienzo WebGL a uno 2D pasaron de 122 a 0 en Chrome a 1440 × 1000 y de 183 a 0 a 390 × 844. Se midió esa ruta de dibujo en la vista previa de producción.
-
-Los mismos perfiles pasan a trazos SVG con destellos breves cuando falta WebGL. Con movimiento reducido quedan fijos y en colores forzados se ocultan. El hero compila su shader tras pintar la foto de portada, comparte la pausa del carrusel y usa una máscara CSS si pierde WebGL. [Luz del hero](../src/scripts/hero-light.ts) · [Validación final](motion/QA.md)
+Los mismos perfiles pasan a trazos SVG con destellos breves cuando falta WebGL. Con movimiento reducido quedan fijos y en colores forzados se ocultan. El hero compila su shader tras pintar la foto de portada, comparte la pausa del carrusel y usa una máscara CSS si pierde WebGL. [Luz del hero](../src/scripts/hero-light.ts)
 
 En `npm run preview`, revisar la intensidad del hero, los márgenes de Historia y el tamaño del reflejo en Confianza. Comprobar las capas de las fotografías, el movimiento en reposo y con scroll, y la alternativa sin WebGL.

@@ -18,18 +18,12 @@ function curve(token: string) {
 export const duration = {
   state: seconds('state'),
   panel: seconds('panel'),
-  drawer: seconds('drawer'),
-  drawerExit: seconds('drawer-exit'),
   gallery: seconds('gallery'),
-  reveal: seconds('reveal'),
   title: seconds('title'),
-  beat: seconds('beat'),
   card: seconds('card'),
   photo: seconds('photo'),
   photoManual: seconds('photo-manual'),
   photoAuto: seconds('photo-auto'),
-  glass: seconds('glass'),
-  scene: seconds('scene'),
   lightSettle: seconds('light-settle'),
 };
 
@@ -40,8 +34,8 @@ export const ease = {
 };
 
 export const titleMask = {
-  closed: styles.getPropertyValue('--motion-title-closed').trim(),
-  open: styles.getPropertyValue('--motion-title-open').trim(),
+  start: styles.getPropertyValue('--title-reveal-start').trim(),
+  end: styles.getPropertyValue('--title-reveal-end').trim(),
 };
 
 export { gsap };

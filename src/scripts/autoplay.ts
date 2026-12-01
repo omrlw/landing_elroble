@@ -1,5 +1,7 @@
 import { reducedMotion } from './media';
 
+export const playbackChangeEvent = 'galleryplaybackchange';
+
 function watchGalleryPlayback(
   surface: HTMLElement,
   area: HTMLElement,
@@ -32,6 +34,7 @@ function watchGalleryPlayback(
     button.hidden = reducedMotion.matches;
     button.setAttribute('aria-label', `${enabled ? 'Pausar' : 'Reproducir'} ${subject}`);
     button.toggleAttribute('data-playback-paused', !enabled);
+    button.dispatchEvent(new Event(playbackChangeEvent));
     sync();
   };
 
@@ -88,17 +91,20 @@ export function setupAutoAdvance(
   area: HTMLElement,
   advance: (stillPlaying: () => boolean) => void | Promise<void>,
   signal: AbortSignal,
-  delay = 7500,
+  { delay = 7500, prepare }: { delay?: number; prepare?: () => void } = {},
 ) {
   let playing = false;
   let advancing = false;
   let timer = 0;
+  let preparation = 0;
   let revision = 0;
 
   const restart = () => {
     const version = ++revision;
     clearTimeout(timer);
+    clearTimeout(preparation);
     if (signal.aborted || !playing || advancing) return;
+    if (prepare) preparation = window.setTimeout(prepare, Math.max(0, delay - 3000));
     timer = window.setTimeout(async () => {
       advancing = true;
       try {

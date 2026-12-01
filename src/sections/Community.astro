@@ -29,8 +29,8 @@ const posters = [
   <div class="container closing-container">
     <section class="community" id="comunidad" aria-labelledby="community-heading">
       <AmbientLight profile="fan" side="end" />
-      <header data-reveal="quiet-heading">
-        <Image class="community-oak" src={oakTree} alt="" data-motion-part
+      <header data-reveal="heading">
+        <Image class="community-oak" src={oakTree} alt=""
           width={96} widths={[56, 96, 184]} sizes="clamp(56px, 7vw, 88px)" format="webp" />
         <h2 id="community-heading">La vida que <em>compartimos.</em></h2>
         <p class="community-description">Pequeños momentos de nuestro día a día.</p>
@@ -51,11 +51,11 @@ const posters = [
                 loading="lazy"
                 decoding="async"
               />
-              <span class="play liquid-glass liquid-glass--clear liquid-glass--optical" aria-hidden="true" data-motion-part>
+              <span class="play liquid-glass liquid-glass--clear liquid-glass--optical" aria-hidden="true">
                 <OpticalGlass sampleImage />
                 <ActionIcon name="play" size={24} />
               </span>
-              <span class="poster-profile" data-motion-part>
+              <span class="poster-profile">
                 <Pictogram name="tiktok" size={16} />
                 {profileHandle}
               </span>
@@ -69,7 +69,7 @@ const posters = [
         <a class="profile-text" href={profileUrl} target="_blank" rel="noopener noreferrer">
           Ver publicaciones en TikTok <ActionIcon name="arrow-up-right" />
         </a>
-        <a class="follow liquid-glass liquid-glass--action liquid-glass--interactive" href={profileUrl} target="_blank" rel="noopener noreferrer" data-motion-part>
+        <a class="follow liquid-glass liquid-glass--action liquid-glass--interactive" href={profileUrl} target="_blank" rel="noopener noreferrer">
           <Pictogram name="tiktok" size={20} />
           <span class="follow-desktop">Síguenos</span>
           <span class="follow-mobile">Ver en TikTok</span>
@@ -81,9 +81,9 @@ const posters = [
       <div class="footer-main">
         <p class="footer-brand" data-reveal="card">
           <picture>
-            <source media="(min-width: 80rem)" srcset="/lower/footer-logo.svg" />
-            <source media="(min-width: 40rem)" srcset="/lower/footer-logo-tablet.svg" />
-            <img src="/lower/footer-logo-mobile.svg" alt="El Roble, Centro Geronto Geriátrico" />
+            <source media="(min-width: 80rem)" srcset="/lower/footer-logo.svg" width="382" height="117" />
+            <source media="(min-width: 40rem)" srcset="/lower/footer-logo-tablet.svg" width="238" height="73" />
+            <img src="/lower/footer-logo-mobile.svg" alt="El Roble, Centro Geronto Geriátrico" width="184" height="56" loading="lazy" decoding="async" />
           </picture>
         </p>
         <div class="footer-navigation" data-reveal="card">
@@ -93,24 +93,24 @@ const posters = [
             <a class="liquid-glass liquid-glass--forest-panel liquid-glass--interactive" href="#preguntas">Preguntas frecuentes</a>
           </nav>
         </div>
-        <h2 class="contact-title" data-reveal="card">Visitas y contacto</h2>
+        <h2 class="contact-title" data-reveal="heading">Visitas y contacto</h2>
         <address>
           <a class="contact-row location" href={business.mapUrl} target="_blank" rel="noopener noreferrer" data-reveal="card">
-            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens" data-motion-part><ActionIcon name="map-pin" size={20} /></span>
+            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="map-pin" size={20} /></span>
             <span class="contact-copy">
               <strong>Ubicación</strong>
               <span class="contact-value">{street}<span class="address-comma">, </span><span class="address-locality">{locality.join(', ')}</span></span>
             </span>
           </a>
           <a class="contact-row phone" href={phoneUrl} data-reveal="card">
-            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens" data-motion-part><ActionIcon name="phone" size={20} /></span>
+            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="phone" size={20} /></span>
             <span class="contact-copy">
               <strong>Teléfono</strong>
               <span class="contact-value">{business.phone}</span>
             </span>
           </a>
           <a class="contact-row" href={emailHref} data-reveal="card">
-            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens" data-motion-part><ActionIcon name="mail" size={20} /></span>
+            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="mail" size={20} /></span>
             <span class="contact-copy">
               <strong>Correo</strong>
               <span class="contact-value">{emailUser}@<wbr />{emailDomain}</span>
@@ -122,9 +122,9 @@ const posters = [
       <div class="footer-meta" data-reveal="card">
         <div class="socials">
           <span class="social-label">Síguenos</span>
-          <a class="liquid-glass liquid-glass--forest-panel liquid-glass--lens liquid-glass--interactive" href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label="El Roble en TikTok" data-motion-part><Pictogram name="tiktok" size={20} /></a>
-          <span class="social-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens" data-motion-part><Pictogram name="instagram" size={20} label="Instagram" /></span>
-          <span class="social-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens" data-motion-part><Pictogram name="facebook" size={20} label="Facebook" /></span>
+          <a class="liquid-glass liquid-glass--forest-panel liquid-glass--lens liquid-glass--interactive" href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label="El Roble en TikTok"><Pictogram name="tiktok" size={20} /></a>
+          <span class="social-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><Pictogram name="instagram" size={20} label="Instagram" /></span>
+          <span class="social-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><Pictogram name="facebook" size={20} label="Facebook" /></span>
         </div>
         <small>© 2026 El Roble</small>
         <small class="legal">Privacidad · Cookies · Términos</small>

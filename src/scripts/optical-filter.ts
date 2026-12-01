@@ -35,7 +35,7 @@ export function mountOpticalFilter(surface: HTMLElement, mode: 'photo' | 'backdr
     displacement.setAttribute('in2', 'field');
   }
   const lensRegions = filter.querySelectorAll<SVGElement>('[data-lens-rect]');
-  const strength = mode === 'backdrop' ? 8 : 11;
+  const strength = mode === 'backdrop' ? 5 : 7;
   const styleKey = mode === 'backdrop' ? 'backdropFilter' : 'filter';
   const baseId = `optical-filter-${++nextFilterId}`;
   let revision = 0;
@@ -68,15 +68,16 @@ export function mountOpticalFilter(surface: HTMLElement, mode: 'photo' | 'backdr
       if (key === wanted) return;
       wanted = key;
 
-      const map = getOpticalMap(lens.width, lens.height, lens.radius, Math.min(dpr, 2));
+      const map = getOpticalMap(lens.width, lens.height, lens.radius, Math.min(dpr, 1.5));
       if (!map) return;
 
       const apply = () => {
-        if (wanted !== key || !map.decoded) return;
-        const mapChanged = map.url !== mapUrl;
+        const url = map.url;
+        if (wanted !== key || !url) return;
+        const mapChanged = url !== mapUrl;
         if (mapChanged) {
-          mapUrl = map.url;
-          mapImage.setAttribute('href', map.url);
+          mapUrl = url;
+          mapImage.setAttribute('href', url);
         }
 
         for (const region of lensRegions) {
@@ -104,7 +105,7 @@ export function mountOpticalFilter(surface: HTMLElement, mode: 'photo' | 'backdr
           timers = [60, 250].map((delay) => window.setTimeout(paint, delay));
         }
       };
-      if (map.decoded) apply();
+      if (map.url) apply();
       else void map.ready.then(apply);
     },
     destroy() {

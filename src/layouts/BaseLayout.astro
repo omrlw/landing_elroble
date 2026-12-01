@@ -25,27 +25,10 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta name="theme-color" content="#f4f1ec" />
     <script is:inline>
       (() => {
-        const root = document.documentElement;
-        const motion = matchMedia('(prefers-reduced-motion: no-preference)');
         const navigation = performance.getEntriesByType('navigation')[0];
-        if (!motion.matches || scrollY > 24 || navigation?.type === 'back_forward'
+        if (scrollY > 24 || navigation?.type === 'back_forward'
           || (location.hash && location.hash !== '#inicio')) return;
-
-        const events = new AbortController();
-        const { signal } = events;
-        const finish = () => {
-          root.removeAttribute('data-opening-motion');
-          events.abort();
-        };
-        root.setAttribute('data-opening-motion', '');
-        document.addEventListener('animationend', (event) => {
-          if (event.target.id === 'hero-gallery-photos') finish();
-        }, { signal });
-        document.addEventListener('focusin', finish, { signal });
-        document.addEventListener('pointerdown', finish, { passive: true, signal });
-        motion.addEventListener('change', finish, { signal });
-        window.addEventListener('scroll', () => { if (scrollY > 24) finish(); }, { passive: true, signal });
-        window.addEventListener('pagehide', finish, { signal });
+        document.documentElement.setAttribute('data-opening-motion', '');
       })();
     </script>
     <link rel="preload" href="/fonts/cormorant-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -66,8 +49,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <slot />
     <OpticalFilterDefinitions />
     <script>
-      import '../scripts/glass';
-      import '../motion/index';
+      import '../scripts/landing';
     </script>
   </body>
 </html>

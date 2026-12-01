@@ -40,9 +40,9 @@
 :where(.liquid-glass, .gallery-pagination, .gallery-playback, .optical-glass) {
   --glass-energy: clamp(0, calc(var(--glass-flare, 0) + var(--glass-gesture, 0)), 1);
   --glass-reflection: radial-gradient(ellipse 86% 108% at var(--glass-light-position, 22%) -10%,
-    color-mix(in srgb, var(--color-paper) calc(10% + 53% * var(--glass-energy)), transparent), transparent 76%);
-  --glass-reflection-edge: inset 0 1px 2px color-mix(in srgb, var(--color-paper) calc(8% + 68% * var(--glass-energy)), transparent),
-    inset 0 -2px 4px -2px color-mix(in srgb, var(--color-honey) calc(34% * var(--glass-energy)), transparent);
+    color-mix(in srgb, var(--color-paper) calc(8% + 35% * var(--glass-energy)), transparent), transparent 76%);
+  --glass-reflection-edge: inset 0 1px 2px color-mix(in srgb, var(--color-paper) calc(8% + 45% * var(--glass-energy)), transparent),
+    inset 0 -2px 4px -2px color-mix(in srgb, var(--color-honey) calc(24% * var(--glass-energy)), transparent);
 }
 
 :where(.liquid-glass, .gallery-pagination, .gallery-playback) {
@@ -187,10 +187,10 @@
 
 :is(.liquid-glass--interactive, .gallery-playback):focus-visible,
 :is(.liquid-glass--row, .liquid-glass--reading, .gallery-pagination):focus-within {
-  --glass-gesture: .55;
+  --glass-gesture: .35;
 }
 :is(.liquid-glass--interactive, .liquid-glass--row, .gallery-playback):active {
-  --glass-gesture: .95;
+  --glass-gesture: .58;
 }
 
 @media (hover: hover) {
@@ -201,18 +201,19 @@
   .liquid-glass--interactive.liquid-glass--clear { --glass-hover-edge: var(--glass-edge-clear); }
   .liquid-glass--interactive:hover:not(:active) { --glass-wash: var(--glass-lift); }
   :is(.liquid-glass--interactive, .liquid-glass--row, .liquid-glass--reading, .gallery-pagination, .gallery-playback):hover:not(:active) {
-    --glass-gesture: .62;
+    --glass-gesture: .36;
     --glass-light-position: 68%;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .liquid-glass--interactive {
-    transition:
+    --glass-interactions:
       --glass-wash var(--glass-motion) var(--glass-ease),
       --glass-gesture var(--motion-state) var(--glass-ease),
       --glass-light-position var(--motion-reveal) var(--ease-entrance),
       box-shadow var(--glass-motion) var(--glass-ease);
+    transition: var(--glass-interactions);
   }
 
   :is(.liquid-glass--row, .liquid-glass--reading, .gallery-pagination, .gallery-playback):not(.liquid-glass--interactive) {
@@ -258,24 +259,6 @@
   content: '';
 }
 
-[data-glass-motion-host] { position: relative; }
-.glass-motion-reflection {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  overflow: clip;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.glass-motion-reflection > span {
-  position: absolute;
-  inset: 0 -30%;
-  opacity: 0;
-  background:
-    radial-gradient(ellipse 32% 67% at 48% -9%, rgb(255 255 247 / 59%), transparent 88%),
-    linear-gradient(180deg, rgb(255 255 246 / 38%) 0%, transparent 3px, transparent calc(100% - 6px), rgb(232 215 185 / 19%));
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .optical-glass__sample { transition: opacity var(--motion-state) var(--ease-soft); }
 }
@@ -291,9 +274,6 @@
     --glass-reflection: none;
     --glass-reflection-edge: inset 0 0 transparent;
   }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .glass-motion-reflection { display: none; }
 }
 @media (forced-colors: active) {
   .optical-glass { display: none; }

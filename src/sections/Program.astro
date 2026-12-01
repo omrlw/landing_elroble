@@ -110,12 +110,13 @@ const activities = [
         <article class:list={[`program-card program-card--${activity.id}`, activity.id !== 'art' && 'liquid-glass liquid-glass--reading']} data-reveal="card">
           {activity.photo && (
             <div class="program-photo">
-              <Image data-motion-image
+              <Image
+                data-reveal-image
                 src={activity.photo}
                 alt={activity.alt}
                 format="webp"
                 widths={[352, 528, 704, 1056]}
-                sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1199px) 44vw, (max-width: 1920px) 29vw, 552px"
+                sizes="(width < 48rem) calc(100vw - 40px), (width < 75rem) 44vw, min(29vw, 552px)"
               />
             </div>
           )}
@@ -123,7 +124,7 @@ const activities = [
             <div class:list={['pictogram-medallion liquid-glass liquid-glass--lens', activity.id === 'art' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']}>
               <Pictogram name={activity.icon} />
             </div>
-            <div class="program-copy" data-motion-part>
+            <div class="program-copy" data-reveal-detail>
               <h3>
                 {activity.mobileTitle && <span class="program-mobile">{activity.mobileTitle}</span>}
                 {activity.desktopTitle ? (
@@ -145,10 +146,12 @@ const activities = [
       ))}
     </div>
 
-    <div class="program-close" data-reveal="card">
-      <p class="program-expanded">Conoce el espacio donde puede compartir sus días.</p>
-      <Cta label="Recorrer el centro" href="#recorrido" />
-      <div class="program-decoration" aria-hidden="true" data-motion-part>
+    <div class="program-close">
+      <div class="program-invitation" data-reveal="card">
+        <p class="program-expanded">Conoce el espacio donde puede compartir sus días.</p>
+        <Cta label="Recorrer el centro" href="#recorrido" />
+      </div>
+      <div class="program-decoration" aria-hidden="true">
         <Image class="program-leaves--left" src={leavesLeft} alt="" width={240} widths={[128, 192, 240]}
           sizes="clamp(112px, 9.4vw, 160px)" format="webp" />
         <Image class="program-leaves--right" src={leavesRight} alt="" width={96} widths={[48, 96, 144, 192]}
@@ -340,19 +343,20 @@ const activities = [
     padding: var(--space-inset);
   }
 
-  .program-close {
+  .program-close { margin-block-start: var(--section-gap); }
+
+  .program-invitation {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-related);
-    margin-block-start: var(--section-gap);
   }
 
-  .program-close :global(.cta) {
+  .program-invitation :global(.cta) {
     flex: 0 0 auto;
   }
 
-  .program-close p {
+  .program-invitation p {
     color: var(--color-forest);
     font: 700 var(--text-subheading) / var(--leading-title) var(--font-display);
   }
@@ -366,7 +370,7 @@ const activities = [
     }
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .program-heading {
       grid-template-columns: minmax(0, 364fr) minmax(0, 316fr);
       gap: var(--section-gap);
@@ -410,14 +414,21 @@ const activities = [
     .program-card p { margin-block-start: var(--space-detail); }
     .program-card--physio p { max-width: 490px; }
 
-    .program-close {
+    .program-invitation {
       align-items: center;
     }
   }
 
-  @media (min-width: 1200px) {
+  @media (min-width: 75rem) {
     .program-heading {
       grid-template-columns: 960fr 624fr;
+    }
+
+    :global(body:has([data-first-visit][data-docked]:not([hidden]))) .program-heading > div {
+      translate: min(0px, calc(
+        max(var(--program-gutter), (100vw - var(--content-max-width)) / 2)
+        - var(--visit-badge-size) - var(--visit-badge-inset) - var(--space-detail)
+      )) 0;
     }
 
     .program-tablet,

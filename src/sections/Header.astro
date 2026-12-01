@@ -21,18 +21,28 @@ const moreLinks = [
 ];
 const glassControl = 'liquid-glass liquid-glass--clear liquid-glass--interactive';
 const glassLink = `${glassControl} liquid-glass--underlay`;
+const brandImage = {
+  src: logo,
+  alt: 'El Roble, centro geronto geriátrico',
+  width: 500,
+  widths: [160, 224, 320, 400, 500],
+  sizes: '(width < 40rem) clamp(142px, 35vw + 18px, 164px), 208px',
+  format: 'webp' as const,
+  quality: 92,
+  loading: 'eager' as const,
+};
 ---
 
 <header class="site-header" data-site-header>
   <div class="container site-header__inner">
     <a class="site-header__brand" href="#inicio" aria-label="El Roble, inicio">
-      <Image src={logo} alt="El Roble, centro geronto geriátrico" width={500} format="webp" quality={92} loading="eager" />
+      <Image {...brandImage} />
     </a>
 
     <nav class="site-nav" id="opening-menu" popover="auto" aria-label="Navegación principal">
       <div class="site-nav__drawer-head">
         <a class="site-header__brand site-nav__drawer-brand" href="#inicio" aria-label="El Roble, inicio">
-          <Image src={logo} alt="El Roble, centro geronto geriátrico" width={500} format="webp" quality={92} loading="eager" />
+          <Image {...brandImage} />
         </a>
         <button class:list={['site-nav__close', glassControl]} type="button" aria-label="Cerrar menú"
           popovertarget="opening-menu" popovertargetaction="hide" data-nav-close>
@@ -132,35 +142,25 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
   </div>
 </header>
 
-<script>
-  import { setupHeader } from '../scripts/header';
-  const header = document.querySelector<HTMLElement>('[data-site-header]');
-  const dispose = header ? setupHeader(header) : undefined;
-  if (dispose && import.meta.hot) import.meta.hot.dispose(dispose);
-</script>
-
 <style>
   @media (prefers-reduced-motion: no-preference) {
     :global(html[data-opening-motion]) .site-header__inner > .site-header__brand {
-      --arrival-distance: -.7rem;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) .08s both;
+      --arrival-distance: -.375rem;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) backwards;
     }
     :global(html[data-opening-motion]) .site-header__actions > :global(.liquid-glass) {
-      --arrival-distance: -.65rem;
-      --arrival-opacity: .68;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) .26s both,
-        roble-glass-reflection var(--motion-glass) var(--ease-entrance) .30s both;
+      --arrival-distance: -.375rem;
+      animation: roble-arrival var(--motion-card) var(--ease-entrance) 40ms backwards,
+        roble-glass-reflection var(--motion-glass) var(--ease-entrance) 60ms backwards;
     }
     @media (min-width: 73rem) {
       :global(html[data-opening-motion]) .site-nav__list > li {
-        --arrival-distance: -.7rem;
-        --arrival-opacity: .64;
-        animation: roble-arrival var(--motion-card) var(--ease-entrance) calc(.12s + var(--nav-motion-order) * .07s) both;
+        --arrival-distance: -.375rem;
+        animation: roble-arrival var(--motion-card) var(--ease-entrance) calc(var(--nav-motion-order) * 25ms) backwards;
       }
       .site-nav__group[data-open] .site-nav__sublist > li {
-        --arrival-distance: .65rem;
-        --arrival-opacity: .48;
-        animation: roble-arrival var(--motion-reveal) var(--ease-entrance) calc(var(--nav-motion-order) * .075s) both;
+        --arrival-distance: .375rem;
+        animation: roble-arrival var(--motion-card) var(--ease-entrance) calc(var(--nav-motion-order) * 40ms) both;
       }
       .site-nav__group[data-open] .site-nav__dropdown :global(.optical-glass) {
         animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) both;
@@ -652,12 +652,38 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
     }
 
     .site-nav[popover] {
-      /* Native dismissals retain the top layer while GSAP moves the panel out. */
+      translate: 100% 0;
       transition:
+        translate var(--motion-drawer-exit) var(--ease-in-out),
         display var(--motion-drawer-exit) allow-discrete,
         overlay var(--motion-drawer-exit) allow-discrete;
     }
+    .site-nav[popover]:popover-open {
+      translate: 0 0;
+      transition-duration: var(--motion-drawer);
+      transition-timing-function: var(--ease-entrance);
+    }
     .site-nav[popover]:not(:popover-open) { pointer-events: none; }
+    .site-nav[popover] :is(.site-nav__list > li, .site-nav__sublist > li, .site-nav__schedule) {
+      translate: .875rem 0;
+      opacity: .38;
+      transition: translate var(--motion-panel) var(--ease-entrance), opacity var(--motion-panel) var(--ease-entrance);
+    }
+    .site-nav[popover]:popover-open :is(.site-nav__list > li, .site-nav__sublist > li, .site-nav__schedule) {
+      translate: 0 0;
+      opacity: 1;
+      transition-delay: calc(36ms + min(var(--nav-motion-order, 4), 4) * 24ms);
+    }
+    .site-nav[popover] .site-nav__close :global(svg) {
+      rotate: -42deg;
+      opacity: .55;
+      transition: rotate var(--motion-panel) var(--ease-soft), opacity var(--motion-panel) var(--ease-soft);
+    }
+    .site-nav[popover]:popover-open .site-nav__close :global(svg) {
+      rotate: 0deg;
+      opacity: 1;
+      transition-delay: 78ms;
+    }
     .site-nav[popover]::backdrop {
       opacity: 0;
       transition:
@@ -670,6 +696,12 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
       transition-duration: var(--motion-drawer);
     }
     @starting-style {
+      .site-nav[popover]:popover-open { translate: 100% 0; }
+      .site-nav[popover]:popover-open :is(.site-nav__list > li, .site-nav__sublist > li, .site-nav__schedule) {
+        translate: .875rem 0;
+        opacity: .38;
+      }
+      .site-nav[popover]:popover-open .site-nav__close :global(svg) { rotate: -42deg; opacity: .55; }
       .site-nav:popover-open::backdrop { opacity: 0; }
     }
   }

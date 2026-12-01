@@ -15,15 +15,15 @@ const placements = [
 ];
 ---
 
-<section class="testimonials" id="testimonios" aria-labelledby="testimonials-heading" data-reviews>
+<section class="testimonials" id="testimonios" aria-labelledby="testimonials-heading" data-gallery="track" data-review-gallery>
   <AmbientLight profile="sweep" tone="forest" />
-  <header class="container review-opening" data-reveal="quiet-heading">
+  <header class="container review-opening" data-reveal="heading">
     <h2 id="testimonials-heading">La tranquilidad,<br /><em>en sus palabras.</em></h2>
     <p>Historias de familias que encontraron en El Roble tranquilidad, compañía y un cuidado digno para quienes más quieren.</p>
   </header>
 
   <div class="container review-container">
-    <ul class="review-track" id="review-track" tabindex="0" aria-label="Reseñas de familias" data-review-track>
+    <ul class="review-track" id="review-track" tabindex="0" aria-label="Reseñas de familias" data-gallery-track>
       {reviews.map((review, index) => {
         const [column, start, end] = placements[index];
         const popover = `review-${index + 1}`;
@@ -36,7 +36,7 @@ const placements = [
             data-reveal="card"
           >
             <div class="review-body">
-              <span class="quote-mark" aria-hidden="true" data-motion-part>“</span>
+              <span class="quote-mark" aria-hidden="true">“</span>
               <blockquote>
                 <p class="quote">{review.excerpt ?? review.quote}</p>
                 <p class="tablet-quote">{review.tabletQuote}</p>
@@ -48,7 +48,7 @@ const placements = [
               )}
             </div>
 
-            <div class="author" data-motion-part>
+            <div class="author">
               {avatar ? (
                 <Image class="avatar" src={avatar} alt="" widths={[40, 52, 104]} sizes="(min-width: 80rem) 52px, 40px" />
               ) : (
@@ -57,7 +57,7 @@ const placements = [
               <div class="identity">
                 <p class="name">{review.name}</p>
                 <p class="relationship">Familia de residente</p>
-                <div class="rating" role="img" aria-label={`${review.rating} estrellas de 5`} data-motion-part>
+                <div class="rating" role="img" aria-label={`${review.rating} estrellas de 5`}>
                   <span class="stars" aria-hidden="true">
                     {Array.from({ length: 5 }, (_, star) => (
                       <svg class:list={['star', { 'star--empty': star >= review.rating }]} width="14" height="14" viewBox="0 0 14 14">
@@ -83,8 +83,8 @@ const placements = [
     </dialog>
   ))}
 
-  <div class="review-controls" data-reveal="badge">
-    <div class="gallery-pagination" role="group" aria-label="Explorar reseñas" data-review-pagination data-gallery-pagination hidden>
+  <div class="review-controls">
+    <div class="gallery-pagination" role="group" aria-label="Explorar reseñas" data-gallery-pagination hidden>
       {Array.from({ length: 4 }, (_, index) => (
         <button type="button" data-gallery-dot aria-label={`Ver grupo de reseñas ${index + 1}`} aria-controls="review-track" aria-pressed={index === 0 ? 'true' : 'false'}>
           <span data-gallery-mark aria-hidden="true"></span>
@@ -95,33 +95,6 @@ const placements = [
     <p>Desliza para ver más reseñas</p>
   </div>
 </section>
-
-<script>
-  import { setupSnapTrack } from '../scripts/gallery';
-
-  const tablet = matchMedia('(min-width: 40rem) and (max-width: 79.999rem)');
-  for (const section of document.querySelectorAll<HTMLElement>('[data-reviews]')) {
-    const track = section.querySelector<HTMLElement>('[data-review-track]');
-    const buttons = [...section.querySelectorAll<HTMLButtonElement>('[data-review-pagination] [data-gallery-dot]')];
-    if (track && track.children.length > 1) {
-      setupSnapTrack(track, buttons, {
-        playbackArea: section,
-        pageCount: () => tablet.matches ? 4 : 3,
-        readingTime: 12000,
-      });
-    }
-    if (!('showPopover' in HTMLElement.prototype) && typeof HTMLDialogElement !== 'undefined' && 'showModal' in HTMLDialogElement.prototype) {
-      for (const button of section.querySelectorAll<HTMLButtonElement>('.read-review')) {
-        const dialog = document.getElementById(button.getAttribute('popovertarget') ?? '');
-        if (!(dialog instanceof HTMLDialogElement)) continue;
-        button.addEventListener('click', () => dialog.showModal());
-      }
-      for (const dialog of section.querySelectorAll('dialog')) {
-        dialog.querySelector('button')?.addEventListener('click', () => dialog.close());
-      }
-    }
-  }
-</script>
 
 <style>
   @media (prefers-reduced-motion: no-preference) {
