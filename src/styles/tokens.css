@@ -109,8 +109,6 @@
   --motion-photo-manual: 540ms;
   --motion-photo-auto: 800ms;
   --motion-glass: 520ms;
-  --motion-drawer: 420ms;
-  --motion-drawer-exit: 280ms;
 
   /* Anchor targets and the sticky story stage align to the compact bar. */
   --header-compact-height: 4.375rem;

@@ -3,46 +3,54 @@ import { desktop, finePointer, reducedMotion } from './media';
 export function setupHeader(header: HTMLElement, signal: AbortSignal) {
   const menu = header.querySelector<HTMLElement>('#opening-menu');
   const trigger = header.querySelector<HTMLButtonElement>('.site-header__menu');
-  const closeButton = header.querySelector<HTMLButtonElement>('[data-nav-close]');
-  if (!menu || !trigger || !closeButton) return;
+  if (!menu || !trigger) return;
 
-  let restoreFocusOnClose = false;
-  const setMenuExpanded = (open: boolean) => trigger.setAttribute('aria-expanded', String(open));
+  const supportsPopover = 'showPopover' in menu;
+  const alignMenu = () => {
+    const inset = document.documentElement.clientWidth - trigger.getBoundingClientRect().right;
+    menu.style.setProperty('--nav-trigger-inset', `${inset}px`);
+  };
+  const alignOpenMenu = () => {
+    if (supportsPopover && !desktop.matches && menu.matches(':popover-open')) alignMenu();
+  };
 
-  if ('showPopover' in menu) {
+  if (supportsPopover) {
+    const menuLinks = menu.querySelectorAll<HTMLAnchorElement>('a:not([tabindex])');
+
     const syncNavigation = () => {
       if (desktop.matches) {
-        if (menu.matches(':popover-open')) {
-          restoreFocusOnClose = false;
-          menu.hidePopover();
-        }
+        if (menu.matches(':popover-open')) menu.hidePopover();
         menu.removeAttribute('popover');
       } else {
         menu.setAttribute('popover', 'auto');
       }
-      setMenuExpanded(false);
+
+      // WebKit can skip implicit link tab stops in the popover.
+      for (const link of menuLinks) {
+        if (desktop.matches) link.removeAttribute('tabindex');
+        else link.tabIndex = 0;
+      }
+
+      trigger.setAttribute('aria-expanded', 'false');
     };
 
-    menu.addEventListener('toggle', () => {
-      const open = menu.matches(':popover-open');
-      setMenuExpanded(open);
-      if (open) {
-        restoreFocusOnClose = true;
-        closeButton.focus({ preventScroll: true });
-      } else if (restoreFocusOnClose && !desktop.matches) {
-        restoreFocusOnClose = false;
-        trigger.focus({ preventScroll: true });
-      }
+    menu.addEventListener('beforetoggle', (event) => {
+      const open = event.newState === 'open';
+      if (open) alignMenu();
+      trigger.setAttribute('aria-expanded', String(open));
     }, { signal });
 
     menu.addEventListener('click', (event) => {
       if (event.target instanceof Element && event.target.closest('a') && menu.matches(':popover-open')) {
-        restoreFocusOnClose = false;
         menu.hidePopover();
       }
     }, { signal });
 
     desktop.addEventListener('change', syncNavigation, { signal });
+    window.addEventListener('resize', alignOpenMenu, { passive: true, signal });
+    signal.addEventListener('abort', () => {
+      for (const link of menuLinks) link.removeAttribute('tabindex');
+    }, { once: true });
     syncNavigation();
   }
 
@@ -181,6 +189,7 @@ export function setupHeader(header: HTMLElement, signal: AbortSignal) {
   // The header's compensating margin keeps section positions stable as it contracts.
   const headerResize = new ResizeObserver(([entry]) => {
     height = entry.borderBoxSize?.[0]?.blockSize ?? header.getBoundingClientRect().height;
+    alignOpenMenu();
     schedule();
   });
   headerResize.observe(header, { box: 'border-box' });
