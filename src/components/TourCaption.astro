@@ -1,6 +1,5 @@
 ---
 import type { ComponentProps, HTMLAttributes } from 'astro/types';
-import OpticalGlass from './OpticalGlass.astro';
 import Pictogram from './Pictogram.astro';
 
 interface Props extends HTMLAttributes<'figcaption'> {
@@ -10,8 +9,7 @@ interface Props extends HTMLAttributes<'figcaption'> {
 const { icon, ...attributes } = Astro.props;
 ---
 
-<figcaption {...attributes} class="tour-tag liquid-glass liquid-glass--clear liquid-glass--optical">
-  <OpticalGlass sampleImage />
+<figcaption {...attributes} class="tour-tag liquid-glass liquid-glass--clear liquid-glass--blur">
   <span class="pictogram-medallion liquid-glass liquid-glass--clear liquid-glass--lens">
     <Pictogram name={icon} />
   </span>

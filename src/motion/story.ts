@@ -1,17 +1,17 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { phoneLayoutQuery } from '../scripts/media';
-import { ease, gsap } from './gsap';
+import gsap from 'gsap';
+import { storyDesktopQuery as cinema, storyPhoneQuery as phoneCinema } from '../scripts/media';
 
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 const allowMotion = '(prefers-reduced-motion: no-preference)';
-const cinema = '(min-width: 62rem) and (min-height: 42rem) and (orientation: landscape)';
-const phoneCinema = `${phoneLayoutQuery} and (min-height: 44rem) and (orientation: portrait)`;
 
-export const storyFrames = {
+const storyFrames = {
   garden: { start: .14, end: .38 },
   group: { start: .52, end: .80 },
 };
 
-export function createStory(section: HTMLElement, updateLight: (progress?: number) => void) {
+export function createStory(section: HTMLElement) {
   const reel = section.querySelector<HTMLElement>('[data-story-reel]');
   const scenes = [...section.querySelectorAll<HTMLElement>('[data-story-scene]')];
   const images = scenes.map((scene) => scene.querySelector<HTMLImageElement>('[data-story-image]'));
@@ -34,35 +34,29 @@ export function createStory(section: HTMLElement, updateLight: (progress?: numbe
   ].map((chapter) => ({ ...chapter, id: chapter.destination.id }));
   const readChapter = () => chapters.find(({ id }) => `#${id}` === location.hash);
   const headerOffset = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  let firstSetup = true;
   let resumeFrame = 0;
   let resumeAt: HTMLElement | undefined;
 
   const media = gsap.matchMedia();
   media.add({ allowMotion, cinema, phoneCinema }, ({ conditions }) => {
-    const first = firstSetup;
-    firstSetup = false;
     if (!conditions?.allowMotion) return;
 
     if (!conditions.cinema && !conditions.phoneCinema) return;
 
     cancelAnimationFrame(resumeFrame);
-    let initialReader = resumeAt;
-    if (!first && !initialReader) {
-      const boundary = headerOffset() + 2;
-      initialReader = visit.contains(document.activeElement) ? visit : [...scenes].reverse().find((scene) => {
-        const { top, bottom } = scene.getBoundingClientRect();
-        return top <= boundary && boundary < bottom;
-      });
-    }
-    const initialChapter = first ? readChapter() : undefined;
+    const boundary = headerOffset() + 2;
+    const initialReader = resumeAt ?? (visit.contains(document.activeElement) ? visit : scenes.find((scene) => {
+      const { top, bottom } = scene.getBoundingClientRect();
+      return top <= boundary && boundary < bottom;
+    }));
+    const initialChapter = initialReader && readChapter();
     resumeAt = undefined;
     section.setAttribute('data-story-cinema', '');
     // The stacked frames can enter before native lazy loading detects the next chapter.
     const preload = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      for (const image of section.querySelectorAll('img')) {
-        if (image.getClientRects().length) image.loading = 'eager';
+      for (const image of [...images, detail.querySelector('img')]) {
+        if (image?.getClientRects().length) image.loading = 'eager';
       }
       preload.disconnect();
     }, { rootMargin: '720px 0px' });
@@ -117,7 +111,6 @@ export function createStory(section: HTMLElement, updateLight: (progress?: numbe
       const lockVisit = progress < visitStart + visitDuration;
       if (lockVisit && visit.contains(document.activeElement)) section.focus({ preventScroll: true });
       if (visit.inert !== lockVisit) visit.inert = lockVisit;
-      updateLight(progress);
     };
 
     timeline
@@ -127,13 +120,13 @@ export function createStory(section: HTMLElement, updateLight: (progress?: numbe
       .fromTo(workshop, { opacity: 0 }, { opacity: 1, duration: gardenDuration }, garden.start)
       .fromTo(workshopFrame, { y: compact ? 18 : 32, scale: .97 }, { y: 0, scale: 1, duration: gardenDuration }, garden.start)
       .fromTo(activity, { scale: photoScale }, { scale: 1, duration: gardenDuration }, garden.start)
-      .fromTo(workshopCopy, { y: copyRise }, { y: 0, ease: ease.settle, duration: gardenDuration / 2 }, gardenMidpoint)
+      .fromTo(workshopCopy, { y: copyRise }, { y: 0, ease: 'power3.out', duration: gardenDuration / 2 }, gardenMidpoint)
       .fromTo(table, { opacity: 0, scale: .978, y: compact ? 15 : 26 }, {
         opacity: 1, scale: 1, y: 0, duration: tableDuration,
       }, tableFrameTime.start)
       .fromTo(group, { scale: photoScale }, { scale: 1, duration: tableDuration }, tableFrameTime.start)
-      .fromTo(tableCopy, { y: copyRise }, { y: 0, ease: ease.settle, duration: tableDuration / 2 }, tableMidpoint)
-      .fromTo(visit, { y: compact ? 12 : 20, opacity: 0 }, { y: 0, opacity: 1, ease: ease.settle, duration: visitDuration }, visitStart)
+      .fromTo(tableCopy, { y: copyRise }, { y: 0, ease: 'power3.out', duration: tableDuration / 2 }, tableMidpoint)
+      .fromTo(visit, { y: compact ? 12 : 20, opacity: 0 }, { y: 0, opacity: 1, ease: 'power3.out', duration: visitDuration }, visitStart)
       .eventCallback('onUpdate', render);
     render();
 
@@ -184,7 +177,6 @@ export function createStory(section: HTMLElement, updateLight: (progress?: numbe
         cue.style.removeProperty('--cue-progress');
       }
       visit.inert = false;
-      updateLight();
     };
   });
 

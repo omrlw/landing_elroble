@@ -71,9 +71,6 @@
     color-mix(in srgb, var(--color-paper) 13%, transparent), transparent 70%);
   --glass-lens-clear: radial-gradient(circle at 29% 18%, var(--color-paper), var(--color-cream) 52%, color-mix(in srgb, var(--color-cream) 72%, var(--color-sand)));
   --glass-sheen-clear: radial-gradient(ellipse at 24% 0%, rgb(255 255 255 / 40%), transparent 70%);
-  --optical-backdrop-blur: blur(3px);
-  --optical-bevel: inset 0 1px 1px rgb(255 255 255 / 62%),
-    inset 0 -1px 1px rgb(44 38 28 / 13%), inset 0 0 0 1px rgb(80 71 54 / 13%);
   --glass-bevel-dark: inset 0 0 0 1px rgb(255 255 255 / 30%),
     inset 0 2px 3px -2px rgb(255 255 255 / 87%), inset 0 -2px 3px -2px rgb(252 249 241 / 30%);
   --glass-lens-forest: radial-gradient(circle at 30% 24%,
@@ -107,19 +104,13 @@
   --motion-exit: 160ms;
   --motion-state: 240ms;
   --motion-panel: 280ms;
-  --motion-gallery: 450ms;
   --motion-reveal: 640ms;
-  --motion-title: 720ms;
-  --title-reveal-start: inset(-22% -.38em 62% -.38em);
-  --title-reveal-end: inset(-22% -.38em -32% -.38em);
   --motion-card: 660ms;
-  --motion-photo: 820ms;
   --motion-photo-manual: 540ms;
   --motion-photo-auto: 800ms;
   --motion-glass: 520ms;
   --motion-drawer: 420ms;
   --motion-drawer-exit: 280ms;
-  --motion-light-settle: 3.6s;
 
   /* Anchor targets and the sticky story stage align to the compact bar. */
   --header-compact-height: 4.375rem;

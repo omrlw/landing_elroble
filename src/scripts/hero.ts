@@ -1,4 +1,3 @@
-import { duration } from '../motion/gsap';
 import { playbackChangeEvent } from './autoplay';
 import { phoneLayout, reducedMotion } from './media';
 
@@ -54,10 +53,11 @@ export function setupHero(hero: HTMLElement, header: HTMLElement, signal: AbortS
 
     const next = promo.getBoundingClientRect();
     const close = Math.abs(previous.top - next.top) < Math.max(previous.height, next.height);
+    const styles = getComputedStyle(promo);
     placement = promo.animate([
       { transform: close ? `translate(${previous.right - next.right}px, ${previous.top - next.top}px) scale(${previous.width / next.width})` : 'translateY(6px)', opacity: close ? 1 : .83 },
       { transform: 'none', opacity: 1 },
-    ], { duration: duration.panel * 1000, easing: getComputedStyle(promo).getPropertyValue('--ease-entrance').trim() });
+    ], { duration: parseFloat(styles.getPropertyValue('--motion-panel')), easing: styles.getPropertyValue('--ease-entrance').trim() });
   };
   const measure = () => {
     const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;

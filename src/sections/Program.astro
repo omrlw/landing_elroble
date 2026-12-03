@@ -85,7 +85,7 @@ const activities = [
 <section class="program" id="programa" tabindex="-1" aria-labelledby="program-title">
   <AmbientLight profile="fan" />
   <div class="container program-inner">
-    <header class="program-heading" data-reveal="heading">
+    <header class="program-heading">
       <h2 id="program-title">
         <span class="program-title-default">Un programa para</span>
         <span class="program-title-tablet">Actividades para</span>
@@ -107,16 +107,16 @@ const activities = [
 
     <div class="program-grid">
       {activities.map((activity) => (
-        <article class:list={[`program-card program-card--${activity.id}`, activity.id !== 'art' && 'liquid-glass liquid-glass--reading']} data-reveal="card">
+        <article class:list={[`program-card program-card--${activity.id}`, activity.id !== 'art' && 'liquid-glass liquid-glass--reading']}>
           {activity.photo && (
             <div class="program-photo">
               <Image
-                data-reveal-image
+                class="photo-cover photo-cover--absolute"
                 src={activity.photo}
                 alt={activity.alt}
                 format="webp"
-                widths={[352, 528, 704, 1056]}
-                sizes="(width < 48rem) calc(100vw - 40px), (width < 75rem) 44vw, min(29vw, 552px)"
+                width={560} widths={[360, 560, 800, 1120]}
+                sizes="(width < 40rem) calc(100vw - 2rem), (width < 75rem) 44vw, min(31vw, 525px)"
               />
             </div>
           )}
@@ -124,7 +124,7 @@ const activities = [
             <div class:list={['pictogram-medallion liquid-glass liquid-glass--lens', activity.id === 'art' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']}>
               <Pictogram name={activity.icon} />
             </div>
-            <div class="program-copy" data-reveal-detail>
+            <div class="program-copy">
               <h3>
                 {activity.mobileTitle && <span class="program-mobile">{activity.mobileTitle}</span>}
                 {activity.desktopTitle ? (
@@ -147,14 +147,14 @@ const activities = [
     </div>
 
     <div class="program-close">
-      <div class="program-invitation" data-reveal="card">
+      <div class="program-invitation">
         <p class="program-expanded">Conoce el espacio donde puede compartir sus días.</p>
         <Cta label="Recorrer el centro" href="#recorrido" />
       </div>
       <div class="program-decoration" aria-hidden="true">
-        <Image class="program-leaves--left" src={leavesLeft} alt="" width={240} widths={[128, 192, 240]}
+        <Image class="program-leaves--left" src={leavesLeft} alt="" width={192} widths={[128, 192, 240]}
           sizes="clamp(112px, 9.4vw, 160px)" format="webp" />
-        <Image class="program-leaves--right" src={leavesRight} alt="" width={96} widths={[48, 96, 144, 192]}
+        <Image class="program-leaves--right" src={leavesRight} alt="" width={96} widths={[48, 96, 160]}
           sizes="(min-width: 75rem) clamp(56px, 4.5vw, 76px), clamp(36px, 10vw, 48px)" format="webp" />
       </div>
     </div>
@@ -278,14 +278,6 @@ const activities = [
     height: 142px;
     overflow: hidden;
     border-radius: 20px;
-  }
-
-  .program-photo img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
   .program-card--cognitive .program-photo { height: 176px; }

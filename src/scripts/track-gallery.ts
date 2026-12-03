@@ -70,7 +70,7 @@ function nearestStop(stops: readonly number[], left: number) {
 }
 
 interface TrackOptions {
-  pageCount?: () => number;
+  pageCount?: (slideCount: number) => number;
   readingTime?: number;
 }
 
@@ -107,14 +107,14 @@ export function setupTrackGallery(root: HTMLElement, signal: AbortSignal, { page
   const measure = () => {
     const end = Math.max(0, track.scrollWidth - track.clientWidth);
     stops = snapPositions(slides, end);
-    const count = pageCount?.() ?? buttons.length;
+    const count = pageCount?.(slides.length) ?? buttons.length;
     pages = pageCount
       ? [...new Set(Array.from({ length: count }, (_, index) => stops[nearestStop(stops, index * end / Math.max(1, count - 1))]))]
       : stops.slice(0, count);
     pending = undefined;
     reflected = -1;
     buttons.forEach((button, index) => { button.hidden = index >= pages.length || end <= 1; });
-    if (rail) rail.hidden = end <= 1;
+    rail.hidden = pages.length < 2;
     reflect();
   };
 

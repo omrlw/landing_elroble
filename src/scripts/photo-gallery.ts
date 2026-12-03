@@ -1,6 +1,5 @@
-import { duration, ease, gsap } from '../motion/gsap';
 import { setupAutoAdvance } from './autoplay';
-import { phoneLayout, reducedMotion } from './media';
+import { reducedMotion } from './media';
 import { createPagination } from './pagination';
 
 function decodeImage(image: HTMLImageElement, signal: AbortSignal) {
@@ -39,7 +38,7 @@ export function setupPhotoGallery(root: HTMLElement, signal: AbortSignal) {
   let selected = Math.max(0, controls.findIndex((control) => control.checked));
   let autoplayIndex = selected;
   let request: PhotoRequest | undefined;
-  let transition: { finished: Promise<void>; finish: () => void } | undefined;
+  let fade: { previous: HTMLElement; animations: Animation[] } | undefined;
 
   const wrap = (index: number) => (index + scenes.length) % scenes.length;
 
@@ -70,9 +69,13 @@ export function setupPhotoGallery(root: HTMLElement, signal: AbortSignal) {
     selected = index;
     autoplayIndex = index;
     controls[index].checked = true;
-    scenes.forEach((scene, position) => scene.setAttribute('aria-hidden', String(position !== index)));
+    scenes.forEach((scene, position) => {
+      scene.setAttribute('aria-hidden', String(position !== index));
+      scene.inert = position !== index;
+    });
     scenes[index].dataset.photoState = 'active';
     pagination?.select(index);
+    setCaption(index);
   };
 
   const clearRequest = () => {
@@ -84,57 +87,44 @@ export function setupPhotoGallery(root: HTMLElement, signal: AbortSignal) {
     surface.removeAttribute('aria-busy');
   };
 
-  const dissolve = (previous: HTMLElement, incoming: HTMLElement, index: number, image: HTMLImageElement, automatic: boolean) => {
-    const previousCaption = phoneLayout.matches ? captions[selected]?.copy : undefined;
-    const caption = previousCaption && captions[index]?.copy;
+  const finishFade = () => {
+    if (!fade) return;
+    for (const animation of fade.animations) animation.cancel();
+    if (request && scenes[request.index] === fade.previous) fade.previous.dataset.photoState = 'staged';
+    else delete fade.previous.dataset.photoState;
+    fade = undefined;
+  };
+
+  const show = (index: number, automatic: boolean) => {
+    finishFade();
+    const previous = scenes[selected];
+    const incoming = scenes[index];
     setCurrent(index);
     if (reducedMotion.matches) {
       delete previous.dataset.photoState;
-      setCaption(index);
       return;
     }
 
     previous.dataset.photoState = 'leaving';
-    if (!caption) setCaption(index);
-    const length = automatic ? duration.photoAuto : duration.photoManual;
-    const layers = [...incoming.querySelectorAll<HTMLElement>('[data-gallery-tile]')]
-      .filter((tile) => tile.getClientRects().length > 0);
-    const targets = layers.length ? layers : [incoming];
-    let resolve!: () => void;
-    const finished = new Promise<void>((done) => { resolve = done; });
-    const finish = () => {
-      transition = undefined;
-      delete previous.dataset.photoState;
-      timeline.revert();
-      setCaption(index);
-      resolve();
-    };
-    const timeline = gsap.timeline({ onComplete: finish });
-    const stagger = Math.min(.035, length / (Math.max(1, targets.length - 1) * 4));
-    timeline.fromTo(targets, { opacity: 0 }, {
-      opacity: 1,
-      duration: length - (targets.length - 1) * stagger,
-      ease: ease.dissolve,
-      stagger,
-    }, 0);
-    timeline.fromTo(image, { scale: 1.055 }, { scale: 1, duration: length, ease: ease.settle }, 0);
-    if (caption && previousCaption) {
-      const change = length * .45;
-      timeline
-        .to(previousCaption, { opacity: .72, duration: change, ease: ease.dissolve }, 0)
-        .call(() => setCaption(index), [], change)
-        .fromTo(caption, { opacity: .85 }, {
-          opacity: 1, duration: length - change, ease: ease.settle, immediateRender: false,
-        }, change);
-    }
-    transition = { finished, finish };
+    // Day uses display: contents, so its grid tiles have their own boxes to fade.
+    const tiles = [...incoming.querySelectorAll<HTMLElement>('[data-gallery-tile]')];
+    const styles = getComputedStyle(incoming);
+    const duration = parseFloat(styles.getPropertyValue(automatic ? '--motion-photo-auto' : '--motion-photo-manual'));
+    const easing = styles.getPropertyValue('--ease-in-out').trim();
+    const animations = (tiles.length ? tiles : [incoming]).map((target) =>
+      target.animate([{ opacity: 0 }, { opacity: 1 }], { duration, easing }),
+    );
+    const current = fade = { previous, animations };
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (fade === current) finishFade();
+    });
   };
 
   const select = async (index: number, stillPlaying?: () => boolean) => {
     clearRequest();
     // The checked radio and pagination describe the photo currently on screen.
     controls[selected].checked = true;
-    if (index === selected) return;
+    if (index === selected || !scenes[index]) return;
 
     const controller = new AbortController();
     const current = request = { index, controller };
@@ -153,16 +143,8 @@ export function setupPhotoGallery(root: HTMLElement, signal: AbortSignal) {
     // Secondary tiles can load in place without blocking the lead photo.
     const ready = await decodeImage(primary, controller.signal);
     if (request !== current) return;
-    if (ready && transition) await transition.finished;
-    if (request !== current) return;
-    if (!ready || stillPlaying?.() === false) {
-      clearRequest();
-      return;
-    }
-
-    request = undefined;
-    surface.removeAttribute('aria-busy');
-    dissolve(scenes[selected], scene, index, primary, Boolean(stillPlaying));
+    clearRequest();
+    if (ready && stillPlaying?.() !== false) show(index, Boolean(stillPlaying));
   };
 
   const restart = setupAutoAdvance(surface, root, (stillPlaying) => {
@@ -172,6 +154,7 @@ export function setupPhotoGallery(root: HTMLElement, signal: AbortSignal) {
 
   const selectManually = (index: number) => {
     restart();
+    autoplayIndex = selected;
     void select(index);
   };
 
@@ -185,17 +168,25 @@ export function setupPhotoGallery(root: HTMLElement, signal: AbortSignal) {
   attachSwipe(surface, (direction) => selectManually(wrap((request?.index ?? selected) + direction)), warmNeighbors, signal);
 
   setCurrent(selected);
-  setCaption(selected);
   root.setAttribute('data-gallery-ready', '');
   signal.addEventListener('abort', () => {
     clearRequest();
-    transition?.finish();
+    finishFade();
     delete scenes[selected].dataset.photoState;
-    scenes.forEach((scene) => scene.removeAttribute('aria-hidden'));
+    for (const scene of scenes) {
+      scene.removeAttribute('aria-hidden');
+      scene.inert = false;
+    }
+    for (const { copy, trigger, detail } of captions) {
+      copy.removeAttribute('data-gallery-copy-current');
+      trigger?.removeAttribute('aria-expanded');
+      trigger?.removeAttribute('aria-disabled');
+      if (detail) detail.inert = false;
+    }
     root.removeAttribute('data-gallery-ready');
   }, { once: true });
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) transition?.finish();
+    if (reducedMotion.matches) finishFade();
   }, { signal });
 }
 

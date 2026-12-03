@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import AmbientLight from '../components/AmbientLight.astro';
 import Cta from '../components/Cta.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
+import GalleryFallback from '../components/GalleryFallback.astro';
 import BotanicalArt from '../components/BotanicalArt.astro';
 import Pictogram from '../components/Pictogram.astro';
 import blocks from '../assets/centro-de-dia/juego-de-colores.jpg';
@@ -44,15 +45,15 @@ const activities = [
 ];
 
 const facilities = [
-  { image: table, alt: 'Participantes y acompañantes juegan bingo en el salón de El Roble' },
-  { image: gardenFlowers, alt: 'Buganvillas en flor en el jardín de El Roble' },
+  { image: table, widths: [240, 448, 640, 900], sizes: "(width < 40rem) 44vw, (width < 73rem) 207px, min(23vw, 456px)", alt: 'Participantes y acompañantes juegan bingo en el salón de El Roble' },
+  { image: gardenFlowers, widths: [240, 400, 640], sizes: "(width < 40rem) 44vw, (width < 73rem) 240px, min(11vw, 216px)", alt: 'Buganvillas en flor en el jardín de El Roble' },
 ];
 ---
 
 <section class="day" id="centro-de-dia" tabindex="-1" aria-labelledby="day-title" data-gallery="photos">
   <AmbientLight profile="sweep" side="end" />
   <div class="container day__inner">
-    <div class="day__heading" data-reveal="heading">
+    <div class="day__heading">
       <h2 id="day-title">Un día con compañía.<br /><em>Conectada con casa.</em></h2>
       <div class="day__description">
         <p>El Roble es un centro de día para personas adultas mayores en Arequipa.</p>
@@ -61,7 +62,7 @@ const facilities = [
     </div>
 
     <div class="day__composition">
-      <div class="day__gallery" data-swipe-gallery data-reveal="photo">
+      <div class="day__gallery" data-swipe-gallery>
         <div class="day__scenes" id="day-activity-photos">
           {activities.map(({ image, alt }, index) => {
             const next = (index + 1) % activities.length;
@@ -69,12 +70,12 @@ const facilities = [
             return (
               <div class="day__scene" data-photo-scene={index}>
                 <div class="day__photo" data-gallery-tile>
-                  <Image src={image} alt={alt} widths={[360, 480, 640, 900].filter((width) => width <= image.width)}
-                    sizes="(width < 40rem) calc(100vw - 2rem), (width < 73rem) 58vw, 27vw" format="webp"
+                  <Image class="photo-cover photo-cover--absolute" src={image} alt={alt} width={600} widths={[360, 600, 900, 1200]}
+                    sizes="(width < 40rem) calc(100vw - 2rem), (width < 73rem) calc(100vw - 18rem), min(33vw, 535px)" format="webp"
                     fetchpriority={index === 0 ? undefined : 'low'} />
                 </div>
                 <label class="day__preview" for={`day-activity-${next}`} data-gallery-tile>
-                  <Image src={preview} alt="" widths={[240, 360, 480, 640]} sizes="(width < 73rem) 32vw, 17vw" format="webp" fetchpriority="low" />
+                  <Image class="photo-cover photo-cover--absolute" src={preview} alt="" width={240} widths={[240, 480, 640]} sizes="(width < 73rem) 240px, min(20vw, 324px)" format="webp" fetchpriority="low" />
                   <span class="sr-only">Ver {title}</span>
                 </label>
               </div>
@@ -90,7 +91,7 @@ const facilities = [
           <GalleryPlayback controls="day-activity-photos" />
         </div>
       </div>
-      <div class="day__panel" data-reveal="card">
+      <div class="day__panel">
         <h3 id="day-panel-title">Así acompañamos sus días.</h3>
         <fieldset class="day__activity-list" aria-labelledby="day-panel-title">
           {activities.map(({ title, mobileTitle, description, icon }, index) => (
@@ -115,13 +116,13 @@ const facilities = [
       </div>
 
       <div class="day__facilities">
-        {facilities.map(({ image, alt }) => (
-          <Image src={image} {alt} widths={[240, 360, 480, 640].filter((width) => width <= image.width)}
-            sizes="(width < 40rem) 44vw, (width < 73rem) 32vw, 24vw" format="webp" data-reveal="photo" />
+        {facilities.map(({ image, alt, widths, sizes }) => (
+          <Image class="photo-cover" src={image} {alt} width={240} {widths}
+            {sizes} format="webp" />
         ))}
       </div>
 
-      <div class="day__invite botanical-layout" data-reveal="card">
+      <div class="day__invite botanical-layout">
         <div class="day__invite-copy">
           <h3 class="day__desktop-title">Conoce el espacio donde puede <br />compartir sus días.</h3>
           <h3 class="day__mobile-title">Conoce El Roble.</h3>
@@ -132,6 +133,8 @@ const facilities = [
     </div>
   </div>
 </section>
+
+<GalleryFallback id="centro-de-dia" count={activities.length} />
 
 <style>
   .day {
@@ -165,16 +168,9 @@ const facilities = [
   .day__photo { grid-area: photo; position: relative; aspect-ratio: 366 / 320; overflow: hidden; border-radius: clamp(1rem, 2vw, 1.75rem); }
   .day__photo, .day__preview, .day__facilities img { box-shadow: var(--shadow-card); }
   .day__pagination { grid-area: pagination; z-index: 3; }
-  .day__photo img, .day__preview img, .day__facilities img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-  }
-  .day__photo img { position: absolute; inset: 0; object-position: center 14%; }
+  .day__photo img { object-position: center 14%; }
   .day__scene[data-photo-scene="2"] .day__photo img { object-position: 58% 14%; }
   .day__preview { grid-area: preview; position: relative; display: none; overflow: hidden; border-radius: 1.75rem; cursor: pointer; }
-  .day__preview img { position: absolute; inset: 0; }
   .day__panel { grid-area: panel; display: grid; align-content: center; gap: var(--space-related); padding: var(--space-inset); border-radius: clamp(1.5rem, 3vw, 1.75rem); background: var(--surface-forest); color: var(--color-cream); box-shadow: var(--shadow-card); }
   .day__panel h3 { color: inherit; }
   .day__activity-list { display: grid; gap: var(--space-detail); min-inline-size: 0; }

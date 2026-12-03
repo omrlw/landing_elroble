@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import AmbientLight from '../components/AmbientLight.astro';
-import OpticalGlass from '../components/OpticalGlass.astro';
 import ActionIcon from '../components/ActionIcon.astro';
 import Pictogram from '../components/Pictogram.astro';
 import { business, phoneUrl } from '../config/business';
@@ -29,30 +28,28 @@ const posters = [
   <div class="container closing-container">
     <section class="community" id="comunidad" aria-labelledby="community-heading">
       <AmbientLight profile="fan" side="end" />
-      <header data-reveal="heading">
+      <header>
         <Image class="community-oak" src={oakTree} alt=""
-          width={96} widths={[56, 96, 184]} sizes="clamp(56px, 7vw, 88px)" format="webp" />
+          width={96} widths={[56, 96, 184]} sizes="(width < 40rem) 48px, clamp(56px, 7vw, 88px)" format="webp" />
         <h2 id="community-heading">La vida que <em>compartimos.</em></h2>
         <p class="community-description">Pequeños momentos de nuestro día a día.</p>
         <p class="community-compact-description">Entre talleres, juegos y charlas, así se vive un día en El Roble.</p>
       </header>
 
       <ul class="posters" aria-label="Vistas previas de la comunidad en TikTok">
-        {posters.map(({ photo, description }) => (
-          <li data-reveal="photo">
-            <a href={profileUrl} class="poster" aria-label={`${profileHandle}. ${description}. Abrir el perfil de El Roble en TikTok`} target="_blank" rel="noopener noreferrer" data-glass-scene>
+        {posters.map(({ photo, description }, index) => (
+          <li>
+            <a href={profileUrl} class="poster" aria-label={`${profileHandle}. ${description}. Abrir el perfil de El Roble en TikTok`} target="_blank" rel="noopener noreferrer">
               <Image
-                class="poster-image"
-                data-glass-image
+                class="poster-image photo-cover photo-cover--absolute"
                 src={photo}
                 alt=""
-                widths={[240, 320, 480, 640, 768]}
-                sizes="(min-width: 120rem) 344px, (min-width: 80rem) 18vw, (min-width: 40rem) 28vw, calc(100vw - 4rem)"
+                width={320} widths={index === 0 ? [320, 480, 640, 900] : [240, 320, 480, 640]}
+                sizes="(min-width: 80rem) min(23vw, 372px), (min-width: 40rem) min(30vw, 280px), calc(100vw - 4.5rem)"
                 loading="lazy"
                 decoding="async"
               />
-              <span class="play liquid-glass liquid-glass--clear liquid-glass--optical" aria-hidden="true">
-                <OpticalGlass sampleImage />
+              <span class="play liquid-glass liquid-glass--clear liquid-glass--blur" aria-hidden="true">
                 <ActionIcon name="play" size={24} />
               </span>
               <span class="poster-profile">
@@ -64,7 +61,7 @@ const posters = [
         ))}
       </ul>
 
-      <div class="profile-links" data-reveal="card">
+      <div class="profile-links">
         <p>{profileHandle}</p>
         <a class="profile-text" href={profileUrl} target="_blank" rel="noopener noreferrer">
           Ver publicaciones en TikTok <ActionIcon name="arrow-up-right" />
@@ -79,37 +76,33 @@ const posters = [
 
     <footer id="contacto" class="contact" tabindex="-1" aria-label="Información de contacto">
       <div class="footer-main">
-        <p class="footer-brand" data-reveal="card">
-          <picture>
-            <source media="(min-width: 80rem)" srcset="/lower/footer-logo.svg" width="382" height="117" />
-            <source media="(min-width: 40rem)" srcset="/lower/footer-logo-tablet.svg" width="238" height="73" />
-            <img src="/lower/footer-logo-mobile.svg" alt="El Roble, Centro Geronto Geriátrico" width="184" height="56" loading="lazy" decoding="async" />
-          </picture>
+        <p class="footer-brand">
+          <img src="/lower/footer-logo.svg" alt="El Roble, Centro Geronto Geriátrico" width="382" height="117" loading="lazy" decoding="async" />
         </p>
-        <div class="footer-navigation" data-reveal="card">
+        <div class="footer-navigation">
           <p>Cerca de ti,<br />y de tu familia.</p>
           <nav aria-label="Navegación del pie">
             <a class="liquid-glass liquid-glass--forest-panel liquid-glass--interactive" href="#centro-de-dia">Nuestro centro</a>
             <a class="liquid-glass liquid-glass--forest-panel liquid-glass--interactive" href="#preguntas">Preguntas frecuentes</a>
           </nav>
         </div>
-        <h2 class="contact-title" data-reveal="heading">Visitas y contacto</h2>
+        <h2 class="contact-title">Visitas y contacto</h2>
         <address>
-          <a class="contact-row location" href={business.mapUrl} target="_blank" rel="noopener noreferrer" data-reveal="card">
+          <a class="contact-row location" href={business.mapUrl} target="_blank" rel="noopener noreferrer">
             <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="map-pin" size={20} /></span>
             <span class="contact-copy">
               <strong>Ubicación</strong>
               <span class="contact-value">{street}<span class="address-comma">, </span><span class="address-locality">{locality.join(', ')}</span></span>
             </span>
           </a>
-          <a class="contact-row phone" href={phoneUrl} data-reveal="card">
+          <a class="contact-row phone" href={phoneUrl}>
             <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="phone" size={20} /></span>
             <span class="contact-copy">
               <strong>Teléfono</strong>
               <span class="contact-value">{business.phone}</span>
             </span>
           </a>
-          <a class="contact-row" href={emailHref} data-reveal="card">
+          <a class="contact-row" href={emailHref}>
             <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="mail" size={20} /></span>
             <span class="contact-copy">
               <strong>Correo</strong>
@@ -119,7 +112,7 @@ const posters = [
         </address>
       </div>
 
-      <div class="footer-meta" data-reveal="card">
+      <div class="footer-meta">
         <div class="socials">
           <span class="social-label">Síguenos</span>
           <a class="liquid-glass liquid-glass--forest-panel liquid-glass--lens liquid-glass--interactive" href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label="El Roble en TikTok"><Pictogram name="tiktok" size={20} /></a>
@@ -204,13 +197,15 @@ const posters = [
     z-index: -1;
     background: linear-gradient(0deg, var(--color-dialog-backdrop) 18%, transparent 52%);
   }
-  .poster-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .poster-image { z-index: -2; }
   .play { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 3.75rem; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; }
-  .play.liquid-glass--optical {
-    --optical-film: linear-gradient(
-      color-mix(in srgb, var(--color-cream) 68%, transparent),
-      color-mix(in srgb, var(--color-cream) 55%, transparent)
-    );
+  @media (prefers-reduced-transparency: no-preference) {
+    .play {
+      --glass-backdrop: linear-gradient(
+        color-mix(in srgb, var(--color-cream) 76%, transparent),
+        color-mix(in srgb, var(--color-cream) 62%, transparent)
+      );
+    }
   }
   .poster-profile { position: absolute; inset: auto auto 1rem 1rem; display: inline-flex; align-items: center; gap: var(--space-detail); color: var(--color-paper); font-size: var(--text-meta); font-weight: 600; }
   .profile-links { display: grid; justify-items: center; }
@@ -231,7 +226,7 @@ const posters = [
   .contact { margin-block-start: var(--section-gap); }
   .footer-main { display: grid; gap: var(--space-related); }
   .footer-brand { margin: 0; }
-  .footer-brand img { display: block; }
+  .footer-brand img { inline-size: 184px; }
   .footer-navigation { display: none; }
   .contact-title { margin: 0; color: inherit; font: 700 var(--text-subheading) / var(--leading-title) var(--font-display); }
   address { display: grid; gap: var(--space-related); margin: 0; font-style: normal; }
@@ -297,6 +292,7 @@ const posters = [
     .contact { border-top: 1px solid var(--color-on-forest-line); padding-block-start: var(--space-inset); }
     .footer-main { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: var(--space-inset) var(--section-gap); }
     .footer-brand { grid-column: 1 / -1; }
+    .footer-brand img { inline-size: 238px; }
     .footer-navigation { display: grid; gap: var(--space-related); }
     .footer-navigation p { margin: 0; font: 700 var(--text-subheading) / var(--leading-title) var(--font-display); }
     .footer-navigation nav { display: flex; flex-direction: column; gap: var(--space-detail); }
@@ -323,6 +319,7 @@ const posters = [
     .contact { border: 0; padding-block-start: 0; }
     .footer-main { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--section-gap); align-items: center; }
     .footer-brand { grid-column: 2; grid-row: 1; margin-inline: auto; }
+    .footer-brand img { inline-size: 382px; }
     .footer-navigation { grid-column: 1; grid-row: 1; }
     .footer-navigation nav { flex-direction: row; flex-wrap: wrap; gap: var(--space-control-gap); }
     .footer-navigation a { min-width: max-content; padding-inline: 1.5rem; }

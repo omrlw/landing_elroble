@@ -1,4 +1,3 @@
-import { setupNavGlass } from './nav-glass';
 import { desktop, finePointer, reducedMotion } from './media';
 
 export function setupHeader(header: HTMLElement, signal: AbortSignal) {
@@ -123,7 +122,6 @@ export function setupHeader(header: HTMLElement, signal: AbortSignal) {
   }
 
   // Collapse within the first 112px, with a gentle start and finish.
-  const setGlassAnchor = setupNavGlass(menu, reducedMotion, signal);
   let expanded = 1;
 
   const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')).flatMap((link) => {
@@ -158,7 +156,6 @@ export function setupHeader(header: HTMLElement, signal: AbortSignal) {
       next?.setAttribute('aria-current', 'location');
       const nextGroup = next?.closest<HTMLElement>('[data-nav-group]') ?? undefined;
       nextGroup?.setAttribute('data-current-group', '');
-      setGlassAnchor(nextGroup ? groupTrigger ?? undefined : next);
 
       current = next;
       currentGroup = nextGroup;

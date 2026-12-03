@@ -4,6 +4,7 @@ import AmbientLight from '../components/AmbientLight.astro';
 import Cta from '../components/Cta.astro';
 import ActionIcon from '../components/ActionIcon.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
+import GalleryFallback from '../components/GalleryFallback.astro';
 import clay from '../assets/confianza/persona-y-arcilla.jpg';
 import gardenPortrait from '../assets/confianza/retrato-en-el-jardin.jpg';
 import activityCorner from '../assets/confianza/rincon-de-actividades.jpg';
@@ -49,6 +50,8 @@ const reasons = [
     ],
   },
 ];
+const leadPhotoWidths = [360, 540, 720, 960];
+const tilePhotoWidths = [360, 640, 900];
 const photoSizes = [
   '(min-width: 112rem) 330px, (min-width: 73rem) 19vw, (width < 40rem) calc(100vw - 2rem), 52vw',
   '(min-width: 112rem) 445px, (min-width: 73rem) 26vw, 46vw',
@@ -57,23 +60,23 @@ const photoSizes = [
 ];
 ---
 
-<section class="trust" aria-labelledby="trust-title" data-trust data-gallery="photos">
+<section class="trust" id="trust-gallery" aria-labelledby="trust-title" data-gallery="photos">
   <AmbientLight profile="corner" side="end" tone="forest" />
   <div class="container trust__inner">
-    <div class="trust__message" data-reveal="heading">
+    <div class="trust__message">
       <h2 id="trust-title">La confianza empieza<br /><em>por conocernos.</em></h2>
       <p>Antes de decidir, conversemos. Escuchamos a tu familia y valoramos juntos el apoyo que tu familiar necesita.</p>
     </div>
 
     <div class="trust__media">
-      <div class="trust__gallery" id="trust-gallery-photos" data-swipe-gallery data-reveal="photo">
+      <div class="trust__gallery" id="trust-gallery-photos" data-swipe-gallery>
         {reasons.map(({ photos: slides }, index) => (
           <div class="trust__slides" data-photo-scene={index}>
             {[slides.slice(0, 2), slides.slice(2)].map((row, rowIndex) => (
               <div class:list={['trust__row', rowIndex === 1 && 'trust__row--extra']}>
                 {row.map(({ src, alt }, column) => (
-                  <div class="trust__tile" data-gallery-tile>
-                    <Image {src} {alt} widths={[320, 480, 720, 900].filter((width) => width <= src.width)}
+                  <div class="trust__tile">
+                    <Image class="photo-cover" {src} {alt} width={rowIndex === 0 && column === 0 ? 540 : 640} widths={rowIndex === 0 && column === 0 ? leadPhotoWidths : tilePhotoWidths}
                       sizes={photoSizes[rowIndex * 2 + column]} format="webp"
                       fetchpriority={index === 0 ? undefined : 'low'} />
                   </div>
@@ -96,7 +99,7 @@ const photoSizes = [
       </fieldset>
     </div>
 
-    <div class="trust__reasons" data-reveal="card">
+    <div class="trust__reasons">
       {reasons.map(({ title, text }, index) => (
         <article class="trust__reason gallery-single__item liquid-glass liquid-glass--forest-panel liquid-glass--underlay liquid-glass--row" data-gallery-caption={index}>
           <h3>
@@ -117,7 +120,7 @@ const photoSizes = [
       ))}
     </div>
 
-    <div class="trust__invitation" data-reveal="card">
+    <div class="trust__invitation">
       <div class="trust__invitation-copy">
         <div>
           <h3>Ven a conocernos.</h3>
@@ -128,6 +131,8 @@ const photoSizes = [
     </div>
   </div>
 </section>
+
+<GalleryFallback id="trust-gallery" count={reasons.length} />
 
 <style>
   .trust {
@@ -213,7 +218,6 @@ const photoSizes = [
     pointer-events: none;
     content: '';
   }
-  .trust__tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .trust__row:first-child .trust__tile:first-child img { object-position: 50% 16%; }
   .trust__slides[data-photo-scene="0"] .trust__row:first-child .trust__tile:nth-child(2) img { object-position: 50% 33%; }
   .trust__slides[data-photo-scene="2"] .trust__row:first-child .trust__tile:nth-child(2) img { object-position: 37% center; }

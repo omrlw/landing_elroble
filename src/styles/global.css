@@ -4,12 +4,6 @@
 @import './glass.css';
 @import './gallery.css';
 
-@property --reveal-tint {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 0%;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   @keyframes roble-glass-reflection {
     0% { --glass-flare: 0; --glass-light-position: 14%; }
@@ -18,21 +12,6 @@
   }
   @keyframes roble-arrival {
     from { translate: 0 var(--arrival-distance, .625rem); opacity: var(--arrival-opacity, .82); }
-  }
-
-  @keyframes roble-emphasis {
-    42% { --reveal-tint: 16%; }
-  }
-
-  [data-reveal-playing] .pictogram-medallion {
-    animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) 80ms backwards;
-  }
-
-  @media (forced-colors: none) {
-    :is([data-reveal-playing] :is(h2, h3) em, :is(h2, h3)[data-reveal-playing] em) {
-      -webkit-text-fill-color: color-mix(in srgb, currentColor, var(--color-oak-highlight) var(--reveal-tint));
-      animation: roble-emphasis var(--motion-title) var(--ease-entrance);
-    }
   }
 }
 
@@ -160,6 +139,18 @@
 }
 
 #inicio { position: absolute; inset-block-start: 0; inline-size: 1px; block-size: 1px; }
+
+.photo-cover {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.photo-cover--absolute {
+  position: absolute;
+  inset: 0;
+}
 
 .pictogram { display: block; flex: none; }
 

@@ -1,9 +1,6 @@
 ---
-const arrow = 'M4.25 10h11.5m-5-5 5 5-5 5';
-
 const paths = {
-  'arrow-right': [arrow],
-  'arrow-down': [arrow],
+  'arrow-right': ['M4.25 10h11.5m-5-5 5 5-5 5'],
   'arrow-up-right': ['M4.75 15.25 15.25 4.75m-8 0h8v8'],
   'chevron-down': ['m5 7.5 5 5 5-5'],
   disclosure: ['M4.5 10h11'],
@@ -43,7 +40,6 @@ const { name, size = 16, ...attributes } = Astro.props;
   {paths[name].map((path) => (
     <path
       d={path}
-      transform={name === 'arrow-down' ? 'rotate(90 10 10)' : undefined}
       fill={name === 'play' ? 'currentColor' : undefined}
     />
   ))}

@@ -48,7 +48,8 @@ const scenes = [
   },
 ];
 
-const widths = [400, 640, 800, 1024, 1152, 1440];
+const portraitWidths = [400, 680, 1024, 1440];
+const bingoWidths = [640, 960, 1440, 2048];
 const portraitSizes = '(min-width: 62rem) 42vw, (min-width: 48rem) 47vw, (width < 40rem) calc(100vw - 2rem), 96vw';
 const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem), 90vw';
 ---
@@ -80,21 +81,21 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
                   <span class:list={['story__glass liquid-glass liquid-glass--lens',
                     scene.key === 'table' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']}></span>
                   <Image class:list={['story__botanical', `story__botanical--${scene.botany}`]}
-                    src={art.src} alt="" width={192} widths={[48, 64, 96, 144, 192, 256, 320].filter((width) => width <= art.src.width)}
+                    src={art.src} alt="" width={96} widths={scene.key === 'table' ? [48, 96] : [48, 96, 192]}
                     sizes={`(width < 40rem) 40px, ${art.sizes}`} style={`--story-botanical-width: ${art.sizes}`}
                     format="webp" loading="lazy" decoding="async" />
                 </div>
-                <Title id={titleId} data-reveal="heading">{scene.heading} <em>{scene.emphasis}</em></Title>
+                <Title id={titleId}>{scene.heading} <em>{scene.emphasis}</em></Title>
                 {scene.copy && <p>{scene.copy}</p>}
               </div>
-              <figure class="story__photo" data-reveal="photo">
+              <figure class="story__photo">
                 <div class="story__frame" data-story-frame>
                   <Image
-                    data-reveal-image
+                    class="photo-cover"
                     src={scene.image}
                     alt={scene.alt}
-                    widths={scene.key === 'table' ? [...widths, 1800, 2048] : widths}
-                    sizes={scene.key === 'table' ? '100vw' : scene.key === 'workshop' ? gardenSizes : portraitSizes}
+                    width={scene.key === 'table' ? 960 : 680} widths={scene.key === 'table' ? bingoWidths : portraitWidths}
+                    sizes={scene.key === 'table' ? '(width < 40rem) max(640px, 100vw), 100vw' : scene.key === 'workshop' ? gardenSizes : portraitSizes}
                     format="webp"
                     quality={74}
                     loading="lazy"
@@ -106,10 +107,11 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
                 {index === 0 && (
                   <div class="story__detail" aria-hidden="true" data-story-detail>
                     <Image
+                      class="photo-cover"
                       src={hands}
                       alt=""
-                      widths={[280, 440, 760]}
-                      sizes="(min-width: 62rem) 18vw, 280px"
+                      width={280} widths={[280, 480]}
+                      sizes="(min-width: 62rem) min(18vw, 350px), 36vw"
                       format="webp"
                       quality={86}
                       loading="lazy"
@@ -257,14 +259,6 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
 
   .story__scene--table .story__frame {
     background: var(--color-section-forest);
-  }
-
-  .story__frame img,
-  .story__detail img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
   }
 
   .story__scene--hands .story__frame {

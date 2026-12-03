@@ -1,20 +1,27 @@
 ---
-import { ambientProfiles, arcPath, type AmbientProfile } from '../scripts/ambient-shader';
+const arcs = {
+  portrait: ['M 75.72 6.29 A 88 84 0 0 1 -15.45 96.94'],
+  fan: ['M 76.37 8.78 A 87 77 0 0 1 -25.51 93.77', 'M 59.99 22.24 A 72 62 0 0 1 5.87 81.06'],
+  rise: ['M 6.58 19.15 A 104 65 0 0 1 68.98 88.07', 'M 7.79 30.29 A 86 55 0 0 1 50.98 76.90'],
+  sweep: ['M 99.23 15.63 A 68 98 0 0 1 -3.11 51.06'],
+  trace: ['M 67.98 27.20 A 87 60 0 0 1 -17.19 85.99'],
+  corner: ['M -17.19 14.01 A 87 60 0 0 1 67.98 72.80'],
+};
 
 interface Props {
-  profile: AmbientProfile;
+  profile: keyof typeof arcs;
   side?: 'start' | 'end';
   tone?: 'cream' | 'forest';
 }
 
 const { profile, side = 'start', tone = 'cream' } = Astro.props;
-const paths = ambientProfiles[profile].map(arcPath);
+const paths = arcs[profile];
 ---
 
 <span class:list={['ambient-light', `ambient-light--${tone}`, { 'ambient-light--end': side === 'end' }]}
-  data-ambient-light={profile} data-light-tone={tone} data-light-side={side} aria-hidden="true">
-  <span class="ambient-light__area" data-light-area>
-    <svg class="ambient-light__fallback" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+  aria-hidden="true">
+  <span class="ambient-light__area">
+    <svg class="ambient-light__arc" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
       {paths.map((path) => (
         <>
           <path class="ambient-light__shade" d={path} />
@@ -60,18 +67,16 @@ const paths = ambientProfiles[profile].map(arcPath);
     translate: var(--ambient-crop, 16%) var(--ambient-shift, -50%);
   }
 
-  .ambient-light__fallback,
-  .ambient-light__area > :global(canvas) {
+  .ambient-light__arc {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
   }
 
-  .ambient-light[data-light-live] .ambient-light__fallback { visibility: hidden; }
-  .ambient-light--end .ambient-light__fallback { scale: -1 1; }
-  .ambient-light__fallback { fill: none; stroke-linecap: round; }
-  .ambient-light__fallback path { vector-effect: non-scaling-stroke; }
+  .ambient-light--end .ambient-light__arc { scale: -1 1; }
+  .ambient-light__arc { fill: none; stroke-linecap: round; }
+  .ambient-light__arc path { vector-effect: non-scaling-stroke; }
   .ambient-light__shade { stroke: var(--ambient-shadow); stroke-width: 5; }
   .ambient-light__rim { stroke: var(--ambient-rim); stroke-width: 1; }
   .ambient-light__glint {
@@ -80,12 +85,6 @@ const paths = ambientProfiles[profile].map(arcPath);
     stroke-dasharray: 13 87;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .ambient-light[data-light-visible]:not([data-light-live]) .ambient-light__glint {
-      animation: ambient-settle var(--motion-light-settle) var(--ease-soft) both;
-    }
-    @keyframes ambient-settle { to { stroke-dashoffset: -27; } }
-  }
 
   @media (forced-colors: active) {
     .ambient-light { display: none; }

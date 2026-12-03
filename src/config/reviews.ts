@@ -1,4 +1,8 @@
 // Reseñas de familias confirmadas por el centro el 24 de septiembre de 2026.
+export function reviewPageCount(count: number, tablet: boolean) {
+  return Math.min(count, Math.max(2, Math.ceil(count / (tablet ? 3 : 4))));
+}
+
 export const reviews = [
   {
     name: 'Carmen Rosa Quispe', initials: 'CQ', rating: 5, avatar: 'carmen',

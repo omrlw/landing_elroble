@@ -5,7 +5,7 @@ import { getImage } from 'astro:assets';
 export const portraitAspect = 9 / 10;
 export const portraitMedia = '(width < 40rem)';
 
-const portraitWidths = [360, 540, 720];
+const portraitWidths = [360, 640];
 
 export function getPortraitImage(src: ImageMetadata, quality: number) {
   const width = Math.min(900, src.width, Math.floor(src.height * portraitAspect));

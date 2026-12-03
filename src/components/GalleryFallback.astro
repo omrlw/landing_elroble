@@ -1,0 +1,21 @@
+---
+interface Props {
+  id: string;
+  count: number;
+}
+
+const { id, count } = Astro.props;
+const selectors = Array.from({ length: count }, (_, index) =>
+  `#${id}:not([data-gallery-ready]):has([data-gallery-control][value="${index}"]:checked) :is([data-photo-scene="${index}"],[data-gallery-caption="${index}"],[data-gallery-dot="${index}"])`,
+);
+---
+
+<style is:inline set:html={`${selectors.join(',')}{
+  --gallery-scene-display:var(--photo-display,block);
+  --gallery-mark-width:var(--gallery-indicator-width);
+  --gallery-mark-opacity:1;
+  --gallery-item-visibility:visible;
+  --gallery-detail-open:1;
+  --gallery-detail-size:1fr;
+  --gallery-detail-visibility:visible;
+}`} />

@@ -15,12 +15,12 @@ interface Props {
 
 const { motif, class: className, ...attrs } = Astro.props;
 const source = artwork[motif];
-const widths = [48, 64, 96, 128, 192, 256, 384].filter((width) => width < source.width);
+const widths = [64, 128, 256];
 const sizes = 'clamp(4rem, 12vw, 8rem)';
 ---
 
 <span {...attrs} class:list={['botanical', `botanical--${motif}`, className]} aria-hidden="true">
-  <Image src={source} alt="" width={Math.min(256, source.width)} widths={widths}
+  <Image src={source} alt="" width={128} widths={widths}
     {sizes} format="webp" loading="lazy" decoding="async" />
 </span>
 

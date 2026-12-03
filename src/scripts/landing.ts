@@ -1,9 +1,9 @@
 import { setupMotion } from '../motion';
-import { watchGlass } from './glass';
 import { setupHeader } from './header';
 import { setupHero } from './hero';
-import { tabletLayout } from './media';
 import { setupPhotoGallery } from './photo-gallery';
+import { setupReviews } from './reviews';
+import { setupScroll } from './scroll';
 import { setupTrackGallery } from './track-gallery';
 
 const lifetime = new AbortController();
@@ -19,29 +19,15 @@ for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery="pho
 }
 
 for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery="track"]')) {
-  const reviews = gallery.hasAttribute('data-review-gallery');
-  setupTrackGallery(gallery, signal, reviews ? {
-    pageCount: () => tabletLayout.matches ? 4 : 3,
-    readingTime: 12000,
-  } : undefined);
-
-  if (reviews && !('showPopover' in HTMLElement.prototype) && typeof HTMLDialogElement !== 'undefined') {
-    gallery.addEventListener('click', ({ target }) => {
-      if (!(target instanceof Element)) return;
-      const button = target.closest('button[popovertarget]');
-      const dialog = button && document.getElementById(button.getAttribute('popovertarget') ?? '');
-      if (!(dialog instanceof HTMLDialogElement)) return;
-      if (button?.getAttribute('popovertargetaction') === 'hide') dialog.close();
-      else dialog.showModal?.();
-    }, { signal });
-  }
+  if (gallery.hasAttribute('data-review-gallery')) setupReviews(gallery, signal);
+  else setupTrackGallery(gallery, signal);
 }
 
 setupMotion(signal);
+setupScroll(signal);
 const header = document.querySelector<HTMLElement>('[data-site-header]');
 const hero = document.querySelector<HTMLElement>('.opening-hero');
 if (header) {
   setupHeader(header, signal);
   if (hero) setupHero(hero, header, signal);
 }
-watchGlass(signal);

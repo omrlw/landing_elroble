@@ -4,7 +4,7 @@ import Cta from '../components/Cta.astro';
 import ActionIcon from '../components/ActionIcon.astro';
 import Pictogram from '../components/Pictogram.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
-import OpticalGlass from '../components/OpticalGlass.astro';
+import GalleryFallback from '../components/GalleryFallback.astro';
 import { business, firstVisitUrl } from '../config/business';
 import { getPortraitImage, portraitAspect, portraitMedia } from '../config/photography';
 import hero from '../assets/opening/hero.png';
@@ -28,7 +28,7 @@ const photos = [
   { src: workshop, alt: 'Tablero de actividades y materiales preparados para un taller', position: '50% 54%' },
 ];
 
-const photoWidths = [480, 768, 960, 1200, 1320, 1440, 1680, 1920, 2240];
+const photoWidths = [480, 800, 1200, 1600, 2240];
 
 function photoSizes(aspect: number) {
   // A landscape photo can fill the frame by height before filling it by width.
@@ -49,15 +49,13 @@ const credentials = [
 ---
 
 <section class="opening-hero" aria-labelledby="opening-title">
-  <span class="opening-hero__waves" aria-hidden="true">
-    <canvas class="opening-hero__light"></canvas>
-  </span>
+  <span class="opening-hero__waves" aria-hidden="true"></span>
   <div class="container opening-hero__inner">
     <div class="opening-hero__lead">
       <h1 id="opening-title">
         <span>Una vida activa,</span>
         <em>acompañada <span class="hero-ending">con dignidad.<Image class="hero-leaf" src={oakLeaf} alt="" aria-hidden="true"
-          width={96} widths={[40, 64, 96, 144]} sizes="(min-width: 73rem) 50px, 30px"
+          width={64} widths={[40, 64, 112]} sizes="(min-width: 73rem) 50px, 30px"
           format="webp" loading="eager" decoding="async" /></span></em>
       </h1>
       <div class="opening-hero__intro">
@@ -66,7 +64,7 @@ const credentials = [
       </div>
     </div>
 
-    <div class="hero-media" data-gallery="photos" data-swipe-gallery>
+    <div class="hero-media" id="hero-gallery" data-gallery="photos" data-swipe-gallery>
       <div class="hero-media__photos" id="hero-gallery-photos">
         {photos.map(({ src, alt, position, portrait }, index) => {
           const sizes = photoSizes(src.width / src.height);
@@ -74,8 +72,8 @@ const credentials = [
             <div class="hero-media__scene" data-photo-scene={index}>
               <picture>
                 {portrait && <source media={portraitMedia} srcset={portrait.srcSet.attribute} sizes="calc(100vw - 2rem)" />}
-                <Image {src} {alt} style={position ? `object-position: ${position}` : undefined} format="webp" quality={photoQuality}
-                  widths={photoWidths.filter((width) => width < src.width).concat(src.width)}
+                <Image class="photo-cover" {src} {alt} style={position ? `object-position: ${position}` : undefined} format="webp" quality={photoQuality}
+                  width={1200} widths={photoWidths}
                   {sizes}
                   loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'low'} decoding="async" />
               </picture>
@@ -106,7 +104,7 @@ const credentials = [
       <aside class="first-visit" aria-label="Primera visita gratis" data-first-visit>
         <a class="first-visit__link liquid-glass liquid-glass--action liquid-glass--oak liquid-glass--interactive" href={firstVisitUrl}>
           <Image class="first-visit__leaf" src={promoSprig} alt="" aria-hidden="true"
-            width={128} widths={[64, 96, 128]} sizes="(min-width: 80rem) 64px, 52px" format="webp" />
+            width={64} widths={[64, 128]} sizes="(min-width: 80rem) 64px, 52px" format="webp" />
           <span class="first-visit__copy">
             <span><span class="sr-only">Agendar </span>Primera visita</span>{' '}
             <strong>Gratis</strong>
@@ -118,14 +116,13 @@ const credentials = [
       </aside>
     </div>
 
-    <div class="opening-hero__credentials liquid-glass liquid-glass--clear liquid-glass--optical" data-reveal="card">
-      <OpticalGlass />
+    <div class="opening-hero__credentials liquid-glass liquid-glass--clear liquid-glass--blur">
       <div class="credentials-viewport" id="hero-credentials" role="region" aria-label="Credenciales de El Roble" tabindex="0">
         <div class="credentials-track">
           {[false, true].map((copy) => (
             <ul role="list" aria-hidden={copy ? 'true' : undefined}>
-              {credentials.map(({ label, icon }, index) => (
-                <li style={`--badge-order:${index}`}>
+              {credentials.map(({ label, icon }) => (
+                <li>
                   <Pictogram name={icon} size={20} />
                   <span>{label}</span>
                 </li>
@@ -137,6 +134,8 @@ const credentials = [
     </div>
   </div>
 </section>
+
+<GalleryFallback id="hero-gallery" count={photos.length} />
 
 <style>
   .opening-hero {
@@ -173,17 +172,6 @@ const credentials = [
     inset: 0;
     pointer-events: none;
   }
-  .opening-hero__light {
-    position: absolute;
-    inset: 0 0 auto;
-    inline-size: 100%;
-    block-size: min(23rem, 100%);
-    mask-image: linear-gradient(transparent, black 1rem, black 93%, transparent);
-    visibility: hidden;
-  }
-  .opening-hero__waves[data-wave-rendered] .opening-hero__light { visibility: visible; }
-  .opening-hero__waves[data-wave-rendered]::before,
-  .opening-hero__waves[data-wave-rendered]::after { visibility: hidden; }
   .opening-hero__waves::before,
   .opening-hero__waves::after {
     position: absolute;
@@ -218,48 +206,6 @@ const credentials = [
   .opening-hero__intro { display: grid; justify-items: start; gap: clamp(1rem, .58rem + 1.2vw, 2rem); color: var(--color-text); }
   .opening-hero__intro p { max-inline-size: 65ch; }
 
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-opening-motion]) .opening-hero h1 {
-      --arrival-distance: clamp(1rem, 2.25vw, 1.85rem);
-      --arrival-opacity: .38;
-    }
-    :global(html[data-opening-motion]) .opening-hero h1 > span {
-      animation: opening-title var(--motion-title) var(--ease-entrance) backwards;
-    }
-    :global(html[data-opening-motion]) .opening-hero h1 > em {
-      animation: opening-title var(--motion-title) var(--ease-entrance) 80ms backwards;
-    }
-    :global(html[data-opening-motion]) .opening-hero__intro > p {
-      --arrival-distance: .875rem;
-      --arrival-opacity: .5;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) 120ms backwards;
-    }
-    :global(html[data-opening-motion]) .opening-hero__intro > :global(.opening-hero__discover) {
-      --arrival-distance: .55rem;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) 160ms backwards;
-    }
-    :global(html[data-opening-motion]) .hero-media__photos {
-      animation: opening-photo var(--motion-photo) var(--ease-entrance) 80ms backwards;
-    }
-    :global(html[data-opening-motion]) :is(.hero-media__experience, .hero-media__paging, .first-visit__link),
-    :global(html[data-opening-motion]) .hero-media > :global(.hero-media__tour) {
-      --arrival-distance: .55rem;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) 128ms backwards,
-        roble-glass-reflection var(--motion-glass) var(--ease-entrance) 160ms backwards;
-    }
-    :global(html[data-opening-motion]) .opening-hero__credentials li {
-      --arrival-distance: .65rem;
-      --arrival-opacity: .55;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) calc(140ms + var(--badge-order) * 45ms) backwards;
-    }
-    @keyframes opening-title {
-      from { translate: 0 var(--arrival-distance); clip-path: var(--title-reveal-start); opacity: var(--arrival-opacity); }
-      to { clip-path: var(--title-reveal-end); }
-    }
-    @keyframes opening-photo {
-      from { scale: 1.07; opacity: .72; }
-    }
-  }
 
   .hero-media {
     grid-area: photo;
@@ -278,8 +224,7 @@ const credentials = [
   }
   .hero-media__photos, .hero-media__scene, .hero-media__shade { position: absolute; inset: 0; }
   .hero-media__photos { z-index: -2; }
-  .hero-media__scene picture, .hero-media__scene img { display: block; inline-size: 100%; block-size: 100%; }
-  .hero-media__scene img { object-fit: cover; }
+  .hero-media__scene picture { display: block; inline-size: 100%; block-size: 100%; }
   .hero-media__shade {
     z-index: -1;
     pointer-events: none;
@@ -438,23 +383,6 @@ const credentials = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .opening-hero__waves[data-wave-fallback]::before,
-    .opening-hero__waves[data-wave-fallback]::after {
-      mask-image: var(--hero-arc-mask),
-        linear-gradient(106deg, rgb(0 0 0 / .34) 8%, black 47% 60%, rgb(0 0 0 / .40) 90%);
-      mask-size: 100% 100%, 185% 100%;
-      mask-composite: intersect;
-      animation: hero-light-glint var(--motion-light-settle) var(--ease-soft) both;
-    }
-    .opening-hero__waves[data-wave-fallback]::after { animation-direction: reverse; }
-    .opening-hero__waves[data-wave-idle]::before,
-    .opening-hero__waves[data-wave-idle]::after {
-      animation-play-state: paused;
-    }
-    @keyframes hero-light-glint {
-      from { mask-position: center, left center; }
-      to { mask-position: center, right center; }
-    }
     .first-visit__leaf {
       animation: first-visit-breeze 12s 4s ease-in-out infinite;
       transition: rotate var(--motion-state) var(--ease-soft);
@@ -480,7 +408,6 @@ const credentials = [
   }
 
   .opening-hero__credentials {
-    --optical-film: var(--glass-clear-tint);
     grid-area: badges;
     justify-self: center;
     z-index: 1;
@@ -545,7 +472,6 @@ const credentials = [
     .opening-hero { --opening-gap: var(--section-gap); padding-block: var(--space-inset) var(--section-gap); }
     .opening-hero h1 { line-height: .99; }
     .opening-hero__intro { gap: var(--space-related); }
-    .opening-hero__light { block-size: min(25rem, 100%); }
     .opening-hero__waves {
       --hero-arc-top: -11rem;
       --hero-arc-overhang: -5.5rem;
@@ -589,8 +515,10 @@ const credentials = [
     .hero-media { padding-block-end: 2.5rem; }
     .hero-media__experience { inline-size: 17.5rem; }
     .hero-media__paging { inset-block-end: 1.375rem; }
+  }
+  @media (min-width: 73rem) and (prefers-reduced-transparency: no-preference) {
     .opening-hero__credentials {
-      --optical-film: linear-gradient(
+      --glass-backdrop: linear-gradient(
         color-mix(in srgb, var(--color-cream) 58%, transparent),
         var(--color-cream) .875rem,
         color-mix(in srgb, var(--color-cream) 77%, transparent)

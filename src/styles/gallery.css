@@ -7,18 +7,7 @@
 
 [data-swipe-gallery] { touch-action: pan-y pinch-zoom; }
 
-[data-gallery="photos"]:not([data-gallery-ready]):has([data-gallery-control][value="0"]:checked)
-  :is([data-photo-scene="0"], [data-gallery-caption="0"], [data-gallery-dot="0"]),
-[data-gallery="photos"]:not([data-gallery-ready]):has([data-gallery-control][value="1"]:checked)
-  :is([data-photo-scene="1"], [data-gallery-caption="1"], [data-gallery-dot="1"]),
-[data-gallery="photos"]:not([data-gallery-ready]):has([data-gallery-control][value="2"]:checked)
-  :is([data-photo-scene="2"], [data-gallery-caption="2"], [data-gallery-dot="2"]),
-[data-gallery="photos"]:not([data-gallery-ready]):has([data-gallery-control][value="3"]:checked)
-  :is([data-photo-scene="3"], [data-gallery-caption="3"], [data-gallery-dot="3"]),
 [data-gallery-copy-current] {
-  --gallery-scene-display: var(--photo-display, block);
-  --gallery-mark-width: var(--gallery-indicator-width);
-  --gallery-mark-opacity: 1;
   --gallery-item-visibility: visible;
   --gallery-detail-open: 1;
   --gallery-detail-size: 1fr;
@@ -63,7 +52,6 @@
     opacity: 1;
     transition: none;
   }
-
 }
 
 @media (prefers-reduced-motion: no-preference) {

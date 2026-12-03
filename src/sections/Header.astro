@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets';
 import Cta from '../components/Cta.astro';
 import ActionIcon from '../components/ActionIcon.astro';
-import OpticalGlass from '../components/OpticalGlass.astro';
 import { business, phoneUrl } from '../config/business';
 import logo from '../assets/opening/brand.png';
 
@@ -24,8 +23,8 @@ const glassLink = `${glassControl} liquid-glass--underlay`;
 const brandImage = {
   src: logo,
   alt: 'El Roble, centro geronto geriátrico',
-  width: 500,
-  widths: [160, 224, 320, 400, 500],
+  width: 224,
+  widths: [160, 224, 320, 448],
   sizes: '(width < 40rem) clamp(142px, 35vw + 18px, 164px), 208px',
   format: 'webp' as const,
   quality: 92,
@@ -52,16 +51,15 @@ const brandImage = {
 
       <div class="site-nav__body">
         <p class="site-nav__group-title" aria-hidden="true">El centro</p>
-        <div class="site-nav__rail" data-nav-rail>
-          <OpticalGlass class="site-nav__lens" indicator />
+        <div class="site-nav__rail">
           <ul class="site-nav__list" role="list">
-            {primaryLinks.map(({ label, href }, index) => (
-              <li style={`--nav-motion-order:${index + 1}`}>
+            {primaryLinks.map(({ label, href }) => (
+              <li>
                 <a class:list={['site-nav__link', glassLink]} href={href}>{label}</a>
               </li>
             ))}
 
-            <li class="site-nav__group" data-nav-group style={`--nav-motion-order:${primaryLinks.length + 1}`}>
+            <li class="site-nav__group" data-nav-group>
               <button
                 class:list={['site-nav__trigger', glassLink]}
                 type="button"
@@ -76,11 +74,10 @@ const brandImage = {
               <p class="site-nav__group-title site-nav__group-title--spaced" aria-hidden="true">Conoce más</p>
 
               <div class="site-nav__panel-wrap" id="site-nav-submenu" data-nav-panel>
-                <div class="site-nav__dropdown">
-                  <OpticalGlass class="site-nav__dropdown-lens" />
+                <div class="site-nav__dropdown liquid-glass liquid-glass--clear liquid-glass--blur">
                   <ul class="site-nav__sublist" role="list">
-                    {moreLinks.map(({ label, href }, index) => (
-                      <li style={`--nav-motion-order:${index}`}>
+                    {moreLinks.map(({ label, href }) => (
+                      <li>
                         <a class:list={['site-nav__sublink', glassLink]} href={href}>{label}</a>
                       </li>
                     ))}
@@ -143,31 +140,6 @@ const brandImage = {
 </header>
 
 <style>
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-opening-motion]) .site-header__inner > .site-header__brand {
-      --arrival-distance: -.375rem;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) backwards;
-    }
-    :global(html[data-opening-motion]) .site-header__actions > :global(.liquid-glass) {
-      --arrival-distance: -.375rem;
-      animation: roble-arrival var(--motion-card) var(--ease-entrance) 40ms backwards,
-        roble-glass-reflection var(--motion-glass) var(--ease-entrance) 60ms backwards;
-    }
-    @media (min-width: 73rem) {
-      :global(html[data-opening-motion]) .site-nav__list > li {
-        --arrival-distance: -.375rem;
-        animation: roble-arrival var(--motion-card) var(--ease-entrance) calc(var(--nav-motion-order) * 25ms) backwards;
-      }
-      .site-nav__group[data-open] .site-nav__sublist > li {
-        --arrival-distance: .375rem;
-        animation: roble-arrival var(--motion-card) var(--ease-entrance) calc(var(--nav-motion-order) * 40ms) both;
-      }
-      .site-nav__group[data-open] .site-nav__dropdown :global(.optical-glass) {
-        animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) both;
-      }
-    }
-  }
-
   @property --site-header-expanded {
     syntax: '<number>';
     inherits: true;
@@ -419,9 +391,6 @@ const brandImage = {
   .site-nav__trigger {
     display: none;
   }
-
-  .site-nav__rail > :global(.site-nav__lens),
-  .site-nav__dropdown > :global(.site-nav__dropdown-lens) { display: none; }
 
   .site-nav__link,
   .site-nav__sublink {
@@ -756,19 +725,6 @@ const brandImage = {
       padding: 0;
     }
 
-    .site-nav__rail { position: relative; }
-    .site-nav__rail > :global(.site-nav__lens:not([hidden])) {
-      --optical-film: linear-gradient(163deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 11%) 65%);
-      display: block;
-      inset: auto;
-      border-radius: var(--radius-pill);
-      transform-origin: 0 0;
-      box-shadow: 0 3px 9px -5px rgb(41 35 29 / 38%);
-    }
-    @media (prefers-reduced-transparency: reduce) {
-      .site-nav__rail > :global(.site-nav__lens:not([hidden])) { --optical-film: var(--color-paper); }
-    }
-
     .site-nav__list {
       display: flex;
       align-items: center;
@@ -800,16 +756,14 @@ const brandImage = {
       --glass-lift: rgb(255 255 255 / 20%);
     }
 
-    .site-nav__rail:has(> :global(.site-nav__lens:not([hidden])))
-      :is(.site-nav__link[aria-current="location"], .site-nav__group[data-current-group] > .site-nav__trigger) {
-      --glass-visible: 0;
-    }
-    .site-nav__rail:has(> :global(.site-nav__lens:not([hidden])))
-      :is(.site-nav__link[aria-current="location"], .site-nav__group[data-current-group] > .site-nav__trigger):active {
+    .site-nav__rail :is(.site-nav__link[aria-current="location"], .site-nav__group[data-current-group] > .site-nav__trigger) {
       --glass-visible: 1;
-      --glass-fill: transparent;
-      --glass-sheen: none;
-      --glass-depth: 0 0 transparent;
+      --glass-fill: linear-gradient(163deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 11%) 65%);
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .site-nav__rail :is(.site-nav__link[aria-current="location"], .site-nav__group[data-current-group] > .site-nav__trigger) {
+        --glass-fill: var(--color-paper);
+      }
     }
     @media (forced-colors: active) {
       .site-nav__rail :is(.site-nav__link[aria-current="location"], .site-nav__group[data-current-group] > .site-nav__trigger) {
@@ -868,20 +822,13 @@ const brandImage = {
     }
 
     .site-nav__dropdown {
-      position: relative;
-      isolation: isolate;
+      --glass-filter: blur(5px);
       padding: 0.5rem;
       border-radius: 1rem;
       box-shadow: var(--shadow-raised);
     }
-    .site-nav__dropdown > :global(.site-nav__dropdown-lens) {
-      --optical-frost: 4.5;
-      --optical-film: var(--glass-clear-tint);
-      z-index: -1;
-    }
-    .site-nav__group[data-open] .site-nav__dropdown > :global(.site-nav__dropdown-lens) { display: block; }
     @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-      .site-nav__dropdown { background: var(--color-paper); }
+      .site-nav__dropdown { background: var(--color-paper); --glass-filter: none; }
     }
 
     .site-nav__sublist {
