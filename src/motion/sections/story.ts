@@ -249,7 +249,6 @@ export function setupStoryMotion(
       }
 
       const events = new AbortController();
-      const playhead = { progress: 0 };
 
       const {
         handsDriftEnd,
@@ -284,8 +283,10 @@ export function setupStoryMotion(
         }
       };
 
+      let timeline: gsap.core.Timeline | undefined;
+
       const render = () => {
-        const { progress } = playhead;
+        const progress = timeline?.progress() ?? 0;
         updateScene(hands, progress >= workshopSettled, progress < workshopMidpoint);
         updateScene(
           workshop,
@@ -305,22 +306,26 @@ export function setupStoryMotion(
         chromatic.setStoryForestActive(progress >= forestToneAt);
       };
 
-      const timeline = gsap.timeline({
+      // Omit `invalidateOnRefresh`: all tween values are static per matchMedia branch,
+      // and ScrollTrigger always re-evaluates function-based `start` on refresh. Keeping
+      // `invalidateOnRefresh` reverts the timeline (firing `onUpdate` at progress 0) and
+      // restores it silently with `suppressEvents`, flashing Chapter 1 over Chapter 3.
+      timeline = gsap.timeline({
         defaults: { ease: MOTION_EASE.breath, force3D: compact ? 'auto' : true },
         scrollTrigger: {
           trigger: reel,
           start: () => 'top ' + getComputedStyle(document.documentElement).scrollPaddingTop,
           end: 'bottom bottom',
           scrub: compact ? 0.1 : 0.34,
-          invalidateOnRefresh: true,
+          onRefresh: render,
         },
       });
 
       const trigger = timeline.scrollTrigger;
 
       timeline
-        // Master progress tracker
-        .to(playhead, { progress: 1, ease: 'none', duration: 1 }, 0)
+        // Anchor total duration to 1 so chapter stops map 1:1 to ScrollTrigger progress.
+        .to({}, { duration: 1 }, 0)
 
         // Chapter 1 — Hands creating: organic lens depth & floating inset detail
         .to(detail, { y: compact ? -8 : -16, duration: handsDriftEnd, ...(!compact && { scale: 1.038 }) }, 0.05);
