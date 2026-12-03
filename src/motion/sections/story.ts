@@ -142,26 +142,6 @@ export function setupStoryMotion(
             photoScale: profile.photoScale(1.036),
             duration: profile.duration(MOTION_DURATION.photo),
           });
-
-          if (!profile.lightweight) {
-            const glints = [...scene.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
-            if (glints.length) {
-              gsap.fromTo(
-                glints,
-                { strokeDashoffset: 24 },
-                {
-                  strokeDashoffset: -86,
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: scene,
-                    start: 'top bottom',
-                    end: 'bottom top',
-                    scrub: 0.8,
-                  },
-                },
-              );
-            }
-          }
         }
 
         revealGroup(visit, {
@@ -409,38 +389,6 @@ export function setupStoryMotion(
 
       if (!compact) {
         timeline.fromTo(group, { scale: photoScale }, { scale: 1, duration: tableDuration + 0.04 }, tableStart);
-      }
-
-      // SVG strokeDashoffset glints run strictly on fine-pointer desktop (zero mobile SVG paint cost).
-      if (!compact && !profile.lightweight) {
-        const handsGlints = [...hands.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
-        const workshopGlints = [...workshop.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
-        const tableGlints = [...table.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
-
-        if (handsGlints.length) {
-          timeline.fromTo(
-            handsGlints,
-            { strokeDashoffset: 24 },
-            { strokeDashoffset: -72, ease: 'none', duration: workshopSettled },
-            0,
-          );
-        }
-        if (workshopGlints.length) {
-          timeline.fromTo(
-            workshopGlints,
-            { strokeDashoffset: 28 },
-            { strokeDashoffset: -64, ease: 'none', duration: tableStart - workshopStart },
-            workshopStart,
-          );
-        }
-        if (tableGlints.length) {
-          timeline.fromTo(
-            tableGlints,
-            { strokeDashoffset: 24 },
-            { strokeDashoffset: -74, ease: 'none', duration: 1 - tableStart },
-            tableStart,
-          );
-        }
       }
 
       timeline.eventCallback('onUpdate', render);

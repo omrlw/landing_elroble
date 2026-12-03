@@ -1,4 +1,4 @@
-import { desktop, finePointer, reducedMotion } from './media';
+import { desktop, finePointer, forcedColors, reducedMotion } from './media';
 
 export function setupHeader(header: HTMLElement, signal: AbortSignal) {
   const menu = header.querySelector<HTMLElement>('#opening-menu');
@@ -141,6 +141,47 @@ export function setupHeader(header: HTMLElement, signal: AbortSignal) {
   let frame = 0;
   let current: HTMLAnchorElement | undefined;
   let currentGroup: HTMLElement | undefined;
+  const indicator = menu.querySelector<HTMLElement>('[data-nav-indicator]');
+  const rail = indicator?.parentElement;
+  let indicatorAnimation: Animation | undefined;
+  let indicatorLeft = 0;
+  let indicatorWidth = 0;
+
+  const moveIndicator = (animate = false) => {
+    if (!rail || !indicator) return;
+    const target = currentGroup ? groupTrigger : current;
+    if (!desktop.matches || forcedColors.matches || !target) {
+      indicatorAnimation?.cancel();
+      indicator.hidden = true;
+      return;
+    }
+
+    const targetBox = target.getBoundingClientRect();
+    const railLeft = rail.getBoundingClientRect().left;
+    const left = targetBox.left - railLeft;
+    const width = targetBox.width;
+    if (!width) return;
+    const moved = left !== indicatorLeft || width !== indicatorWidth;
+    if (!indicator.hidden && !moved) {
+      if (reducedMotion.matches) indicatorAnimation?.cancel();
+      return;
+    }
+    const start = animate && !indicator.hidden && !reducedMotion.matches
+      ? indicator.getBoundingClientRect()
+      : undefined;
+    indicatorAnimation?.cancel();
+    indicatorLeft = left;
+    indicatorWidth = width;
+    indicator.style.insetInlineStart = `${left}px`;
+    indicator.style.width = `${width}px`;
+    indicator.hidden = false;
+    if (start) {
+      indicatorAnimation = indicator.animate([
+        { transform: `translateX(${start.left - targetBox.left}px) scaleX(${start.width / width})` },
+        { transform: 'none' },
+      ], { duration: 360, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+    }
+  };
 
   const update = () => {
     frame = 0;
@@ -167,6 +208,7 @@ export function setupHeader(header: HTMLElement, signal: AbortSignal) {
 
       current = next;
       currentGroup = nextGroup;
+      moveIndicator(true);
     }
   };
 
@@ -194,16 +236,24 @@ export function setupHeader(header: HTMLElement, signal: AbortSignal) {
   });
   headerResize.observe(header, { box: 'border-box' });
   for (const { section } of links) resize.observe(section);
+  const railResize = new ResizeObserver(() => moveIndicator());
+  if (rail) railResize.observe(rail);
   // These containers also account for the content between navigation anchors.
   for (const section of document.querySelectorAll('#contenido, #comunidad')) resize.observe(section);
   window.addEventListener('resize', measure, { passive: true, signal });
   reducedMotion.addEventListener('change', schedule, { signal });
+  for (const mode of [desktop, reducedMotion, forcedColors]) {
+    mode.addEventListener('change', () => moveIndicator(), { signal });
+  }
   window.addEventListener('scroll', schedule, { passive: true, signal });
   measure();
 
   signal.addEventListener('abort', () => {
     headerResize.disconnect();
     resize.disconnect();
+    railResize.disconnect();
+    indicatorAnimation?.cancel();
+    if (indicator) indicator.hidden = true;
     cancelAnimationFrame(frame);
   }, { once: true });
 }

@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import AmbientLight from '../components/AmbientLight.astro';
 import Cta from '../components/Cta.astro';
 import ActionIcon from '../components/ActionIcon.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
@@ -61,7 +60,6 @@ const photoSizes = [
 ---
 
 <section class="trust" id="trust-gallery" aria-labelledby="trust-title" data-gallery="photos" data-gallery-motion="mosaic">
-  <AmbientLight profile="corner" side="end" tone="forest" />
   <div class="container trust__inner">
     <div class="trust__message">
       <h2 id="trust-title">La confianza empieza<br /><em>por conocernos.</em></h2>
@@ -75,7 +73,7 @@ const photoSizes = [
             {[slides.slice(0, 2), slides.slice(2)].map((row, rowIndex) => (
               <div class:list={['trust__row', rowIndex === 1 && 'trust__row--extra']}>
                 {row.map(({ src, alt }, column) => (
-                  <div class="trust__tile">
+                  <div class="trust__tile glass-frame">
                     <Image class="photo-cover" {src} {alt} width={rowIndex === 0 && column === 0 ? 540 : 640} widths={rowIndex === 0 && column === 0 ? leadPhotoWidths : tilePhotoWidths}
                       sizes={photoSizes[rowIndex * 2 + column]} format="webp"
                       fetchpriority={index === 0 ? undefined : 'low'} />
@@ -137,11 +135,6 @@ const photoSizes = [
 <style>
   .trust {
     --trust-surface-top: 0px;
-    --ambient-y: 0px;
-    --ambient-shift: -12%;
-    --ambient-size: clamp(11rem, 21vw, 19rem);
-    --ambient-aspect: 1.65;
-    --ambient-crop: 23%;
     position: relative;
     isolation: isolate;
     overflow: clip;
@@ -151,14 +144,16 @@ const photoSizes = [
   }
   .trust::before {
     position: absolute;
-    z-index: -2;
+    z-index: -1;
     inset: 0;
     inset-block-start: var(--trust-surface-top);
     border-radius: inherit;
-    background: var(--surface-forest);
+    background:
+      radial-gradient(ellipse 88% 22rem at 16% 0%, color-mix(in srgb, var(--color-honey) 10%, transparent), transparent 78%),
+      var(--surface-forest);
+    box-shadow: inset 0 1px 0 var(--color-on-forest-line);
     content: '';
   }
-  .trust > :global([data-ambient-light]) { inset-block-start: var(--trust-surface-top); }
   .trust__inner {
     display: grid;
     position: relative;
@@ -210,13 +205,23 @@ const photoSizes = [
     border-radius: .85rem;
     background: var(--color-forest);
   }
-  .trust__tile::after {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px var(--color-on-forest-line);
-    pointer-events: none;
-    content: '';
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .trust__gallery:has(> [data-photo-state='leaving']) [data-photo-state='active'] .trust__row:first-child > .trust__tile:first-child::before {
+      position: absolute;
+      z-index: 1;
+      inset: 0 auto auto 0;
+      inline-size: 58%;
+      block-size: .625rem;
+      background: radial-gradient(ellipse 50% 90% at 50% 0%, var(--color-paper), transparent);
+      pointer-events: none;
+      animation: trust-rim-light var(--motion-glass) var(--ease-in-out) both;
+      content: '';
+    }
+    @keyframes trust-rim-light {
+      0% { transform: translateX(-55%); opacity: 0; }
+      42% { opacity: .62; }
+      100% { transform: translateX(135%); opacity: 0; }
+    }
   }
   .trust__row:first-child .trust__tile:first-child img { object-position: 50% 16%; }
   .trust__slides[data-photo-scene="0"] .trust__row:first-child .trust__tile:nth-child(2) img { object-position: 50% 33%; }
@@ -233,6 +238,12 @@ const photoSizes = [
   .trust__reason {
     --reason-inset: clamp(1rem, 1.5vw, 1.5rem);
     --glass-rest-visibility: var(--gallery-detail-open, 0);
+  }
+  .trust__reason[data-gallery-copy-current] {
+    --glass-edge: var(--glass-edge-forest);
+    --glass-sheen: var(--glass-sheen-forest);
+    --glass-highlight: var(--glass-bevel-dark);
+    --glass-depth: var(--shadow-card);
   }
   .trust__reason h3 {
     color: inherit;

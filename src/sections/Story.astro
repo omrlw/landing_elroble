@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import AmbientLight from '../components/AmbientLight.astro';
 import Cta from '../components/Cta.astro';
 import { business } from '../config/business';
 import portrait from '../assets/story/manos-creando.jpg';
@@ -74,9 +73,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
             aria-labelledby={titleId}
             tabindex={index ? -1 : undefined}
           >
-            {scene.key !== 'table' && <AmbientLight profile="portrait" side={scene.key === 'hands' ? 'start' : 'end'} />}
             <div class="container story__composition">
-              {scene.key === 'table' && <AmbientLight profile="portrait" side="end" tone="forest" />}
               <div class="story__copy">
                 <div class="story__botany" aria-hidden="true">
                   <span class:list={['story__glass liquid-glass liquid-glass--lens',
@@ -90,7 +87,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
                 {scene.copy && <p>{scene.copy}</p>}
               </div>
               <figure class="story__photo">
-                <div class="story__frame" data-story-frame>
+                <div class="story__frame glass-frame" data-story-frame>
                   <Image
                     class="photo-cover"
                     src={scene.image}
@@ -106,7 +103,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
                   />
                 </div>
                 {index === 0 && (
-                  <div class="story__detail" aria-hidden="true" data-story-detail>
+                  <div class="story__detail glass-frame" aria-hidden="true" data-story-detail>
                     <Image
                       class="photo-cover"
                       src={hands}
@@ -137,9 +134,6 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
 
 <style>
   .story {
-    --ambient-size: min(clamp(16rem, 33vw, 32rem), calc(74vw - 2 * var(--story-edge)));
-    --ambient-aspect: 1.14;
-    --ambient-crop: 18%;
     --story-radius: clamp(.875rem, 1.2vw, 1.25rem);
     --story-panel-radius: clamp(1.25rem, 2.25vw, 2rem);
     --story-edge: clamp(.75rem, 1.6vw, 1.5rem);
@@ -168,11 +162,9 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
 
   /* Split the transition between the two scenes on the continuous light surface. */
   .story__scene--hands {
-    --ambient-y: 28%;
     padding-block-end: calc(var(--space-section) / 2);
   }
   .story__scene--workshop {
-    --ambient-mask: linear-gradient(to left, transparent, black .5rem);
     padding-block-start: calc(var(--space-section) / 2);
   }
 
@@ -185,9 +177,6 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
   }
 
   .story__scene:is(.story__scene--workshop, .story__scene--table) {
-    --ambient-y: auto;
-    --ambient-bottom: 0px;
-    --ambient-shift: 9%;
     margin-inline: var(--story-edge);
   }
 
@@ -195,7 +184,6 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     display: grid;
     gap: var(--section-gap);
   }
-  .story__scene--table :global(.ambient-light) { border-radius: var(--story-panel-radius); }
 
   .story__scene:is(.story__scene--workshop, .story__scene--table) .story__composition {
     width: calc(100% - max(.75rem, var(--page-gutter) - var(--story-edge)) * 2);
@@ -432,10 +420,6 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     column-gap: clamp(2rem, 4.2vw, 4.5rem);
   }
 
-  @media (min-width: 40rem) {
-    [data-story-cinema] .story__scene--table :global(.ambient-light) { display: none; }
-  }
-
   [data-story-cinema] .story__scene--table .story__photo {
     position: absolute;
     inset: 0;
@@ -457,18 +441,12 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
 
   @media (width < 40rem) {
     .story {
-      --ambient-crop: 22%;
       --story-edge: var(--page-gutter);
       --story-radius: var(--photo-radius);
       --story-panel-radius: var(--radius-card);
       --story-panel-inset: var(--space-inset);
     }
-    .story__scene--hands { --ambient-y: 14%; }
-    .story__scene.story__scene--workshop {
-      --ambient-y: 12%;
-      --ambient-bottom: auto;
-      --ambient-shift: 0%;
-    }
+
     .story__scene:is(.story__scene--workshop, .story__scene--table) { margin-inline: 0; }
     .story__scene:is(.story__scene--workshop, .story__scene--table) .story__composition {
       width: calc(100% - 2 * var(--page-gutter));
@@ -507,10 +485,6 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
       background: none;
     }
     .story__scene--table .story__composition {
-      --ambient-y: 0px;
-      --ambient-bottom: auto;
-      --ambient-shift: -32%;
-      --ambient-crop: 10%;
       position: relative;
       isolation: isolate;
       gap: var(--space-inset);

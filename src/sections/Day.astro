@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import AmbientLight from '../components/AmbientLight.astro';
 import Cta from '../components/Cta.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
 import GalleryFallback from '../components/GalleryFallback.astro';
@@ -52,7 +51,6 @@ const facilities = [
 ---
 
 <section class="day" id="centro-de-dia" tabindex="-1" aria-labelledby="day-title" data-gallery="photos" data-gallery-motion="day">
-  <AmbientLight profile="sweep" side="end" />
   <div class="container day__inner">
     <div class="day__heading">
       <h2 id="day-title">Una mañana en compañía.<br /><em>Al terminar, a casa.</em></h2>
@@ -70,12 +68,12 @@ const facilities = [
             const { title, preview } = activities[next];
             return (
               <div class="day__scene" data-photo-scene={index}>
-                <div class="day__photo" data-gallery-tile>
+                <div class="day__photo glass-frame" data-gallery-tile>
                   <Image class="photo-cover photo-cover--absolute" src={image} alt={alt} width={600} widths={[360, 600, 900, 1200]}
                     sizes="(width < 40rem) calc(100vw - 2rem), (width < 73rem) calc(100vw - 18rem), min(33vw, 535px)" format="webp"
                     fetchpriority={index === 0 ? undefined : 'low'} />
                 </div>
-                <label class="day__preview" for={`day-activity-${next}`} data-gallery-tile>
+                <label class="day__preview glass-frame" for={`day-activity-${next}`} data-gallery-tile>
                   <Image class="photo-cover photo-cover--absolute" src={preview} alt="" width={240} widths={[240, 480, 640]} sizes="(width < 73rem) 240px, min(20vw, 324px)" format="webp" fetchpriority="low" />
                   <span class="sr-only">Ver {title}</span>
                 </label>
@@ -141,10 +139,6 @@ const facilities = [
 
 <style>
   .day {
-    --ambient-y: 23%;
-    --ambient-size: clamp(15rem, 33vw, 33rem);
-    --ambient-aspect: 1.64;
-    --ambient-crop: 20%;
     position: relative;
     isolation: isolate;
     padding-block: var(--space-section);

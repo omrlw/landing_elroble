@@ -41,6 +41,7 @@ const brandImage = {
     <nav class="site-nav" id="opening-menu" popover="auto" aria-label="Navegación principal">
       <div class="site-nav__body">
         <div class="site-nav__rail">
+          <span class="site-nav__indicator liquid-glass liquid-glass--clear" data-nav-indicator aria-hidden="true" hidden></span>
           <ul class="site-nav__list" role="list">
             {primaryLinks.map(({ label, href }) => (
               <li data-desktop-only={mobileSections.has(href) ? undefined : ''}>
@@ -619,6 +620,20 @@ const brandImage = {
       padding: 0;
     }
 
+    .site-nav__rail { position: relative; isolation: isolate; }
+    .site-nav__indicator:not([hidden]) {
+      --glass-depth: var(--glass-shadow-soft);
+      position: absolute;
+      z-index: -1;
+      inset-block-start: 50%;
+      translate: 0 -50%;
+      block-size: calc(var(--header-control-height) - .25rem);
+      display: block;
+      border-radius: var(--radius-pill);
+      transform-origin: left center;
+      pointer-events: none;
+    }
+
     .site-nav__list {
       display: flex;
       align-items: center;
@@ -653,6 +668,10 @@ const brandImage = {
     .site-nav__rail :is(.site-nav__link[aria-current="location"], .site-nav__group[data-current-group] > .site-nav__trigger) {
       --glass-visible: 1;
       --glass-fill: linear-gradient(163deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 11%) 65%);
+    }
+    .site-nav__rail:has(.site-nav__indicator:not([hidden]))
+      :is(.site-nav__link[aria-current="location"], .site-nav__group[data-current-group] > .site-nav__trigger):not(:hover, :active, :focus-visible) {
+      --glass-visible: 0;
     }
     @media (prefers-reduced-transparency: reduce) {
       .site-nav__rail :is(.site-nav__link[aria-current="location"], .site-nav__group[data-current-group] > .site-nav__trigger) {
@@ -764,6 +783,8 @@ const brandImage = {
     .site-header__actions :global(.site-header__cta .cta-label--full) { display: inline; }
     .site-header__actions :global(.site-header__cta .cta-label--compact) { display: none; }
   }
+
+  .site-nav__indicator { display: none; }
 
   @media (min-width: 73rem) and (width < 84rem) {
     .site-header__inner { gap: var(--space-control-gap); }

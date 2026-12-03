@@ -1,6 +1,5 @@
 ---
 import { getImage, Image } from 'astro:assets';
-import AmbientLight from '../components/AmbientLight.astro';
 import Pictogram from '../components/Pictogram.astro';
 import accompaniment from '../assets/approach/acompanamiento-en-la-mesa.jpg';
 import portrait from '../assets/approach/portrait.png';
@@ -31,7 +30,6 @@ const principles = [
 ---
 
 <section class="approach" id="enfoque" tabindex="-1" aria-labelledby="approach-title">
-  <AmbientLight profile="rise" side="end" tone="forest" />
   <div class="container approach-inner">
     <header class="approach-heading">
       <Image class="approach-sprig" src={oliveSprig} alt="" aria-hidden="true"
@@ -48,7 +46,7 @@ const principles = [
     </header>
 
     <div class="approach-layout">
-      <picture class="approach-portrait">
+      <picture class="approach-portrait glass-frame">
         <source media="(width < 48rem)" srcset={mobilePortrait.srcSet.attribute} sizes="(width < 40rem) calc(100vw - 2rem), 384px" />
         <Image
           class="photo-cover"
@@ -81,7 +79,7 @@ const principles = [
         </article>
       ))}
 
-      <div class="approach-detail">
+      <div class="approach-detail glass-frame">
         <Image
           class="photo-cover"
           src={accompaniment}
@@ -97,11 +95,6 @@ const principles = [
 
 <style>
   .approach {
-    --ambient-y: auto;
-    --ambient-bottom: 0px;
-    --ambient-shift: 34%;
-    --ambient-size: clamp(12rem, 24vw, 23rem);
-    --ambient-crop: 28%;
     position: relative;
     isolation: isolate;
     overflow: clip;

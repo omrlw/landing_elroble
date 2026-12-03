@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { reducedMotion } from '../scripts/media';
 import { MOTION_MEDIA, createMotionProfile, type MotionProfile } from './foundations';
-import { setupAmbientLights, setupChromaticContinuity } from './primitives';
+import { setupChromaticContinuity } from './primitives';
 import { createMotionRuntime } from './runtime';
 import { setupApproachMotion } from './sections/approach';
 import { setupCommunityMotion } from './sections/community';
@@ -55,7 +55,6 @@ export function setupMotion(signal: AbortSignal): void {
 
       const profile = createMotionProfile(context.conditions, runtime);
       setupHeroMotion(profile);
-      setupAmbientLights(profile);
       runtime.scheduleRefresh();
 
       const pending = new Map<Element, (profile: MotionProfile) => void>();

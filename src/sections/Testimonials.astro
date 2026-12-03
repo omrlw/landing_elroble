@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import AmbientLight from '../components/AmbientLight.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
 import carmen from '../assets/lower/testimonial-carmen.png';
 import jorge from '../assets/lower/testimonial-jorge.png';
@@ -23,7 +22,6 @@ function placeReview(index: number) {
 ---
 
 <section class="testimonials" id="testimonios" aria-labelledby="testimonials-heading" data-gallery="track" data-review-gallery>
-  <AmbientLight profile="sweep" tone="forest" />
   <header class="container review-opening">
     <h2 id="testimonials-heading">La tranquilidad,<br /><em>en sus palabras.</em></h2>
     <p>Historias de familias que encontraron en El Roble tranquilidad, compañía y un cuidado digno para quienes más quieren.</p>
@@ -113,11 +111,6 @@ function placeReview(index: number) {
   }
 
   .testimonials {
-    --ambient-y: 0px;
-    --ambient-shift: -33%;
-    --ambient-size: clamp(13rem, 25vw, 25rem);
-    --ambient-aspect: 1.8;
-    --ambient-crop: 23%;
     --track-gap: var(--space-related);
     position: relative;
     isolation: isolate;

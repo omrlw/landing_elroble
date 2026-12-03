@@ -1,6 +1,7 @@
 import { setupMotion } from '../motion';
 import { setupHeader } from './header';
 import { setupHero } from './hero';
+import { setupLighting } from './lighting';
 import { setupPhotoGallery } from './photo-gallery';
 import { setupReviews } from './reviews';
 import { setupTrackGallery } from './track-gallery';
@@ -36,3 +37,4 @@ if (header) {
 // Initialize unified motion runtime, Lenis smooth scrolling, and section choreographies
 // after interactive gallery states and header/hero measurements are in place.
 setupMotion(signal);
+setupLighting(signal);

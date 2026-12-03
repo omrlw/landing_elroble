@@ -9,7 +9,6 @@ import {
   MOTION_STAGGER,
   MOTION_TRIGGER,
   isAboveViewport,
-  type MotionProfile,
   type SettlementTracker,
 } from './foundations';
 
@@ -540,61 +539,6 @@ export function crossfadePhotoScene(
       }
     },
   };
-}
-
-/**
- * Animates the architectural light thread glints across AmbientLight SVG arcs
- * strictly on fine-pointer desktop/tablet screens. Disabled on mobile/touch
- * devices to prevent per-frame CPU SVG stroke repaints during swipe scrolling.
- */
-export function setupAmbientLights(profile: MotionProfile): void {
-  if (profile.lightweight) return;
-
-  const lights = [...document.querySelectorAll<HTMLElement>('[data-ambient-light]')];
-
-  for (const light of lights) {
-    // Story scenes manage their own ambient arc choreography inside cinema mode.
-    if (light.closest('[data-story]')) continue;
-    const host = light.parentElement;
-    if (!host) continue;
-
-    const glints = [...light.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
-    const area = light.querySelector<HTMLElement>('.ambient-light__area');
-
-    if (glints.length) {
-      gsap.fromTo(
-        glints,
-        { strokeDashoffset: 24 },
-        {
-          strokeDashoffset: -86,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: host,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.8,
-          },
-        },
-      );
-    }
-
-    if (area) {
-      gsap.fromTo(
-        area,
-        { '--ambient-drift': '-10px' },
-        {
-          '--ambient-drift': '10px',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: host,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.8,
-          },
-        },
-      );
-    }
-  }
 }
 
 export type PageTone = 'cream' | 'forest-card' | 'forest-full';
