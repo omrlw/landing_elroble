@@ -7,13 +7,13 @@ export const portraitMedia = '(width < 40rem)';
 
 const portraitWidths = [360, 640];
 
-export function getPortraitImage(src: ImageMetadata, quality: number) {
+export function getPortraitImage(src: ImageMetadata, quality: number, candidates = portraitWidths) {
   const width = Math.min(900, src.width, Math.floor(src.height * portraitAspect));
   return getImage({
     src,
     width,
     height: Math.round(width / portraitAspect),
-    widths: [...portraitWidths.filter((candidate) => candidate < width), width],
+    widths: [...candidates.filter((candidate) => candidate < width), width],
     fit: 'cover',
     format: 'webp',
     quality,

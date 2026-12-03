@@ -21,24 +21,26 @@ const paths = arcs[profile];
 <span class:list={['ambient-light', `ambient-light--${tone}`, { 'ambient-light--end': side === 'end' }]}
   data-ambient-light
   aria-hidden="true">
-  <span class="ambient-light__area">
+  <span class="ambient-light__area" data-light-area>
     <svg class="ambient-light__arc" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
-      {paths.map((path) => (
+      {paths.map((path, index) => (
         <>
           <path class="ambient-light__shade" d={path} />
-          <path class="ambient-light__rim" d={path} />
-          <path class="ambient-light__glint" d={path} pathLength="100" />
+          <path class="ambient-light__bevel" d={path} />
+          <path class="ambient-light__rim" data-light-path={index === 0 ? '' : undefined} d={path} />
         </>
       ))}
     </svg>
+    <span class="ambient-light__glint" data-light-glint></span>
   </span>
 </span>
 
 <style>
   .ambient-light {
-    --ambient-rim: color-mix(in srgb, var(--color-paper) 64%, transparent);
+    --ambient-rim: color-mix(in srgb, var(--color-paper) 78%, transparent);
+    --ambient-bevel: color-mix(in srgb, var(--color-paper) 28%, transparent);
     --ambient-shadow: color-mix(in srgb, var(--color-oak) 4%, transparent);
-    --ambient-glint: color-mix(in srgb, var(--color-paper) 86%, transparent);
+    --ambient-glint: var(--color-paper);
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -49,9 +51,10 @@ const paths = arcs[profile];
   }
 
   .ambient-light--forest {
-    --ambient-rim: color-mix(in srgb, var(--color-honey) 20%, transparent);
-    --ambient-shadow: color-mix(in srgb, var(--color-paper) 3%, transparent);
-    --ambient-glint: color-mix(in srgb, var(--color-paper) 31%, transparent);
+    --ambient-rim: color-mix(in srgb, var(--color-honey) 24%, transparent);
+    --ambient-bevel: color-mix(in srgb, var(--color-paper) 7%, transparent);
+    --ambient-shadow: color-mix(in srgb, var(--color-ink) 14%, transparent);
+    --ambient-glint: color-mix(in srgb, var(--color-honey) 62%, transparent);
   }
 
   .ambient-light__area {
@@ -60,12 +63,12 @@ const paths = arcs[profile];
     inset-inline-start: 0;
     inline-size: min(var(--ambient-size, clamp(15rem, 31vw, 32rem)), 74%);
     aspect-ratio: var(--ambient-aspect, 1.22);
-    translate: calc(-1 * var(--ambient-crop, 16%)) calc(var(--ambient-shift, -50%) + var(--ambient-drift, 0px));
+    translate: calc(-1 * var(--ambient-crop, 16%)) var(--ambient-shift, -50%);
   }
 
   .ambient-light--end .ambient-light__area {
     inset-inline: auto 0;
-    translate: var(--ambient-crop, 16%) calc(var(--ambient-shift, -50%) + var(--ambient-drift, 0px));
+    translate: var(--ambient-crop, 16%) var(--ambient-shift, -50%);
   }
 
   .ambient-light__arc {
@@ -78,14 +81,19 @@ const paths = arcs[profile];
   .ambient-light--end .ambient-light__arc { scale: -1 1; }
   .ambient-light__arc { fill: none; stroke-linecap: round; }
   .ambient-light__arc path { vector-effect: non-scaling-stroke; }
-  .ambient-light__shade { stroke: var(--ambient-shadow); stroke-width: 5; }
+  .ambient-light__shade { stroke: var(--ambient-shadow); stroke-width: 8; }
+  .ambient-light__bevel { stroke: var(--ambient-bevel); stroke-width: 4; }
   .ambient-light__rim { stroke: var(--ambient-rim); stroke-width: 1; }
   .ambient-light__glint {
-    stroke: var(--ambient-glint);
-    stroke-width: 2;
-    stroke-dasharray: 13 87;
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: clamp(2.25rem, 4vw, 4rem);
+    block-size: .625rem;
+    opacity: 0;
+    background:
+      radial-gradient(ellipse, var(--ambient-glint), transparent 69%) center / 90% 28% no-repeat,
+      radial-gradient(ellipse, color-mix(in srgb, var(--ambient-glint) 52%, transparent), transparent 70%);
   }
-
 
   @media (forced-colors: active) {
     .ambient-light { display: none; }

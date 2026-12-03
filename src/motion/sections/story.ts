@@ -288,7 +288,7 @@ export function setupStoryMotion(
       const tableDuration = tableSettled - tableStart;
       const tableMidpoint = (tableStart + tableSettled) / 2;
       const copyRise = compact ? 12 : 20;
-      const photoScale = compact ? 1.04 : 1.06;
+      const photoScale = 1.06;
 
       // Guard every DOM write so `onUpdate` causes zero redundant style invalidations per frame.
       const updateScene = (scene: HTMLElement, covered: boolean, available: boolean) => {
@@ -315,16 +315,18 @@ export function setupStoryMotion(
         updateScene(table, progress < tableStart, progress >= tableMidpoint);
 
         const lockVisit = progress < visitStart + visitDuration * 0.85;
-        if (lockVisit && visit.contains(document.activeElement)) {
-          section.focus({ preventScroll: true });
+        if (visit.inert !== lockVisit) {
+          if (lockVisit && visit.contains(document.activeElement)) {
+            section.focus({ preventScroll: true });
+          }
+          visit.inert = lockVisit;
         }
-        if (visit.inert !== lockVisit) visit.inert = lockVisit;
 
         chromatic.setStoryForestActive(progress >= forestToneAt);
       };
 
       const timeline = gsap.timeline({
-        defaults: { ease: MOTION_EASE.breath, force3D: true },
+        defaults: { ease: MOTION_EASE.breath, force3D: compact ? 'auto' : true },
         scrollTrigger: {
           trigger: reel,
           start: () => 'top ' + getComputedStyle(document.documentElement).scrollPaddingTop,
@@ -341,10 +343,10 @@ export function setupStoryMotion(
         .to(playhead, { progress: 1, ease: 'none', duration: 1 }, 0)
 
         // Chapter 1 — Hands creating: organic lens depth & floating inset detail
-        .to(portrait, { scale: photoScale, duration: handsDriftEnd }, 0.05)
-        .to(detail, { y: compact ? -8 : -16, scale: compact ? 1.025 : 1.038, duration: handsDriftEnd }, 0.05);
+        .to(detail, { y: compact ? -8 : -16, duration: handsDriftEnd, ...(!compact && { scale: 1.038 }) }, 0.05);
 
       if (!compact) {
+        timeline.to(portrait, { scale: photoScale, duration: handsDriftEnd }, 0.05);
         timeline.to(handsCopy, { y: -14, duration: 0.22 }, 0.14);
         if (handsBotany) {
           timeline.to(handsBotany, { y: -10, rotation: -3, duration: 0.3 }, 0.06);
@@ -356,11 +358,10 @@ export function setupStoryMotion(
         .fromTo(workshop, { opacity: 0 }, { opacity: 1, duration: workshopDuration }, workshopStart)
         .fromTo(
           workshopFrame,
-          { y: compact ? 14 : 26, scale: compact ? 0.98 : 0.972 },
-          { y: 0, scale: 1, duration: workshopDuration },
+          { y: compact ? 14 : 26, ...(!compact && { scale: 0.972 }) },
+          { y: 0, duration: workshopDuration, ...(!compact && { scale: 1 }) },
           workshopStart,
         )
-        .fromTo(activity, { scale: photoScale }, { scale: 1, duration: workshopDuration }, workshopStart)
         .fromTo(
           workshopCopy,
           { y: copyRise },
@@ -369,6 +370,7 @@ export function setupStoryMotion(
         );
 
       if (!compact) {
+        timeline.fromTo(activity, { scale: photoScale }, { scale: 1, duration: workshopDuration }, workshopStart);
         timeline.to(
           activity,
           { scale: 1.018, ease: 'none', duration: workshopHoldEnd - workshopSettled },
@@ -388,11 +390,10 @@ export function setupStoryMotion(
       timeline
         .fromTo(
           table,
-          { opacity: 0, scale: compact ? 0.985 : 0.978, y: compact ? 14 : 24 },
-          { opacity: 1, scale: 1, y: 0, duration: tableDuration },
+          { opacity: 0, y: compact ? 14 : 24, ...(!compact && { scale: 0.978 }) },
+          { opacity: 1, y: 0, duration: tableDuration, ...(!compact && { scale: 1 }) },
           tableStart,
         )
-        .fromTo(group, { scale: photoScale }, { scale: 1, duration: tableDuration + 0.04 }, tableStart)
         .fromTo(
           tableCopy,
           { y: copyRise },
@@ -405,6 +406,10 @@ export function setupStoryMotion(
           { y: 0, opacity: 1, ease: MOTION_EASE.editorial, duration: visitDuration },
           visitStart,
         );
+
+      if (!compact) {
+        timeline.fromTo(group, { scale: photoScale }, { scale: 1, duration: tableDuration + 0.04 }, tableStart);
+      }
 
       // SVG strokeDashoffset glints run strictly on fine-pointer desktop (zero mobile SVG paint cost).
       if (!compact && !profile.lightweight) {

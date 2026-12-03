@@ -13,3 +13,4 @@ export const phoneLayout = matchMedia(phoneLayoutQuery);
 export const tabletLayout = matchMedia('(40rem <= width < 80rem)');
 export const finePointer = matchMedia(finePointerQuery);
 export const reducedMotion = matchMedia(reducedMotionQuery);
+export const forcedColors = matchMedia('(forced-colors: active)');

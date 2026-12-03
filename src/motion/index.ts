@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { reducedMotion } from '../scripts/media';
-import { MOTION_MEDIA, createMotionProfile } from './foundations';
+import { MOTION_MEDIA, createMotionProfile, type MotionProfile } from './foundations';
 import { setupAmbientLights, setupChromaticContinuity } from './primitives';
 import { createMotionRuntime } from './runtime';
 import { setupApproachMotion } from './sections/approach';
@@ -14,13 +14,18 @@ import { setupTestimonialsMotion } from './sections/testimonials';
 import { setupTourMotion } from './sections/tour';
 import { setupTrustMotion } from './sections/trust';
 
-/**
- * Bootstraps the complete El Roble motion system in strict top-to-bottom DOM order:
- * 1. Unified Motion Runtime (GSAP + ScrollTrigger + SplitText + single Lenis on gsap.ticker)
- * 2. Single-owner Chromatic Continuity controller
- * 3. Section choreographies scoped to gsap.matchMedia (responsive + prefers-reduced-motion)
- * 4. Architectural AmbientLight scroll threads
- */
+const sectionMotion = [
+  ['#trust-gallery', setupTrustMotion],
+  ['#centro-de-dia', setupDayMotion],
+  ['#enfoque', setupApproachMotion],
+  ['#programa', setupProgramMotion],
+  ['#recorrido', setupTourMotion],
+  ['#testimonios', setupTestimonialsMotion],
+  ['#preguntas', setupFaqMotion],
+  ['.closing', setupCommunityMotion],
+] as const;
+
+/** Initializes shared motion and mounts section entrances as they approach the viewport. */
 export function setupMotion(signal: AbortSignal): void {
   if (signal.aborted) return;
 
@@ -42,28 +47,44 @@ export function setupMotion(signal: AbortSignal): void {
       wide: MOTION_MEDIA.wide,
       finePointer: MOTION_MEDIA.finePointer,
     },
-    ({ conditions }) => {
-      if (!conditions?.allowMotion) {
+    (context) => {
+      if (!context.conditions?.allowMotion) {
         chromatic.sync();
         return;
       }
 
-      const profile = createMotionProfile(conditions, runtime);
-
-      // Register section choreographies strictly top-to-bottom along the page.
+      const profile = createMotionProfile(context.conditions, runtime);
       setupHeroMotion(profile);
-      setupTrustMotion(profile);
-      // (Story occupies DOM slot 3 and is already mounted above.)
-      setupDayMotion(profile);
-      setupApproachMotion(profile);
-      setupProgramMotion(profile);
-      setupTourMotion(profile);
-      setupTestimonialsMotion(profile);
-      setupFaqMotion(profile);
-      setupCommunityMotion(profile);
       setupAmbientLights(profile);
-
       runtime.scheduleRefresh();
+
+      const pending = new Map<Element, (profile: MotionProfile) => void>();
+      // Keep asynchronously created tweens in the current media context for reversion.
+      const mount = context.add('setupSection', (setup: (profile: MotionProfile) => void) => setup(profile));
+      const observer = new IntersectionObserver((entries) => {
+        let mounted = false;
+        for (const { target, isIntersecting } of entries) {
+          const setup = pending.get(target);
+          if (!isIntersecting || !setup) continue;
+          observer.unobserve(target);
+          pending.delete(target);
+          mount(setup);
+          mounted = true;
+        }
+        if (mounted) runtime.scheduleRefresh();
+      }, { rootMargin: '360px 0px' });
+
+      for (const [selector, setup] of sectionMotion) {
+        const section = document.querySelector(selector);
+        if (!section) continue;
+        pending.set(section, setup);
+        observer.observe(section);
+      }
+
+      return () => {
+        observer.disconnect();
+        pending.clear();
+      };
     },
   );
 

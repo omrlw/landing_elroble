@@ -18,7 +18,7 @@ import promoSprig from '../assets/botanical/genial-left-sprig.webp';
 
 const photoQuality = 78;
 const [openingPortrait, roomPortrait] = await Promise.all([
-  getPortraitImage(hero, photoQuality),
+  getPortraitImage(hero, 72, [360, 480, 640, 704]),
   getPortraitImage(roomMobile, photoQuality),
 ]);
 
@@ -50,7 +50,9 @@ const credentials = [
 ---
 
 <section class="opening-hero" aria-labelledby="opening-title">
-  <span class="opening-hero__waves" aria-hidden="true"></span>
+  <span class="opening-hero__waves" aria-hidden="true">
+    <canvas class="opening-hero__light"></canvas>
+  </span>
   <div class="container opening-hero__inner">
     <div class="opening-hero__lead">
       <h1 id="opening-title">
@@ -173,6 +175,16 @@ const credentials = [
     inset: 0;
     pointer-events: none;
   }
+  .opening-hero__light {
+    position: absolute;
+    inset: 0 0 auto;
+    inline-size: 100%;
+    block-size: min(23rem, 100%);
+    visibility: hidden;
+  }
+  .opening-hero__waves[data-light-live] .opening-hero__light { visibility: visible; }
+  .opening-hero__waves[data-light-live]::before,
+  .opening-hero__waves[data-light-live]::after { visibility: hidden; }
   .opening-hero__waves::before,
   .opening-hero__waves::after {
     position: absolute;
@@ -193,6 +205,19 @@ const credentials = [
     inset-inline-start: var(--hero-arc-overhang);
     scale: -1 1;
     opacity: .64;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .opening-hero__waves[data-light-fallback]:not([data-light-paused])::before {
+      animation: hero-light-settle 3.8s var(--ease-soft) both;
+    }
+    .opening-hero__waves[data-light-fallback]:not([data-light-paused])::after {
+      --hero-light-turn: -1;
+      animation: hero-light-settle 3.8s var(--ease-soft) both;
+    }
+    @keyframes hero-light-settle {
+      from { transform: translate(calc(9px * var(--hero-light-turn, 1)), -8px) scale(.98); }
+      to { transform: none; }
+    }
   }
   .opening-hero__inner {
     display: grid;

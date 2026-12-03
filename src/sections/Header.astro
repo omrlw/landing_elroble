@@ -167,6 +167,14 @@ const brandImage = {
       content: '';
     }
 
+    @media (width < 40rem) and (pointer: coarse) {
+      .site-header::before {
+        background: color-mix(in srgb, var(--header-glass-fill) 42%, var(--color-cream));
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
     @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
       .site-header {
         --header-glass-fill: var(--color-cream);
@@ -179,6 +187,10 @@ const brandImage = {
     .site-header {
       transition: --site-header-expanded var(--motion-exit) ease-out,
         border-block-end-color 520ms var(--ease-in-out);
+    }
+
+    @media (width < 40rem) and (pointer: coarse) {
+      .site-header { transition: border-block-end-color 520ms var(--ease-in-out); }
     }
   }
 
