@@ -37,10 +37,12 @@ export function setupDayMotion(profile: MotionProfile): void {
 
   const shiftMd = profile.distance(MOTION_DISTANCE.md);
   const shiftSm = profile.distance(MOTION_DISTANCE.sm);
+  const enablePreviewParallax = profile.desktop && !profile.lightweight;
 
   // 1. Heading lines + intro narrative
   revealLines(title, {
     tracker: profile,
+    simple: profile.compact,
     trigger: heading ?? section,
     start: MOTION_TRIGGER.reveal,
     duration: profile.duration(MOTION_DURATION.editorial),
@@ -52,7 +54,7 @@ export function setupDayMotion(profile: MotionProfile): void {
     trigger: heading ?? section,
     start: MOTION_TRIGGER.reveal,
     y: shiftSm,
-    delay: 0.16,
+    delay: 0.14,
     stagger: MOTION_STAGGER.tight,
     duration: profile.duration(MOTION_DURATION.reveal),
   });
@@ -64,15 +66,15 @@ export function setupDayMotion(profile: MotionProfile): void {
       trigger: composition,
       start: MOTION_TRIGGER.reveal,
       y: shiftMd,
-      photoScale: profile.photoScale(1.05),
+      photoScale: profile.photoScale(1.036),
       duration: profile.duration(MOTION_DURATION.photo),
     });
 
     if (activePreview && activePreview.getClientRects().length > 0 && !profile.isSettled(activePreview)) {
-      // Only animate opacity on `.day__preview` when desktop parallax owns its `y`.
-      const previewImg = activePreview.querySelector<HTMLImageElement>('img');
+      const photoScale = profile.photoScale(1.038);
+      const previewImg = photoScale > 1.001 ? activePreview.querySelector<HTMLImageElement>('img') : null;
       const tl = gsap.timeline({
-        delay: 0.1,
+        delay: 0.08,
         onComplete() {
           profile.markSettled(activePreview);
         },
@@ -87,10 +89,10 @@ export function setupDayMotion(profile: MotionProfile): void {
         activePreview,
         {
           opacity: 0,
-          ...(profile.desktop ? {} : { y: shiftMd }),
-          duration: profile.duration(0.8),
+          ...(enablePreviewParallax ? {} : { y: shiftMd }),
+          duration: profile.duration(0.84),
           ease: MOTION_EASE.editorial,
-          clearProps: profile.desktop ? 'opacity' : 'transform,opacity',
+          clearProps: enablePreviewParallax ? 'opacity' : 'transform,opacity',
         },
         0,
       );
@@ -98,8 +100,8 @@ export function setupDayMotion(profile: MotionProfile): void {
         tl.from(
           previewImg,
           {
-            scale: profile.photoScale(1.055),
-            duration: profile.duration(1.05),
+            scale: photoScale,
+            duration: profile.duration(1.06),
             ease: MOTION_EASE.silk,
             clearProps: 'transform',
           },
@@ -113,9 +115,9 @@ export function setupDayMotion(profile: MotionProfile): void {
         tracker: profile,
         trigger: composition,
         start: MOTION_TRIGGER.reveal,
-        y: 10,
-        delay: 0.22,
-        duration: profile.duration(0.55),
+        y: 8,
+        delay: 0.18,
+        duration: profile.duration(0.58),
       });
     }
 
@@ -146,14 +148,14 @@ export function setupDayMotion(profile: MotionProfile): void {
         tl.from(
           activityRows,
           {
-            y: 12,
+            y: 10,
             opacity: 0,
-            duration: profile.duration(0.6),
+            duration: profile.duration(0.64),
             stagger: MOTION_STAGGER.editorial,
             ease: MOTION_EASE.editorial,
             clearProps: 'transform,opacity',
           },
-          0.16,
+          0.14,
         );
       }
     }
@@ -161,14 +163,14 @@ export function setupDayMotion(profile: MotionProfile): void {
 
   // 3. Synchronized desktop parallax across ALL scenes' preview tiles so switching
   // activities mid-scroll maintains continuous vertical alignment without any jump.
-  if (profile.desktop && composition && allPreviews.length) {
+  if (enablePreviewParallax && composition && allPreviews.length) {
     subtleParallax(allPreviews, {
       trigger: composition,
       start: 'top bottom',
       end: 'bottom top',
-      scrub: 0.55,
-      from: { y: 18 },
-      to: { y: -18 },
+      scrub: 0.65,
+      from: { y: 12 },
+      to: { y: -12 },
     });
   }
 
@@ -179,8 +181,7 @@ export function setupDayMotion(profile: MotionProfile): void {
       trigger: facilities,
       start: MOTION_TRIGGER.reveal,
       y: shiftMd,
-      scale: 0.985,
-      stagger: MOTION_STAGGER.measured,
+      stagger: MOTION_STAGGER.editorial,
       duration: profile.duration(0.82),
     });
   }
@@ -189,7 +190,7 @@ export function setupDayMotion(profile: MotionProfile): void {
     revealGroup([inviteCopy, acorns], {
       tracker: profile,
       trigger: invite,
-      start: 'top 90%',
+      start: MOTION_TRIGGER.early,
       y: shiftSm,
       stagger: MOTION_STAGGER.editorial,
       duration: profile.duration(MOTION_DURATION.reveal),

@@ -20,6 +20,7 @@ export function setupFaqMotion(profile: MotionProfile): void {
     section.querySelector<HTMLElement>('.faq-sprig'),
     section.querySelector<HTMLElement>('.faq-heading p'),
   ].filter((el): el is HTMLElement => Boolean(el && el.getClientRects().length > 0));
+  const questions = section.querySelector<HTMLElement>('.questions');
   const items = [...section.querySelectorAll<HTMLDetailsElement>('details')];
   const closeContent = section.querySelector<HTMLElement>('.faq-close-content');
   const closeItems = closeContent
@@ -33,9 +34,10 @@ export function setupFaqMotion(profile: MotionProfile): void {
   // 1. Heading & botanical sprig
   revealLines(title, {
     tracker: profile,
+    simple: profile.compact,
     trigger: heading ?? section,
     start: MOTION_TRIGGER.reveal,
-    duration: profile.duration(0.84),
+    duration: profile.duration(0.86),
     stagger: MOTION_STAGGER.editorial,
   });
 
@@ -44,20 +46,29 @@ export function setupFaqMotion(profile: MotionProfile): void {
     trigger: heading ?? section,
     start: MOTION_TRIGGER.reveal,
     y: shiftSm,
-    delay: 0.14,
+    delay: 0.12,
     stagger: MOTION_STAGGER.tight,
-    duration: profile.duration(0.68),
+    duration: profile.duration(0.72),
   });
 
-  // 2. Brisk, legible row batching for FAQ accordions
-  if (items.length) {
+  // 2. Single lightweight reveal on phones (avoids 8 separate scroll triggers during flicks);
+  // crisp 2-column row batching on tablet/desktop.
+  if (profile.compact) {
+    revealGroup(questions, {
+      tracker: profile,
+      trigger: questions ?? section,
+      start: MOTION_TRIGGER.reveal,
+      y: shiftSm,
+      duration: profile.duration(0.68),
+    });
+  } else if (items.length) {
     batchReveal(items, {
       tracker: profile,
-      start: 'top 88%',
+      start: MOTION_TRIGGER.reveal,
       interval: 0.06,
-      batchMax: profile.compact ? 1 : 2,
+      batchMax: 2,
       y: shiftSm,
-      duration: profile.duration(0.56),
+      duration: profile.duration(0.64),
       stagger: 0.045,
     });
   }
@@ -67,7 +78,7 @@ export function setupFaqMotion(profile: MotionProfile): void {
     revealGroup(closeItems, {
       tracker: profile,
       trigger: closeContent,
-      start: 'top 90%',
+      start: MOTION_TRIGGER.early,
       y: shiftSm,
       stagger: MOTION_STAGGER.tight,
       duration: profile.duration(MOTION_DURATION.reveal),

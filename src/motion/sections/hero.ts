@@ -29,22 +29,26 @@ export function setupHeroMotion(profile: MotionProfile): void {
   const firstVisit = hero.querySelector<HTMLElement>('[data-first-visit]');
   const credentials = hero.querySelector<HTMLElement>('.opening-hero__credentials');
 
+  const enableParallax = profile.tablet && !profile.lightweight;
+
   // If the page reloaded far below the hero or the hero entrance already settled, skip one-shot intro.
   if (!profile.isSettled(hero) && !isAboveViewport(hero)) {
     const shiftSm = profile.distance(MOTION_DISTANCE.sm);
     const shiftMd = profile.distance(MOTION_DISTANCE.md);
 
-    // 1. Masked editorial display typography (leaves `.hero-leaf` intact & unclipped).
+    // 1. Soft editorial display arrival (masked lines on tablet/desktop, lightweight fade-rise on phone).
     revealLines(title, {
       tracker: profile,
+      simple: profile.compact,
       scrollTrigger: false,
       linesClass: 'motion-line motion-line-hero',
       ignore: leaf ? [leaf] : undefined,
-      yPercent: 108,
+      yPercent: 68,
+      fade: true,
       duration: profile.duration(MOTION_DURATION.editorial),
       stagger: MOTION_STAGGER.editorial,
       ease: MOTION_EASE.silk,
-      delay: 0.04,
+      delay: 0.03,
     });
 
     const entrance = gsap.timeline({
@@ -54,12 +58,13 @@ export function setupHeroMotion(profile: MotionProfile): void {
       },
     });
 
-    // 2. Photographic frame stays visibly painted from frame 0 (LCP-safe): gentle lens exhale only.
-    if (activeImg) {
+    // 2. Photographic frame stays visibly painted from frame 0 (LCP-safe): gentle lens exhale on desktop.
+    const heroPhotoScale = profile.photoScale(1.038);
+    if (activeImg && heroPhotoScale > 1.001) {
       entrance.from(
         activeImg,
         {
-          scale: profile.photoScale(1.055),
+          scale: heroPhotoScale,
           duration: profile.duration(MOTION_DURATION.cinema),
           ease: MOTION_EASE.silk,
           clearProps: 'transform',
@@ -69,22 +74,19 @@ export function setupHeroMotion(profile: MotionProfile): void {
     }
 
     if (waves) {
-      // On tablet/desktop, scrubbed parallax owns `y` on `.opening-hero__waves`,
-      // so entrance only animates opacity (or scale+opacity on compact screens).
       entrance.from(
         waves,
         {
           opacity: 0,
-          ...(profile.tablet ? {} : { scale: 0.975 }),
-          duration: profile.duration(1.15),
+          duration: profile.duration(1.1),
           ease: MOTION_EASE.editorial,
-          clearProps: profile.tablet ? 'opacity' : 'transform,opacity',
+          clearProps: 'opacity',
         },
         0,
       );
     }
 
-    // 3. Secondary copy and primary oak CTA follow the opening display cadence.
+    // 3. Secondary copy and primary oak CTA follow softly.
     const leadFollow = [introCopy, introCta].filter((el): el is HTMLElement => Boolean(el));
     if (leadFollow.length) {
       entrance.from(
@@ -97,31 +99,28 @@ export function setupHeroMotion(profile: MotionProfile): void {
           ease: MOTION_EASE.editorial,
           clearProps: 'transform,opacity',
         },
-        0.22,
+        0.18,
       );
     }
 
-    // 4. Botanical oak leaf blooms gently beside "con dignidad."
+    // 4. Botanical oak leaf blooms delicately beside the final word.
     if (leaf) {
       entrance.from(
         leaf,
         {
           opacity: 0,
-          scale: 0.72,
-          rotation: '-=14',
+          ...(profile.lightweight ? {} : { scale: 0.84, rotation: '-=10' }),
           duration: profile.duration(0.76),
           ease: MOTION_EASE.editorial,
           clearProps: 'transform,opacity',
         },
-        0.38,
+        0.34,
       );
     }
 
-    // 5. Glass overlays on the photograph settle into equilibrium.
-    // On tablet/desktop, scrubbed parallax owns `y` on `mediaExperience`, so animate
-    // its opacity separately to maintain strict single-owner transform control.
+    // 5. Glass overlays settle smoothly; on desktop parallax owns `y` on `mediaExperience`.
     const risingOverlays = (
-      profile.tablet ? [mediaTour, mediaPaging] : [mediaTour, mediaExperience, mediaPaging]
+      enableParallax ? [mediaTour, mediaPaging] : [mediaTour, mediaExperience, mediaPaging]
     ).filter((el): el is HTMLElement => Boolean(el && el.getClientRects().length > 0));
 
     if (risingOverlays.length) {
@@ -135,11 +134,11 @@ export function setupHeroMotion(profile: MotionProfile): void {
           ease: MOTION_EASE.editorial,
           clearProps: 'transform,opacity',
         },
-        0.32,
+        0.28,
       );
     }
 
-    if (profile.tablet && mediaExperience && mediaExperience.getClientRects().length > 0) {
+    if (enableParallax && mediaExperience && mediaExperience.getClientRects().length > 0) {
       entrance.from(
         mediaExperience,
         {
@@ -148,7 +147,7 @@ export function setupHeroMotion(profile: MotionProfile): void {
           ease: MOTION_EASE.editorial,
           clearProps: 'opacity',
         },
-        0.38,
+        0.32,
       );
     }
 
@@ -158,44 +157,42 @@ export function setupHeroMotion(profile: MotionProfile): void {
         firstVisit,
         {
           y: shiftSm,
-          scale: 0.92,
+          opacity: 0,
+          duration: profile.duration(0.74),
+          ease: MOTION_EASE.editorial,
+          clearProps: 'transform,opacity',
+        },
+        0.38,
+      );
+    }
+
+    // 6. Credentials glass bar rises gently to ground the opening composition.
+    if (credentials) {
+      entrance.from(
+        credentials,
+        {
+          y: Math.min(shiftMd, 10),
           opacity: 0,
           duration: profile.duration(0.72),
           ease: MOTION_EASE.editorial,
           clearProps: 'transform,opacity',
         },
-        0.44,
-      );
-    }
-
-    // 6. Credentials glass bar rises subtly to ground the opening composition.
-    if (credentials) {
-      entrance.from(
-        credentials,
-        {
-          y: Math.min(shiftMd, 16),
-          opacity: 0,
-          duration: profile.duration(0.68),
-          ease: MOTION_EASE.editorial,
-          clearProps: 'transform,opacity',
-        },
-        0.48,
+        0.4,
       );
     }
   }
 
-  // Subtle scroll-linked depth on tablet & desktop only (keeps mobile touch lightweight).
-  if (profile.tablet && media) {
+  // Gentle scroll-linked depth strictly on fine-pointer desktop/tablet screens.
+  if (enableParallax && media) {
     if (photosWrap) {
-      // Starting at scale 1 / yPercent 0 preserves exact initial framing; growing to scale 1.1
-      // while shifting +4.5% guarantees zero top/bottom gap at every scroll progress.
+      // Scale 1 -> 1.07 covers yPercent 0 -> 3.2 with zero top/bottom gap at any scroll position.
       subtleParallax(photosWrap, {
         trigger: media,
         start: 'top top',
         end: 'bottom top',
-        scrub: 0.4,
+        scrub: 0.5,
         from: { yPercent: 0, scale: 1 },
-        to: { yPercent: 4.5, scale: 1.1 },
+        to: { yPercent: 3.2, scale: 1.07 },
       });
     }
 
@@ -204,9 +201,9 @@ export function setupHeroMotion(profile: MotionProfile): void {
         trigger: hero,
         start: 'top top',
         end: 'bottom top',
-        scrub: 0.6,
+        scrub: 0.7,
         from: { y: 0 },
-        to: { y: 38 },
+        to: { y: 24 },
       });
     }
 
@@ -215,9 +212,9 @@ export function setupHeroMotion(profile: MotionProfile): void {
         trigger: media,
         start: 'top top',
         end: 'bottom top',
-        scrub: 0.5,
+        scrub: 0.6,
         from: { y: 0 },
-        to: { y: -16 },
+        to: { y: -11 },
       });
     }
   }

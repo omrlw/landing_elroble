@@ -13,55 +13,56 @@ import {
 /**
  * Organic Editorial Motion — Foundations
  *
- * Calibrated for El Roble: poised deceleration, human photography scale,
- * unhurried editorial cadence, and lighter motion budgets on compact screens.
+ * Tuned for silky, gentle editorial presence: restrained vertical travel,
+ * velvety deceleration curves, subtle photography breathing on desktop, and
+ * ultra-lightweight compositor-only motion budgets on mobile touch devices.
  */
 
 export const MOTION_DURATION = {
-  micro: 0.22,
-  state: 0.36,
-  reveal: 0.72,
-  editorial: 0.92,
-  contemplative: 1.08,
-  photo: 0.98,
-  photoManual: 0.58,
-  photoAuto: 0.88,
-  cinema: 1.35,
+  micro: 0.24,
+  state: 0.38,
+  reveal: 0.78,
+  editorial: 0.94,
+  contemplative: 1.12,
+  photo: 1.04,
+  photoManual: 0.62,
+  photoAuto: 0.96,
+  cinema: 1.45,
   theme: 0.65,
 } as const;
 
 export const MOTION_EASE = {
-  editorial: 'power3.out',
-  silk: 'expo.out',
-  flow: 'power2.inOut',
+  editorial: 'power2.out',
+  silk: 'power3.out',
+  flow: 'sine.inOut',
   breath: 'sine.inOut',
 } as const;
 
 export const MOTION_STAGGER = {
-  tight: 0.055,
-  editorial: 0.08,
-  measured: 0.115,
-  pause: 0.16,
+  tight: 0.05,
+  editorial: 0.075,
+  measured: 0.11,
+  pause: 0.15,
 } as const;
 
 export const MOTION_DISTANCE = {
-  sm: 14,
-  md: 24,
-  lg: 34,
-  compactRatio: 0.68,
+  sm: 10,
+  md: 16,
+  lg: 24,
+  compactRatio: 0.6,
 } as const;
 
 export const MOTION_SCALE = {
-  photoReveal: 1.055,
-  photoCrossfade: 1.042,
-  photoParallax: 1.08,
-  cardSubtle: 0.985,
+  photoReveal: 1.036,
+  photoCrossfade: 1.028,
+  photoParallax: 1.06,
+  cardSubtle: 1,
 } as const;
 
 export const MOTION_TRIGGER = {
-  reveal: 'top 86%',
-  late: 'top 82%',
-  early: 'top 92%',
+  reveal: 'top 90%',
+  late: 'top 86%',
+  early: 'top 94%',
 } as const;
 
 export const MOTION_MEDIA = {
@@ -87,11 +88,13 @@ export interface MotionProfile extends SettlementTracker {
   wide: boolean;
   tablet: boolean;
   finePointer: boolean;
-  /** Scales durations subtly tighter on small viewports to respect touch pacing. */
+  /** True on phones or coarse touch devices — avoids GPU-heavy mid-scroll scales & SVG repaints. */
+  lightweight: boolean;
+  /** Scales durations subtly tighter on compact touch viewports. */
   duration(base: number): number;
-  /** Scales translation distances down on compact screens. */
+  /** Scales translation distances gently down on compact screens. */
   distance(base: number): number;
-  /** Scales photographic settle magnification conservatively on compact viewports. */
+  /** Returns subtle photographic settle scale on desktop/fine-pointer, or 1 on lightweight devices. */
   photoScale(base?: number): number;
 }
 
@@ -109,7 +112,8 @@ export function createMotionProfile(
   const wide = Boolean(conditions?.wide);
   const tablet = Boolean(conditions?.tablet);
   const finePointer = Boolean(conditions?.finePointer);
-  const timeScale = compact ? 0.84 : 1;
+  const lightweight = compact || !finePointer;
+  const timeScale = compact ? 0.85 : 1;
   const distScale = compact ? MOTION_DISTANCE.compactRatio : 1;
 
   return {
@@ -118,12 +122,13 @@ export function createMotionProfile(
     wide,
     tablet,
     finePointer,
+    lightweight,
     isSettled: tracker.isSettled,
     markSettled: tracker.markSettled,
     duration: (base: number) => Number((base * timeScale).toFixed(3)),
     distance: (base: number) => Math.round(base * distScale),
     photoScale: (base: number = MOTION_SCALE.photoReveal) =>
-      compact ? 1 + (base - 1) * 0.65 : base,
+      lightweight ? 1 : base,
   };
 }
 

@@ -87,8 +87,8 @@ export function createMotionRuntime(signal: AbortSignal): MotionRuntime {
       lenis = new SmoothScroll({
         autoRaf: false,
         smoothWheel: true,
-        lerp: 0.1,
-        wheelMultiplier: 0.95,
+        lerp: 0.085,
+        wheelMultiplier: 0.9,
         allowNestedScroll: true,
         respectReducedMotion: true,
       });

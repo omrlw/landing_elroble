@@ -38,9 +38,15 @@ export function setupApproachMotion(profile: MotionProfile): void {
 
   const shiftMd = profile.distance(MOTION_DISTANCE.md);
   const shiftSm = profile.distance(MOTION_DISTANCE.sm);
+  const enablePortraitParallax = profile.wide && !profile.lightweight;
 
   // 1. Slow, breathing editorial header
-  if (sprig && sprig.getClientRects().length > 0 && !profile.isSettled(sprig) && !isAboveViewport(heading ?? section)) {
+  if (
+    sprig &&
+    sprig.getClientRects().length > 0 &&
+    !profile.isSettled(sprig) &&
+    !isAboveViewport(heading ?? section)
+  ) {
     // gsap.from preserves computed CSS opacity (0.47), scale (-1 1), and rotate (-14deg).
     gsap.from(sprig, {
       opacity: 0,
@@ -62,6 +68,7 @@ export function setupApproachMotion(profile: MotionProfile): void {
 
   revealLines(title, {
     tracker: profile,
+    simple: profile.compact,
     trigger: heading ?? section,
     start: MOTION_TRIGGER.reveal,
     duration: profile.duration(MOTION_DURATION.contemplative),
@@ -74,8 +81,8 @@ export function setupApproachMotion(profile: MotionProfile): void {
     trigger: heading ?? section,
     start: MOTION_TRIGGER.reveal,
     y: shiftSm,
-    delay: 0.22,
-    duration: profile.duration(0.86),
+    delay: 0.18,
+    duration: profile.duration(0.88),
   });
 
   // 2. Central arched portrait — serene presence; on wide desktop, image owns scrubbed parallax
@@ -85,20 +92,20 @@ export function setupApproachMotion(profile: MotionProfile): void {
       trigger: layout ?? portrait,
       start: MOTION_TRIGGER.late,
       y: shiftMd,
-      scaleImg: !profile.wide,
-      photoScale: profile.photoScale(1.055),
+      scaleImg: !enablePortraitParallax,
+      photoScale: profile.photoScale(1.036),
       duration: profile.duration(MOTION_DURATION.contemplative),
       ease: MOTION_EASE.editorial,
     });
 
-    if (profile.wide && portraitImg) {
+    if (enablePortraitParallax && portraitImg) {
       subtleParallax(portraitImg, {
         trigger: portrait,
         start: 'top bottom',
         end: 'bottom top',
-        scrub: 0.65,
-        from: { yPercent: -3.5, scale: MOTION_SCALE.photoParallax },
-        to: { yPercent: 3.5, scale: MOTION_SCALE.photoParallax },
+        scrub: 0.75,
+        from: { yPercent: -2.5, scale: MOTION_SCALE.photoParallax },
+        to: { yPercent: 2.5, scale: MOTION_SCALE.photoParallax },
       });
     }
   }
@@ -111,8 +118,8 @@ export function setupApproachMotion(profile: MotionProfile): void {
       start: MOTION_TRIGGER.late,
       y: shiftMd,
       stagger: MOTION_STAGGER.measured,
-      delay: profile.wide ? 0.14 : 0.06,
-      duration: profile.duration(0.86),
+      delay: profile.wide ? 0.12 : 0.05,
+      duration: profile.duration(0.88),
     });
   }
 
@@ -123,8 +130,8 @@ export function setupApproachMotion(profile: MotionProfile): void {
       trigger: detail,
       start: MOTION_TRIGGER.reveal,
       y: shiftMd,
-      photoScale: profile.photoScale(1.05),
-      duration: profile.duration(0.95),
+      photoScale: profile.photoScale(1.036),
+      duration: profile.duration(0.96),
     });
   }
 
@@ -136,7 +143,7 @@ export function setupApproachMotion(profile: MotionProfile): void {
       },
       scrollTrigger: {
         trigger: note,
-        start: 'top 86%',
+        start: MOTION_TRIGGER.reveal,
         once: true,
         fastScrollEnd: true,
       },
@@ -146,9 +153,9 @@ export function setupApproachMotion(profile: MotionProfile): void {
       tl.from(
         noteSymbol,
         {
-          scale: 0.84,
+          scale: 0.9,
           opacity: 0,
-          duration: profile.duration(0.74),
+          duration: profile.duration(0.76),
           ease: MOTION_EASE.editorial,
           clearProps: 'transform,opacity',
         },
@@ -162,12 +169,12 @@ export function setupApproachMotion(profile: MotionProfile): void {
         {
           y: shiftSm,
           opacity: 0,
-          duration: profile.duration(0.92),
+          duration: profile.duration(0.94),
           stagger: MOTION_STAGGER.pause,
           ease: MOTION_EASE.editorial,
           clearProps: 'transform,opacity',
         },
-        noteSymbol && noteSymbol.getClientRects().length > 0 ? 0.12 : 0,
+        noteSymbol && noteSymbol.getClientRects().length > 0 ? 0.1 : 0,
       );
     }
   }

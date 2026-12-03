@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { finePointer, phoneLayout } from '../scripts/media';
 import {
   MOTION_DURATION,
   MOTION_EASE,
@@ -14,6 +15,8 @@ import {
 
 export interface RevealLinesOptions {
   tracker?: SettlementTracker;
+  /** Skips SplitText DOM wrapping & ResizeObservers (ideal on mobile phones for 60fps touch scroll). */
+  simple?: boolean;
   trigger?: Element;
   start?: string;
   scrollTrigger?: boolean;
@@ -30,7 +33,8 @@ export interface RevealLinesOptions {
 }
 
 /**
- * Splits a heading into responsive lines with clip masks and animates them upward.
+ * Splits a heading into responsive lines with soft clip masks on larger screens,
+ * or performs a lightweight single-layer fade-rise when `simple` is enabled on phones.
  * Uses SplitText autoSplit + a completion guard so font settlement or viewport
  * resizes never flash an already-revealed heading back to hidden.
  */
@@ -47,8 +51,35 @@ export function revealLines(
     return;
   }
 
+  if (options.simple) {
+    gsap.from(target, {
+      y: 8,
+      opacity: 0,
+      duration: options.duration ?? MOTION_DURATION.reveal,
+      ease: options.ease ?? MOTION_EASE.editorial,
+      delay: options.delay ?? 0,
+      clearProps: 'transform,opacity',
+      onComplete() {
+        options.tracker?.markSettled(target);
+        options.onComplete?.();
+      },
+      ...(useScrollTrigger
+        ? {
+            scrollTrigger: {
+              trigger: options.trigger ?? target,
+              start: options.start ?? MOTION_TRIGGER.reveal,
+              once: true,
+              fastScrollEnd: true,
+            },
+          }
+        : {}),
+    });
+    return;
+  }
+
   let completed = false;
   const linesClass = options.linesClass ?? 'motion-line';
+  const shouldFade = options.fade ?? true;
 
   return SplitText.create(target, {
     type: 'lines',
@@ -73,11 +104,11 @@ export function revealLines(
       }
 
       const tween = gsap.from(self.lines, {
-        yPercent: options.yPercent ?? 112,
-        opacity: options.fade ? 0 : 1,
+        yPercent: options.yPercent ?? 68,
+        opacity: shouldFade ? 0 : 1,
         duration: options.duration ?? MOTION_DURATION.editorial,
         stagger: options.stagger ?? MOTION_STAGGER.editorial,
-        ease: options.ease ?? MOTION_EASE.editorial,
+        ease: options.ease ?? MOTION_EASE.silk,
         delay: options.delay ?? 0,
         clearProps: 'transform,opacity',
         onComplete() {
@@ -154,9 +185,9 @@ export function revealGroup(
     },
   };
 
-  if (options.y !== undefined) fromVars.y = options.y;
-  if (options.x !== undefined) fromVars.x = options.x;
-  if (options.scale !== undefined) fromVars.scale = options.scale;
+  if (options.y !== undefined && options.y !== 0) fromVars.y = options.y;
+  if (options.x !== undefined && options.x !== 0) fromVars.x = options.x;
+  if (options.scale !== undefined && options.scale !== 1) fromVars.scale = options.scale;
 
   if (useScrollTrigger) {
     fromVars.scrollTrigger = {
@@ -186,8 +217,9 @@ export interface RevealPhotoOptions {
 }
 
 /**
- * Editorial photographic reveal: optional soft frame arrival paired with a subtle
- * internal lens exhale (`scale -> 1`). Never hides LCP frames when `fadeFrame: false`.
+ * Editorial photographic reveal: soft frame arrival paired with a subtle desktop
+ * lens exhale (`scale -> 1`). Automatically skips inner `img` scaling when
+ * `photoScale <= 1` so mobile GPUs avoid mid-scroll texture re-rasterization.
  */
 export function revealPhoto(
   frame: HTMLElement | null | undefined,
@@ -204,7 +236,8 @@ export function revealPhoto(
 
   const img = options.img !== undefined ? options.img : frame.querySelector<HTMLImageElement>('img');
   const fadeFrame = options.fadeFrame ?? true;
-  const scaleImg = options.scaleImg ?? true;
+  const targetScale = options.photoScale ?? MOTION_SCALE.photoReveal;
+  const scaleImg = (options.scaleImg ?? true) && targetScale > 1.001;
   const duration = options.duration ?? MOTION_DURATION.photo;
   const ease = options.ease ?? MOTION_EASE.editorial;
 
@@ -230,8 +263,8 @@ export function revealPhoto(
       frame,
       {
         opacity: 0,
-        y: options.y ?? 20,
-        duration: duration * 0.84,
+        y: options.y ?? 14,
+        duration: duration * 0.82,
         ease,
         clearProps: 'transform,opacity',
       },
@@ -243,8 +276,8 @@ export function revealPhoto(
     tl.from(
       img,
       {
-        scale: options.photoScale ?? MOTION_SCALE.photoReveal,
-        duration: duration * 1.15,
+        scale: targetScale,
+        duration: duration * 1.12,
         ease: MOTION_EASE.silk,
         clearProps: 'transform',
       },
@@ -286,7 +319,7 @@ export function batchReveal(
   }
   if (!pending.length) return [];
 
-  const y = options.y ?? 22;
+  const y = options.y ?? 14;
   const scale = options.scale ?? 1;
   const duration = options.duration ?? MOTION_DURATION.reveal;
   const stagger = options.stagger ?? MOTION_STAGGER.editorial;
@@ -329,7 +362,7 @@ export interface SubtleParallaxOptions {
 }
 
 /**
- * Scrubbed depth parallax for non-compact screens.
+ * Scrubbed depth parallax for fine-pointer desktop/tablet screens.
  */
 export function subtleParallax(
   target: gsap.TweenTarget,
@@ -342,7 +375,7 @@ export function subtleParallax(
       trigger: options.trigger,
       start: options.start ?? 'top bottom',
       end: options.end ?? 'bottom top',
-      scrub: options.scrub ?? 0.5,
+      scrub: options.scrub ?? 0.55,
       invalidateOnRefresh: true,
     },
   });
@@ -362,8 +395,8 @@ export interface CrossfadeOptions {
 
 /**
  * Interruptible photographic scene crossfade for Hero, Trust, and Day galleries.
- * Clears only transition-owned properties on completion or interruption so swipe
- * translations and desktop parallax never conflict with gallery crossfades.
+ * Uses pure silky opacity on touch/mobile devices to avoid mid-interaction GPU
+ * texture reallocations, and gentle lens scale settles on fine-pointer screens.
  */
 export function crossfadePhotoScene(
   previous: HTMLElement,
@@ -371,6 +404,7 @@ export function crossfadePhotoScene(
   { mode, automatic, onComplete }: CrossfadeOptions,
 ): CrossfadeHandle {
   const duration = automatic ? MOTION_DURATION.photoAuto : MOTION_DURATION.photoManual;
+  const allowLensScale = finePointer.matches && !phoneLayout.matches;
   const clearTargets: Array<{ target: gsap.TweenTarget; props: string }> = [];
   const killTargets: Element[] = [previous, incoming];
 
@@ -391,61 +425,58 @@ export function crossfadePhotoScene(
     gsap.killTweensOf(killTargets);
 
     clearTargets.push({ target: [incoming, previous], props: 'opacity' });
-    if (incomingImg) clearTargets.push({ target: incomingImg, props: 'transform' });
-    if (previousImg) clearTargets.push({ target: previousImg, props: 'transform' });
-
     tl.fromTo(incoming, { opacity: 0 }, { opacity: 1, duration, ease: MOTION_EASE.flow }, 0);
-    if (incomingImg) {
+
+    if (allowLensScale && incomingImg) {
+      clearTargets.push({ target: incomingImg, props: 'transform' });
       tl.fromTo(
         incomingImg,
         { scale: MOTION_SCALE.photoCrossfade },
-        { scale: 1, duration: duration * 1.38, ease: MOTION_EASE.editorial },
+        { scale: 1, duration: duration * 1.32, ease: MOTION_EASE.silk },
         0,
       );
     }
-    if (previousImg) {
-      tl.to(
-        previousImg,
-        { scale: 1.018, duration, ease: MOTION_EASE.flow },
-        0,
-      );
+    if (allowLensScale && previousImg) {
+      clearTargets.push({ target: previousImg, props: 'transform' });
+      tl.to(previousImg, { scale: 1.012, duration, ease: MOTION_EASE.flow }, 0);
     }
   } else if (mode === 'mosaic') {
     const visibleTiles = [...incoming.querySelectorAll<HTMLElement>('.trust__tile')].filter(
       (tile) => tile.getClientRects().length > 0,
     );
-    const tileImgs = visibleTiles
-      .map((tile) => tile.querySelector<HTMLImageElement>('img'))
-      .filter((img): img is HTMLImageElement => Boolean(img));
+    const tileImgs = allowLensScale
+      ? visibleTiles
+          .map((tile) => tile.querySelector<HTMLImageElement>('img'))
+          .filter((img): img is HTMLImageElement => Boolean(img))
+      : [];
 
     killTargets.push(...visibleTiles, ...tileImgs);
     gsap.killTweensOf(killTargets);
 
     if (visibleTiles.length) {
       clearTargets.push({ target: visibleTiles, props: 'transform,opacity' });
-      if (tileImgs.length) clearTargets.push({ target: tileImgs, props: 'transform' });
-
       tl.fromTo(
         visibleTiles,
-        { opacity: 0, y: 12 },
+        { opacity: 0, ...(allowLensScale ? { y: 7 } : {}) },
         {
           opacity: 1,
-          y: 0,
-          duration: duration * 0.85,
-          stagger: MOTION_STAGGER.tight,
+          ...(allowLensScale ? { y: 0 } : {}),
+          duration: duration * 0.88,
+          stagger: visibleTiles.length > 1 ? MOTION_STAGGER.tight : 0,
           ease: MOTION_EASE.editorial,
         },
         0,
       );
       if (tileImgs.length) {
+        clearTargets.push({ target: tileImgs, props: 'transform' });
         tl.fromTo(
           tileImgs,
-          { scale: 1.048 },
+          { scale: 1.03 },
           {
             scale: 1,
             duration: duration * 1.15,
             stagger: MOTION_STAGGER.tight,
-            ease: MOTION_EASE.editorial,
+            ease: MOTION_EASE.silk,
           },
           0,
         );
@@ -456,14 +487,15 @@ export function crossfadePhotoScene(
     }
   } else if (mode === 'day') {
     // Day uses `display: contents` on scenes; tiles own independent boxes.
-    // Note: Desktop scroll parallax owns `y` on `.day__preview`, so we ONLY animate
-    // opacity on tiles and scale on inner `img`, clearing only those exact properties.
+    // Desktop scroll parallax owns `y` on `.day__preview`, so we clear ONLY opacity on tiles.
     const visibleTiles = [...incoming.querySelectorAll<HTMLElement>('[data-gallery-tile]')].filter(
       (tile) => tile.getClientRects().length > 0,
     );
-    const tileImgs = visibleTiles
-      .map((tile) => tile.querySelector<HTMLImageElement>('img'))
-      .filter((img): img is HTMLImageElement => Boolean(img));
+    const tileImgs = allowLensScale
+      ? visibleTiles
+          .map((tile) => tile.querySelector<HTMLImageElement>('img'))
+          .filter((img): img is HTMLImageElement => Boolean(img))
+      : [];
 
     killTargets.push(...visibleTiles, ...tileImgs);
     gsap.killTweensOf(killTargets);
@@ -473,19 +505,19 @@ export function crossfadePhotoScene(
       if (tileImgs.length) clearTargets.push({ target: tileImgs, props: 'transform' });
 
       visibleTiles.forEach((tile, idx) => {
-        const offset = idx === 0 ? 0 : 0.08;
-        const img = tile.querySelector<HTMLImageElement>('img');
+        const offset = idx === 0 ? 0 : 0.07;
+        const img = allowLensScale ? tile.querySelector<HTMLImageElement>('img') : null;
         tl.fromTo(
           tile,
           { opacity: 0 },
-          { opacity: 1, duration: duration * (idx === 0 ? 1 : 0.9), ease: MOTION_EASE.flow },
+          { opacity: 1, duration: duration * (idx === 0 ? 1 : 0.92), ease: MOTION_EASE.flow },
           offset,
         );
         if (img) {
           tl.fromTo(
             img,
-            { scale: idx === 0 ? 1.038 : 1.048 },
-            { scale: 1, duration: duration * 1.25, ease: MOTION_EASE.editorial },
+            { scale: idx === 0 ? 1.026 : 1.032 },
+            { scale: 1, duration: duration * 1.22, ease: MOTION_EASE.silk },
             offset,
           );
         }
@@ -511,10 +543,13 @@ export function crossfadePhotoScene(
 }
 
 /**
- * Animates the architectural golden/cream thread glints across every AmbientLight
- * SVG arc outside Story's cinema stage (which drives its own arcs along its timeline).
+ * Animates the architectural light thread glints across AmbientLight SVG arcs
+ * strictly on fine-pointer desktop/tablet screens. Disabled on mobile/touch
+ * devices to prevent per-frame CPU SVG stroke repaints during swipe scrolling.
  */
 export function setupAmbientLights(profile: MotionProfile): void {
+  if (profile.lightweight) return;
+
   const lights = [...document.querySelectorAll<HTMLElement>('[data-ambient-light]')];
 
   for (const light of lights) {
@@ -529,32 +564,32 @@ export function setupAmbientLights(profile: MotionProfile): void {
     if (glints.length) {
       gsap.fromTo(
         glints,
-        { strokeDashoffset: 26 },
+        { strokeDashoffset: 24 },
         {
-          strokeDashoffset: -92,
+          strokeDashoffset: -86,
           ease: 'none',
           scrollTrigger: {
             trigger: host,
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 0.7,
+            scrub: 0.8,
           },
         },
       );
     }
 
-    if (area && !profile.compact) {
+    if (area) {
       gsap.fromTo(
         area,
-        { '--ambient-drift': '-16px' },
+        { '--ambient-drift': '-10px' },
         {
-          '--ambient-drift': '16px',
+          '--ambient-drift': '10px',
           ease: 'none',
           scrollTrigger: {
             trigger: host,
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 0.7,
+            scrub: 0.8,
           },
         },
       );

@@ -30,10 +30,13 @@ export function setupTourMotion(profile: MotionProfile): void {
 
   const shiftMd = profile.distance(MOTION_DISTANCE.md);
   const shiftSm = profile.distance(MOTION_DISTANCE.sm);
+  const enableRampParallax = profile.wide && !profile.lightweight;
+  const photoScale = profile.photoScale(1.036);
 
   // 1. Editorial header
   revealLines(title, {
     tracker: profile,
+    simple: profile.compact,
     trigger: heading ?? section,
     start: MOTION_TRIGGER.reveal,
     duration: profile.duration(MOTION_DURATION.editorial),
@@ -45,12 +48,14 @@ export function setupTourMotion(profile: MotionProfile): void {
     trigger: heading ?? section,
     start: MOTION_TRIGGER.reveal,
     y: shiftSm,
-    delay: 0.14,
+    delay: 0.12,
     stagger: MOTION_STAGGER.editorial,
     duration: profile.duration(MOTION_DURATION.reveal),
   });
 
-  // 2. Architectural photography layout (tablet & desktop >= 48rem) vs native snap track (mobile)
+  // 2. Architectural photography layout (tablet & desktop >= 48rem).
+  // On mobile (< 48rem), leave `.tour-gallery` stationary so its `filter: drop-shadow`
+  // and `backdrop-filter` captions never force an expensive mobile offscreen render layer.
   if (profile.tablet) {
     const entranceRow = section.querySelector<HTMLElement>('.tour-entrance');
     const entrancePhoto = section.querySelector<HTMLElement>('.tour-photo--entrance');
@@ -73,14 +78,14 @@ export function setupTourMotion(profile: MotionProfile): void {
       });
 
       if (entrancePhoto) {
-        const img = entrancePhoto.querySelector<HTMLImageElement>('img');
+        const img = photoScale > 1.001 ? entrancePhoto.querySelector<HTMLImageElement>('img') : null;
         const tag = entrancePhoto.querySelector<HTMLElement>('.tour-tag');
         tl.from(
           entrancePhoto,
           {
             y: shiftMd,
             opacity: 0,
-            duration: profile.duration(0.86),
+            duration: profile.duration(0.88),
             ease: MOTION_EASE.editorial,
             clearProps: 'transform,opacity',
           },
@@ -90,7 +95,7 @@ export function setupTourMotion(profile: MotionProfile): void {
           tl.from(
             img,
             {
-              scale: profile.photoScale(1.06),
+              scale: photoScale,
               duration: profile.duration(1.18),
               ease: MOTION_EASE.silk,
               clearProps: 'transform',
@@ -102,69 +107,68 @@ export function setupTourMotion(profile: MotionProfile): void {
           tl.from(
             tag,
             {
-              y: 10,
+              y: 8,
               opacity: 0,
-              duration: profile.duration(0.58),
+              duration: profile.duration(0.6),
               ease: MOTION_EASE.editorial,
               clearProps: 'transform,opacity',
             },
-            0.22,
+            0.2,
           );
         }
       }
 
       if (rampPhoto) {
-        const img = rampPhoto.querySelector<HTMLImageElement>('img');
+        const img = photoScale > 1.001 ? rampPhoto.querySelector<HTMLImageElement>('img') : null;
         const tag = rampPhoto.querySelector<HTMLElement>('.tour-tag');
-        // On wide desktop, scrubbed parallax owns `y` on `.tour-photo--ramp`, so entrance animates opacity only.
         tl.from(
           rampPhoto,
           {
             opacity: 0,
-            ...(profile.wide ? {} : { y: shiftMd }),
-            duration: profile.duration(0.86),
+            ...(enableRampParallax ? {} : { y: shiftMd }),
+            duration: profile.duration(0.88),
             ease: MOTION_EASE.editorial,
-            clearProps: profile.wide ? 'opacity' : 'transform,opacity',
+            clearProps: enableRampParallax ? 'opacity' : 'transform,opacity',
           },
-          0.12,
+          0.1,
         );
         if (img) {
           tl.from(
             img,
             {
-              scale: profile.photoScale(1.06),
+              scale: photoScale,
               duration: profile.duration(1.18),
               ease: MOTION_EASE.silk,
               clearProps: 'transform',
             },
-            0.12,
+            0.1,
           );
         }
         if (tag) {
           tl.from(
             tag,
             {
-              y: 10,
+              y: 8,
               opacity: 0,
-              duration: profile.duration(0.58),
+              duration: profile.duration(0.6),
               ease: MOTION_EASE.editorial,
               clearProps: 'transform,opacity',
             },
-            0.32,
+            0.28,
           );
         }
       }
     }
 
-    // Subtle spatial parallax on the offset ramp photograph on wide desktop
-    if (profile.wide && entranceRow && rampPhoto) {
+    // Subtle spatial parallax on the offset ramp photograph on fine-pointer wide desktop
+    if (enableRampParallax && entranceRow && rampPhoto) {
       subtleParallax(rampPhoto, {
         trigger: entranceRow,
         start: 'top bottom',
         end: 'bottom top',
-        scrub: 0.55,
-        from: { y: 20 },
-        to: { y: -18 },
+        scrub: 0.65,
+        from: { y: 14 },
+        to: { y: -12 },
       });
     }
 
@@ -176,16 +180,16 @@ export function setupTourMotion(profile: MotionProfile): void {
         trigger: row2Trigger,
         start: MOTION_TRIGGER.reveal,
         y: shiftMd,
-        photoScale: profile.photoScale(1.055),
-        duration: profile.duration(0.92),
+        photoScale,
+        duration: profile.duration(0.94),
       });
       revealGroup(activitiesPhoto.querySelector('.tour-tag'), {
         tracker: profile,
         trigger: row2Trigger,
         start: MOTION_TRIGGER.reveal,
-        y: 10,
-        delay: 0.22,
-        duration: profile.duration(0.58),
+        y: 8,
+        delay: 0.2,
+        duration: profile.duration(0.6),
       });
     }
 
@@ -195,28 +199,19 @@ export function setupTourMotion(profile: MotionProfile): void {
         trigger: row2Trigger,
         start: MOTION_TRIGGER.reveal,
         y: shiftMd,
-        delay: 0.12,
-        photoScale: profile.photoScale(1.055),
-        duration: profile.duration(0.92),
+        delay: 0.1,
+        photoScale,
+        duration: profile.duration(0.94),
       });
       revealGroup(detailsPhoto.querySelector('.tour-tag'), {
         tracker: profile,
         trigger: row2Trigger,
         start: MOTION_TRIGGER.reveal,
-        y: 10,
-        delay: 0.3,
-        duration: profile.duration(0.58),
+        y: 8,
+        delay: 0.28,
+        duration: profile.duration(0.6),
       });
     }
-  } else {
-    const mobileGallery = section.querySelector<HTMLElement>('.tour-gallery');
-    revealGroup(mobileGallery, {
-      tracker: profile,
-      trigger: mobileGallery ?? section,
-      start: MOTION_TRIGGER.reveal,
-      y: shiftMd,
-      duration: profile.duration(0.76),
-    });
   }
 
   // 3. Calm central / closing invitation
@@ -224,7 +219,7 @@ export function setupTourMotion(profile: MotionProfile): void {
     revealGroup(invitationItems, {
       tracker: profile,
       trigger: invitation,
-      start: 'top 88%',
+      start: MOTION_TRIGGER.early,
       y: shiftSm,
       stagger: MOTION_STAGGER.editorial,
       duration: profile.duration(MOTION_DURATION.reveal),

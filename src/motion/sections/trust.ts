@@ -33,14 +33,14 @@ export function setupTrustMotion(profile: MotionProfile): void {
   const shiftMd = profile.distance(MOTION_DISTANCE.md);
   const shiftSm = profile.distance(MOTION_DISTANCE.sm);
 
-  // 1. Editorial heading & intro copy
+  // 1. Soft editorial heading & intro copy
   revealLines(title, {
     tracker: profile,
+    simple: profile.compact,
     trigger: section.querySelector('.trust__message') ?? section,
     start: MOTION_TRIGGER.reveal,
     duration: profile.duration(MOTION_DURATION.editorial),
     stagger: MOTION_STAGGER.editorial,
-    ease: MOTION_EASE.editorial,
   });
 
   revealGroup(leadParagraph, {
@@ -48,18 +48,22 @@ export function setupTrustMotion(profile: MotionProfile): void {
     trigger: section.querySelector('.trust__message') ?? section,
     start: MOTION_TRIGGER.reveal,
     y: shiftSm,
-    delay: 0.16,
+    delay: 0.14,
     duration: profile.duration(MOTION_DURATION.reveal),
   });
 
-  // 2. Asymmetric photo mosaic cascade (active visible tiles only; clears props for gallery switching)
+  // 2. Asymmetric photo mosaic cascade (skips inner img scale on mobile/touch for zero GPU hitch)
   if (activeScene && media && !profile.isSettled(media) && !isAboveViewport(media)) {
     const visibleTiles = [...activeScene.querySelectorAll<HTMLElement>('.trust__tile')].filter(
       (tile) => tile.getClientRects().length > 0,
     );
-    const tileImgs = visibleTiles
-      .map((tile) => tile.querySelector<HTMLImageElement>('img'))
-      .filter((img): img is HTMLImageElement => Boolean(img));
+    const photoScale = profile.photoScale(1.038);
+    const tileImgs =
+      photoScale > 1.001
+        ? visibleTiles
+            .map((tile) => tile.querySelector<HTMLImageElement>('img'))
+            .filter((img): img is HTMLImageElement => Boolean(img))
+        : [];
 
     if (visibleTiles.length) {
       const tl = gsap.timeline({
@@ -80,7 +84,7 @@ export function setupTrustMotion(profile: MotionProfile): void {
           y: shiftMd,
           opacity: 0,
           duration: profile.duration(0.84),
-          stagger: MOTION_STAGGER.editorial,
+          stagger: visibleTiles.length > 1 ? MOTION_STAGGER.editorial : 0,
           ease: MOTION_EASE.editorial,
           clearProps: 'transform,opacity',
         },
@@ -91,7 +95,7 @@ export function setupTrustMotion(profile: MotionProfile): void {
         tl.from(
           tileImgs,
           {
-            scale: profile.photoScale(1.06),
+            scale: photoScale,
             duration: profile.duration(1.08),
             stagger: MOTION_STAGGER.editorial,
             ease: MOTION_EASE.silk,
@@ -105,13 +109,13 @@ export function setupTrustMotion(profile: MotionProfile): void {
         tl.from(
           pagination,
           {
-            y: 10,
+            y: 8,
             opacity: 0,
-            duration: profile.duration(0.55),
+            duration: profile.duration(0.58),
             ease: MOTION_EASE.editorial,
             clearProps: 'transform,opacity',
           },
-          0.26,
+          0.22,
         );
       }
     }
@@ -142,22 +146,22 @@ export function setupTrustMotion(profile: MotionProfile): void {
     revealGroup(invitationItems, {
       tracker: profile,
       trigger: invitation,
-      start: 'top 90%',
+      start: MOTION_TRIGGER.early,
       y: shiftSm,
       stagger: MOTION_STAGGER.tight,
-      duration: profile.duration(0.66),
+      duration: profile.duration(0.72),
     });
   }
 
-  // 5. Desktop depth: accentuates the photo mosaic rising above `--trust-surface-top`
-  if (profile.desktop && media) {
+  // 5. Desktop depth: subtly accentuates the photo mosaic rising above `--trust-surface-top`
+  if (profile.desktop && !profile.lightweight && media) {
     subtleParallax(media, {
       trigger: section,
       start: 'top bottom',
       end: 'bottom top',
-      scrub: 0.6,
-      from: { y: 18 },
-      to: { y: -18 },
+      scrub: 0.7,
+      from: { y: 12 },
+      to: { y: -12 },
     });
   }
 }

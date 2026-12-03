@@ -114,10 +114,10 @@ export function setupStoryMotion(
           const paragraph = scene.querySelector<HTMLElement>('.story__copy p');
           const botany = scene.querySelector<HTMLElement>('.story__botany');
           const frame = scene.querySelector<HTMLElement>('[data-story-frame]');
-          const glints = [...scene.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
 
           revealLines(heading, {
             tracker: profile,
+            simple: profile.compact,
             trigger: scene,
             start: MOTION_TRIGGER.reveal,
             duration: profile.duration(MOTION_DURATION.editorial),
@@ -129,7 +129,7 @@ export function setupStoryMotion(
             trigger: scene,
             start: MOTION_TRIGGER.reveal,
             y: shiftSm,
-            delay: 0.16,
+            delay: 0.14,
             duration: profile.duration(MOTION_DURATION.reveal),
             stagger: MOTION_STAGGER.tight,
           });
@@ -139,32 +139,35 @@ export function setupStoryMotion(
             trigger: frame ?? scene,
             start: MOTION_TRIGGER.reveal,
             y: shiftMd,
-            photoScale: profile.photoScale(1.05),
+            photoScale: profile.photoScale(1.036),
             duration: profile.duration(MOTION_DURATION.photo),
           });
 
-          if (glints.length) {
-            gsap.fromTo(
-              glints,
-              { strokeDashoffset: 26 },
-              {
-                strokeDashoffset: -90,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: scene,
-                  start: 'top bottom',
-                  end: 'bottom top',
-                  scrub: 0.7,
+          if (!profile.lightweight) {
+            const glints = [...scene.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
+            if (glints.length) {
+              gsap.fromTo(
+                glints,
+                { strokeDashoffset: 24 },
+                {
+                  strokeDashoffset: -86,
+                  ease: 'none',
+                  scrollTrigger: {
+                    trigger: scene,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 0.8,
+                  },
                 },
-              },
-            );
+              );
+            }
           }
         }
 
         revealGroup(visit, {
           tracker: profile,
           trigger: visit,
-          start: 'top 90%',
+          start: MOTION_TRIGGER.early,
           y: shiftSm,
           duration: profile.duration(MOTION_DURATION.reveal),
         });
@@ -219,8 +222,11 @@ export function setupStoryMotion(
 
       visit.inert = true;
 
-      // Chapter 1 opening arrival as the section approaches the sticky threshold (once).
-      if (!profile.isSettled(hands) && !isAboveViewport(section)) {
+      const compact = Boolean(conditions.phoneCinema);
+
+      // On desktop, give Chapter 1 a gentle entrance as Story approaches.
+      // On phones, keep Chapter 1 immediately grounded so entering the sticky stage is hitch-free.
+      if (!compact && !profile.isSettled(hands) && !isAboveViewport(section)) {
         const handsHeading = hands.querySelector<HTMLElement>('#story-title');
         const handsParagraph = hands.querySelector<HTMLElement>('.story__copy p');
         const handsFrame = hands.querySelector<HTMLElement>('[data-story-frame]');
@@ -238,7 +244,7 @@ export function setupStoryMotion(
           trigger: section,
           start: MOTION_TRIGGER.reveal,
           y: profile.distance(MOTION_DISTANCE.sm),
-          delay: 0.15,
+          delay: 0.14,
           duration: profile.duration(MOTION_DURATION.reveal),
         });
 
@@ -263,12 +269,7 @@ export function setupStoryMotion(
       }
 
       const events = new AbortController();
-      const compact = Boolean(conditions.phoneCinema);
       const playhead = { progress: 0 };
-
-      const handsGlints = [...hands.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
-      const workshopGlints = [...workshop.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
-      const tableGlints = [...table.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
 
       const {
         handsDriftEnd,
@@ -286,9 +287,10 @@ export function setupStoryMotion(
       const workshopMidpoint = (workshopStart + workshopSettled) / 2;
       const tableDuration = tableSettled - tableStart;
       const tableMidpoint = (tableStart + tableSettled) / 2;
-      const copyRise = compact ? 16 : 26;
-      const photoScale = compact ? 1.055 : 1.08;
+      const copyRise = compact ? 12 : 20;
+      const photoScale = compact ? 1.04 : 1.06;
 
+      // Guard every DOM write so `onUpdate` causes zero redundant style invalidations per frame.
       const updateScene = (scene: HTMLElement, covered: boolean, available: boolean) => {
         const inert = !available;
         if (scene.inert !== inert) {
@@ -297,7 +299,9 @@ export function setupStoryMotion(
           }
           scene.inert = inert;
         }
-        scene.toggleAttribute('data-story-covered', covered);
+        if (scene.hasAttribute('data-story-covered') !== covered) {
+          scene.toggleAttribute('data-story-covered', covered);
+        }
       };
 
       const render = () => {
@@ -320,12 +324,12 @@ export function setupStoryMotion(
       };
 
       const timeline = gsap.timeline({
-        defaults: { ease: MOTION_EASE.breath },
+        defaults: { ease: MOTION_EASE.breath, force3D: true },
         scrollTrigger: {
           trigger: reel,
           start: () => 'top ' + getComputedStyle(document.documentElement).scrollPaddingTop,
           end: 'bottom bottom',
-          scrub: compact ? 0.25 : 0.4,
+          scrub: compact ? 0.1 : 0.34,
           invalidateOnRefresh: true,
         },
       });
@@ -337,20 +341,14 @@ export function setupStoryMotion(
         .to(playhead, { progress: 1, ease: 'none', duration: 1 }, 0)
 
         // Chapter 1 — Hands creating: organic lens depth & floating inset detail
-        .to(portrait, { scale: photoScale, duration: handsDriftEnd }, 0.04)
-        .to(detail, { y: compact ? -10 : -20, scale: 1.045, duration: handsDriftEnd }, 0.04)
-        .to(handsCopy, { y: compact ? -10 : -18, duration: 0.22 }, 0.14);
+        .to(portrait, { scale: photoScale, duration: handsDriftEnd }, 0.05)
+        .to(detail, { y: compact ? -8 : -16, scale: compact ? 1.025 : 1.038, duration: handsDriftEnd }, 0.05);
 
-      if (handsBotany) {
-        timeline.to(handsBotany, { y: compact ? -6 : -12, rotation: -4, duration: 0.3 }, 0.06);
-      }
-      if (handsGlints.length) {
-        timeline.fromTo(
-          handsGlints,
-          { strokeDashoffset: 24 },
-          { strokeDashoffset: -76, ease: 'none', duration: workshopSettled },
-          0,
-        );
+      if (!compact) {
+        timeline.to(handsCopy, { y: -14, duration: 0.22 }, 0.14);
+        if (handsBotany) {
+          timeline.to(handsBotany, { y: -10, rotation: -3, duration: 0.3 }, 0.06);
+        }
       }
 
       // Chapter 2 — Garden circle: measured arrival + serene breathing hold
@@ -358,16 +356,11 @@ export function setupStoryMotion(
         .fromTo(workshop, { opacity: 0 }, { opacity: 1, duration: workshopDuration }, workshopStart)
         .fromTo(
           workshopFrame,
-          { y: compact ? 20 : 34, scale: 0.965 },
+          { y: compact ? 14 : 26, scale: compact ? 0.98 : 0.972 },
           { y: 0, scale: 1, duration: workshopDuration },
           workshopStart,
         )
         .fromTo(activity, { scale: photoScale }, { scale: 1, duration: workshopDuration }, workshopStart)
-        .to(
-          activity,
-          { scale: compact ? 1.016 : 1.024, ease: 'none', duration: workshopHoldEnd - workshopSettled },
-          workshopSettled,
-        )
         .fromTo(
           workshopCopy,
           { y: copyRise },
@@ -375,28 +368,27 @@ export function setupStoryMotion(
           workshopMidpoint,
         );
 
-      if (workshopBotany) {
-        timeline.fromTo(
-          workshopBotany,
-          { y: compact ? 8 : 14 },
-          { y: 0, ease: MOTION_EASE.editorial, duration: workshopDuration * 0.6 },
-          workshopMidpoint,
+      if (!compact) {
+        timeline.to(
+          activity,
+          { scale: 1.018, ease: 'none', duration: workshopHoldEnd - workshopSettled },
+          workshopSettled,
         );
-      }
-      if (workshopGlints.length) {
-        timeline.fromTo(
-          workshopGlints,
-          { strokeDashoffset: 28 },
-          { strokeDashoffset: -68, ease: 'none', duration: tableStart - workshopStart },
-          workshopStart,
-        );
+        if (workshopBotany) {
+          timeline.fromTo(
+            workshopBotany,
+            { y: 10 },
+            { y: 0, ease: MOTION_EASE.editorial, duration: workshopDuration * 0.6 },
+            workshopMidpoint,
+          );
+        }
       }
 
       // Chapter 3 — Warmth together: chromatic forest immersion + calm CTA arrival
       timeline
         .fromTo(
           table,
-          { opacity: 0, scale: 0.972, y: compact ? 18 : 30 },
+          { opacity: 0, scale: compact ? 0.985 : 0.978, y: compact ? 14 : 24 },
           { opacity: 1, scale: 1, y: 0, duration: tableDuration },
           tableStart,
         )
@@ -409,18 +401,41 @@ export function setupStoryMotion(
         )
         .fromTo(
           visit,
-          { y: compact ? 12 : 20, opacity: 0 },
+          { y: compact ? 10 : 16, opacity: 0 },
           { y: 0, opacity: 1, ease: MOTION_EASE.editorial, duration: visitDuration },
           visitStart,
         );
 
-      if (tableGlints.length) {
-        timeline.fromTo(
-          tableGlints,
-          { strokeDashoffset: 24 },
-          { strokeDashoffset: -78, ease: 'none', duration: 1 - tableStart },
-          tableStart,
-        );
+      // SVG strokeDashoffset glints run strictly on fine-pointer desktop (zero mobile SVG paint cost).
+      if (!compact && !profile.lightweight) {
+        const handsGlints = [...hands.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
+        const workshopGlints = [...workshop.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
+        const tableGlints = [...table.querySelectorAll<SVGPathElement>('.ambient-light__glint')];
+
+        if (handsGlints.length) {
+          timeline.fromTo(
+            handsGlints,
+            { strokeDashoffset: 24 },
+            { strokeDashoffset: -72, ease: 'none', duration: workshopSettled },
+            0,
+          );
+        }
+        if (workshopGlints.length) {
+          timeline.fromTo(
+            workshopGlints,
+            { strokeDashoffset: 28 },
+            { strokeDashoffset: -64, ease: 'none', duration: tableStart - workshopStart },
+            workshopStart,
+          );
+        }
+        if (tableGlints.length) {
+          timeline.fromTo(
+            tableGlints,
+            { strokeDashoffset: 24 },
+            { strokeDashoffset: -74, ease: 'none', duration: 1 - tableStart },
+            tableStart,
+          );
+        }
       }
 
       timeline.eventCallback('onUpdate', render);

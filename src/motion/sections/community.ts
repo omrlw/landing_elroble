@@ -37,30 +37,34 @@ export function setupCommunityMotion(profile: MotionProfile): void {
     );
     const profileLinks = community.querySelector<HTMLElement>('.profile-links');
 
-    revealGroup(community, {
-      tracker: profile,
-      trigger: community,
-      start: 'top 92%',
-      y: shiftMd,
-      duration: profile.duration(0.8),
-    });
+    // On desktop/tablet lift the elevated paper card subtly; on phones skip animating the
+    // whole shadowed card wrapper so mobile GPUs avoid large layer promotion.
+    if (!profile.compact) {
+      revealGroup(community, {
+        tracker: profile,
+        trigger: community,
+        start: MOTION_TRIGGER.early,
+        y: shiftMd,
+        duration: profile.duration(0.84),
+      });
+    }
 
     revealGroup(oak, {
       tracker: profile,
       trigger: community,
       start: MOTION_TRIGGER.reveal,
-      y: 12,
-      scale: 0.92,
-      duration: profile.duration(0.68),
+      y: 8,
+      duration: profile.duration(0.72),
     });
 
     revealLines(title, {
       tracker: profile,
+      simple: profile.compact,
       trigger: community,
       start: MOTION_TRIGGER.reveal,
       duration: profile.duration(MOTION_DURATION.editorial),
       stagger: MOTION_STAGGER.editorial,
-      delay: 0.08,
+      delay: 0.06,
     });
 
     revealGroup(descriptions, {
@@ -68,15 +72,19 @@ export function setupCommunityMotion(profile: MotionProfile): void {
       trigger: community,
       start: MOTION_TRIGGER.reveal,
       y: shiftSm,
-      delay: 0.18,
-      duration: profile.duration(0.68),
+      delay: 0.14,
+      duration: profile.duration(0.72),
     });
 
     const postersList = community.querySelector<HTMLElement>('.posters');
     if (posters.length && postersList && !profile.isSettled(postersList) && !isAboveViewport(community)) {
-      const posterImgs = posters
-        .map((poster) => poster.querySelector<HTMLImageElement>('.poster-image'))
-        .filter((img): img is HTMLImageElement => Boolean(img));
+      const photoScale = profile.photoScale(1.036);
+      const posterImgs =
+        photoScale > 1.001
+          ? posters
+              .map((poster) => poster.querySelector<HTMLImageElement>('.poster-image'))
+              .filter((img): img is HTMLImageElement => Boolean(img))
+          : [];
 
       const tl = gsap.timeline({
         onComplete() {
@@ -95,8 +103,8 @@ export function setupCommunityMotion(profile: MotionProfile): void {
         {
           y: shiftMd,
           opacity: 0,
-          duration: profile.duration(0.76),
-          stagger: MOTION_STAGGER.editorial,
+          duration: profile.duration(0.8),
+          stagger: posters.length > 1 ? MOTION_STAGGER.editorial : 0,
           ease: MOTION_EASE.editorial,
           clearProps: 'transform,opacity',
         },
@@ -107,8 +115,8 @@ export function setupCommunityMotion(profile: MotionProfile): void {
         tl.from(
           posterImgs,
           {
-            scale: profile.photoScale(1.055),
-            duration: profile.duration(1.04),
+            scale: photoScale,
+            duration: profile.duration(1.06),
             stagger: MOTION_STAGGER.editorial,
             ease: MOTION_EASE.silk,
             clearProps: 'transform',
@@ -121,9 +129,9 @@ export function setupCommunityMotion(profile: MotionProfile): void {
     revealGroup(profileLinks, {
       tracker: profile,
       trigger: profileLinks ?? community,
-      start: 'top 92%',
+      start: MOTION_TRIGGER.early,
       y: shiftSm,
-      duration: profile.duration(0.64),
+      duration: profile.duration(0.68),
     });
   }
 
@@ -145,18 +153,18 @@ export function setupCommunityMotion(profile: MotionProfile): void {
     revealGroup(mainBlocks, {
       tracker: profile,
       trigger: footer,
-      start: 'top 90%',
+      start: MOTION_TRIGGER.early,
       y: shiftSm,
       stagger: MOTION_STAGGER.editorial,
-      duration: profile.duration(0.68),
+      duration: profile.duration(0.72),
     });
 
     revealGroup(meta, {
       tracker: profile,
       trigger: meta ?? footer,
-      start: 'top 96%',
-      y: 10,
-      duration: profile.duration(0.56),
+      start: 'top 97%',
+      y: 8,
+      duration: profile.duration(0.6),
     });
   }
 }

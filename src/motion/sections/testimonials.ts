@@ -26,9 +26,10 @@ export function setupTestimonialsMotion(profile: MotionProfile): void {
   // 1. Calm editorial heading
   revealLines(title, {
     tracker: profile,
+    simple: profile.compact,
     trigger: opening ?? section,
     start: MOTION_TRIGGER.reveal,
-    duration: profile.duration(0.84),
+    duration: profile.duration(0.86),
     stagger: MOTION_STAGGER.editorial,
   });
 
@@ -57,7 +58,7 @@ export function setupTestimonialsMotion(profile: MotionProfile): void {
       start: MOTION_TRIGGER.reveal,
       y: shiftSm,
       stagger: MOTION_STAGGER.tight,
-      duration: profile.duration(0.66),
+      duration: profile.duration(0.72),
     });
   }
 
@@ -65,8 +66,8 @@ export function setupTestimonialsMotion(profile: MotionProfile): void {
   revealGroup(controls, {
     tracker: profile,
     trigger: controls ?? section,
-    start: 'top 94%',
-    y: 10,
-    duration: profile.duration(0.52),
+    start: MOTION_TRIGGER.early,
+    y: 8,
+    duration: profile.duration(0.56),
   });
 }
