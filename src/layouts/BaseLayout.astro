@@ -1,22 +1,27 @@
 ---
 import 'lenis/dist/lenis.css';
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import { business } from '../config/business';
+import { homeSeo, homeStructuredData } from '../config/seo';
+import entrance from '../assets/opening/hero.png';
 
-interface Props {
-  title?: string;
-  description?: string;
-}
-
-const {
-  title = 'El Roble | Centro de día para adultos mayores en Arequipa',
-  description = 'El Roble acompaña a personas mayores en Arequipa con actividades, compañía y atención geriátrica. Conoce nuestro centro de día en Vallecito y agenda una visita.',
-} = Astro.props;
-
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const { title, description, language, imageAlt } = homeSeo;
+const canonical = new URL('/', Astro.site ?? Astro.url);
+const socialImage = await getImage({
+  src: entrance,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpeg',
+  quality: 82,
+});
+const imageUrl = new URL(socialImage.src, canonical).href;
+const structuredData = JSON.stringify(homeStructuredData(canonical, imageUrl)).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="es-PE">
+<html lang={language}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,14 +31,21 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <link rel="preload" href="/fonts/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
-    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="canonical" href={canonical.href} />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_PE" />
-    <meta property="og:site_name" content="El Roble" />
+    <meta property="og:locale" content={language.replace('-', '_')} />
+    <meta property="og:site_name" content={business.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
+    <script is:inline type="application/ld+json" set:html={structuredData}></script>
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>

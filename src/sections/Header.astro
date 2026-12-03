@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Cta from '../components/Cta.astro';
 import ActionIcon from '../components/ActionIcon.astro';
-import { business, phoneUrl } from '../config/business';
+import { phoneLabel, phoneUrl } from '../config/business';
 import logo from '../assets/opening/brand.png';
 
 const primaryLinks = [
@@ -14,11 +14,10 @@ const primaryLinks = [
 
 const moreLinks = [
   { label: 'Recorrido', href: '#recorrido' },
-  { label: 'Testimonios', href: '#testimonios' },
   { label: 'Preguntas frecuentes', href: '#preguntas' },
   { label: 'Contacto', href: '#contacto' },
 ];
-const mobileSections = new Set(['#centro-de-dia', '#enfoque', '#programa', '#recorrido', '#contacto']);
+const mobileSections = new Set(['#centro-de-dia', '#enfoque', '#programa', '#recorrido', '#preguntas', '#contacto']);
 const glassControl = 'liquid-glass liquid-glass--clear liquid-glass--interactive';
 const glassLink = `${glassControl} liquid-glass--underlay`;
 const brandImage = {
@@ -79,7 +78,7 @@ const brandImage = {
 
       <div class="site-nav__card-actions">
         <Cta class="site-nav__card-cta" icon="whatsapp" label="Agendar visita" />
-        <a class:list={['site-nav__card-phone', glassLink]} href={phoneUrl} aria-label={`Llamar al ${business.phone}`}>
+        <a class:list={['site-nav__card-phone', glassLink]} href={phoneUrl} aria-label={`Llamar al ${phoneLabel}`}>
           <ActionIcon class="site-header__phone-icon" name="phone" />
           <span>Llamar</span>
         </a>
@@ -88,9 +87,9 @@ const brandImage = {
 
     <div class="site-header__offer" data-first-visit-dock></div>
     <div class="site-header__actions">
-      <a class:list={['site-header__phone', glassLink]} href={phoneUrl} aria-label={`Llamar al ${business.phone}`}>
+      <a class:list={['site-header__phone', glassLink]} href={phoneUrl} aria-label={`Llamar al ${phoneLabel}`}>
         <ActionIcon class="site-header__phone-icon" name="phone" />
-        <span class="site-header__phone-number">{business.phone}</span>
+        <span class="site-header__phone-number">{phoneLabel}</span>
         <span class="site-header__phone-short">Llamar</span>
       </a>
 
@@ -99,7 +98,6 @@ const brandImage = {
         type="button"
         popovertarget="opening-menu"
         aria-controls="opening-menu"
-        aria-expanded="false"
         aria-label="Menú de navegación"
       >
         <span class="site-header__menu-label">Menú</span>
@@ -178,7 +176,10 @@ const brandImage = {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .site-header { transition: --site-header-expanded var(--motion-exit) ease-out; }
+    .site-header {
+      transition: --site-header-expanded var(--motion-exit) ease-out,
+        border-block-end-color 520ms var(--ease-in-out);
+    }
   }
 
   .site-header__inner {

@@ -6,6 +6,7 @@ import Pictogram from '../components/Pictogram.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
 import GalleryFallback from '../components/GalleryFallback.astro';
 import { business, firstVisitUrl } from '../config/business';
+import { homeSeo } from '../config/seo';
 import { getPortraitImage, portraitAspect, portraitMedia } from '../config/photography';
 import hero from '../assets/opening/hero.png';
 import sharedActivity from '../assets/opening/hero-actividad-compartida.jpg';
@@ -22,7 +23,7 @@ const [openingPortrait, roomPortrait] = await Promise.all([
 ]);
 
 const photos = [
-  { src: hero, portrait: openingPortrait, alt: 'Entrada de El Roble con un sendero entre jardines' },
+  { src: hero, portrait: openingPortrait, alt: homeSeo.imageAlt },
   { src: sharedActivity, alt: 'Varias personas comparten un juego de mesa en el salón', position: '50% 35%' },
   { src: room, portrait: roomPortrait, alt: 'Salón de El Roble con mesas de madera y ventanas decoradas', position: '56% 50%' },
   { src: workshop, alt: 'Tablero de actividades y materiales preparados para un taller', position: '50% 54%' },
@@ -43,7 +44,7 @@ function photoSizes(aspect: number) {
 const credentials = [
   { label: 'Acreditación MIMP', icon: 'mimp' },
   { label: 'Centro de día', icon: 'sunrise' },
-  { label: 'Cuidado geriátrico', icon: 'heart' },
+  { label: 'Acompañamiento', icon: 'heart' },
   { label: 'Evaluación previa', icon: 'evaluation' },
 ] as const;
 ---
@@ -53,18 +54,18 @@ const credentials = [
   <div class="container opening-hero__inner">
     <div class="opening-hero__lead">
       <h1 id="opening-title">
-        <span>Una vida activa,</span>
-        <em>acompañada <span class="hero-ending">con dignidad.<Image class="hero-leaf" src={oakLeaf} alt="" aria-hidden="true"
+        <span>Centro de día</span>{' '}
+        <em>para adultos <span class="hero-ending">mayores.<Image class="hero-leaf" src={oakLeaf} alt="" aria-hidden="true"
           width={64} widths={[40, 64, 112]} sizes="(min-width: 73rem) 50px, 30px"
           format="webp" loading="eager" decoding="async" /></span></em>
       </h1>
       <div class="opening-hero__intro">
-        <p>Acompañamiento integral durante el día para cuidar la autonomía, el bienestar y los vínculos de cada persona mayor.</p>
-        <Cta class="opening-hero__discover" href="#centro-de-dia" label="Descubre nuestro centro" variant="oak" />
+        <p>En El Roble compartimos las mañanas con actividades de memoria, movimiento y convivencia en Vallecito, Arequipa.</p>
+        <Cta class="opening-hero__discover" href="#centro-de-dia" label="Conoce el centro de día" variant="oak" />
       </div>
     </div>
 
-    <div class="hero-media" id="hero-gallery" data-gallery="photos" data-swipe-gallery>
+    <div class="hero-media" id="hero-gallery" data-gallery="photos" data-gallery-motion="hero" data-swipe-gallery>
       <div class="hero-media__photos" id="hero-gallery-photos">
         {photos.map(({ src, alt, position, portrait }, index) => {
           const sizes = photoSizes(src.width / src.height);

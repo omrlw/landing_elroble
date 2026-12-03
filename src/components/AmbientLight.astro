@@ -19,6 +19,7 @@ const paths = arcs[profile];
 ---
 
 <span class:list={['ambient-light', `ambient-light--${tone}`, { 'ambient-light--end': side === 'end' }]}
+  data-ambient-light
   aria-hidden="true">
   <span class="ambient-light__area">
     <svg class="ambient-light__arc" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
@@ -59,12 +60,12 @@ const paths = arcs[profile];
     inset-inline-start: 0;
     inline-size: min(var(--ambient-size, clamp(15rem, 31vw, 32rem)), 74%);
     aspect-ratio: var(--ambient-aspect, 1.22);
-    translate: calc(-1 * var(--ambient-crop, 16%)) var(--ambient-shift, -50%);
+    translate: calc(-1 * var(--ambient-crop, 16%)) calc(var(--ambient-shift, -50%) + var(--ambient-drift, 0px));
   }
 
   .ambient-light--end .ambient-light__area {
     inset-inline: auto 0;
-    translate: var(--ambient-crop, 16%) var(--ambient-shift, -50%);
+    translate: var(--ambient-crop, 16%) calc(var(--ambient-shift, -50%) + var(--ambient-drift, 0px));
   }
 
   .ambient-light__arc {

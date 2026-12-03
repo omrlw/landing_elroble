@@ -13,7 +13,7 @@ npm run dev
 
 ## Producción
 
-Configura `SITE_URL` con la URL pública del sitio en el entorno de compilación para generar la URL canónica y `og:url`.
+La compilación usa `https://elroblecentrogeriatrico.com/` para la URL canónica, los metadatos sociales y el sitemap. `SITE_URL` permite cambiar el origen si el dominio del sitio cambia.
 
 ```sh
 npm run check

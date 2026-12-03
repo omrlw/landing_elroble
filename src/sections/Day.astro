@@ -6,6 +6,7 @@ import GalleryPlayback from '../components/GalleryPlayback.astro';
 import GalleryFallback from '../components/GalleryFallback.astro';
 import BotanicalArt from '../components/BotanicalArt.astro';
 import Pictogram from '../components/Pictogram.astro';
+import { business } from '../config/business';
 import blocks from '../assets/centro-de-dia/juego-de-colores.jpg';
 import groupMovement from '../assets/centro-de-dia/movimiento-al-aire-libre.jpg';
 import painting from '../assets/centro-de-dia/pintura-con-las-manos.jpg';
@@ -27,7 +28,7 @@ const activities = [
   },
   {
     title: 'Moverse y expresarse.',
-    description: 'Taichí, expresión corporal y terapia ocupacional, con participación adaptada a las capacidades de cada persona.',
+    description: 'Movimiento suave y expresión corporal, con apoyo según las capacidades de cada persona.',
     icon: 'movement' as const,
     image: groupMovement,
     alt: 'Varias personas se toman de las manos y se mueven en una ronda al aire libre',
@@ -50,14 +51,14 @@ const facilities = [
 ];
 ---
 
-<section class="day" id="centro-de-dia" tabindex="-1" aria-labelledby="day-title" data-gallery="photos">
+<section class="day" id="centro-de-dia" tabindex="-1" aria-labelledby="day-title" data-gallery="photos" data-gallery-motion="day">
   <AmbientLight profile="sweep" side="end" />
   <div class="container day__inner">
     <div class="day__heading">
-      <h2 id="day-title">Un día con compañía.<br /><em>Conectada con casa.</em></h2>
+      <h2 id="day-title">Una mañana en compañía.<br /><em>Al terminar, a casa.</em></h2>
       <div class="day__description">
-        <p>El Roble es un centro de día para personas adultas mayores en Arequipa.</p>
-        <p>Durante la jornada, ofrecemos acompañamiento y actividades para estimular la memoria, el movimiento y la participación. Al terminar, cada persona vuelve a casa y continúa su vida en familia.</p>
+        <p>El Roble es un centro de día para personas adultas mayores en Vallecito, Arequipa.</p>
+        <p>{business.serviceDescription}</p>
       </div>
     </div>
 
@@ -124,8 +125,10 @@ const facilities = [
 
       <div class="day__invite botanical-layout">
         <div class="day__invite-copy">
-          <h3 class="day__desktop-title">Conoce el espacio donde puede <br />compartir sus días.</h3>
-          <h3 class="day__mobile-title">Conoce El Roble.</h3>
+          <h3>
+            <span class="day__desktop-title">Conoce el espacio donde puede <br />compartir sus días.</span>
+            <span class="day__mobile-title">Conoce El Roble.</span>
+          </h3>
           <Cta class="day__visit" />
         </div>
         <BotanicalArt class="day__acorns" motif="acorns" />
@@ -225,7 +228,11 @@ const facilities = [
   .day__radio:focus:not(:focus-visible) + .day__activity-label .day__index { outline: 1px solid currentColor; outline-offset: -3px; }
   @media (prefers-reduced-motion: no-preference) {
     .day__activity-label::after { transition: opacity var(--glass-row-motion) var(--ease-in-out); }
-    .day__preview { transition: box-shadow var(--motion-state); }
+    .day__preview { transition: box-shadow var(--motion-state) var(--ease-soft); }
+    .day__preview img { transition: scale var(--motion-reveal) var(--ease-soft); }
+    @media (hover: hover) and (pointer: fine) {
+      .day__preview:hover img { scale: 1.035; }
+    }
   }
   .day__facilities { grid-area: facilities; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; gap: var(--space-related); }
   .day__facilities img { aspect-ratio: 165 / 100; border-radius: clamp(.5rem, 1.25vw, 1.25rem); }

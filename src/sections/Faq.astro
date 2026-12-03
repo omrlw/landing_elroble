@@ -5,43 +5,49 @@ import Cta from '../components/Cta.astro';
 import ActionIcon from '../components/ActionIcon.astro';
 import oakTwig from '../assets/botanical/faq-oak-twig.webp';
 import acorn from '../assets/botanical/genial-acorn.png';
-import { business } from '../config/business';
+import { business, whatsappUrl } from '../config/business';
 
 const questions = [
   {
     title: '¿El Roble es centro de día o residencia?',
     compact: '¿Centro de día o residencia?',
-    answer: 'El Roble es un centro de día. Tu familiar participa en actividades, recibe acompañamiento durante la mañana y vuelve a casa al finalizar la jornada.',
+    answer: 'El Roble es un centro de día. Las personas mayores reciben acompañamiento y participan en actividades por la mañana. Al finalizar la jornada, regresan a casa. En una residencia, el alojamiento forma parte del servicio.',
   },
   {
-    title: '¿Qué horarios y modalidades ofrecen?',
-    compact: '¿Qué horarios ofrecen?',
-    answer: `${business.schedule} Las modalidades incluyen actividades, movimiento suave y acompañamiento.`,
+    title: '¿Cuál es el horario del centro de día?',
+    compact: '¿Cuál es el horario?',
+    answer: business.schedule,
   },
   {
-    title: '¿Qué incluye la atención?',
-    answer: 'Incluye actividades de memoria y reminiscencia, talleres creativos, motricidad fina, juegos, convivencia, movimiento suave y acompañamiento especializado durante la mañana. Cualquier necesidad adicional se conversa previamente con la familia.',
+    title: '¿Qué actividades realizan?',
+    answer: 'El programa incluye actividades de estimulación cognitiva, como juegos de atención y talleres de memoria. También hay manualidades, actividades en grupo y movimiento suave.',
+    link: { href: '#programa', label: 'Ver el programa de actividades' },
   },
   {
-    title: '¿Y si hay deterioro cognitivo?',
-    answer: 'Antes de comenzar realizamos una evaluación para conocer las necesidades y capacidades de tu familiar, adaptar su participación y confirmar si El Roble es una alternativa adecuada.',
+    title: '¿Cómo es la evaluación previa al ingreso?',
+    compact: '¿Cómo es la evaluación previa?',
+    answer: 'Conversamos con la persona mayor y su familia sobre sus intereses, su rutina y el apoyo que necesita. Con esa información, valoramos juntos si la jornada y el acompañamiento se ajustan a sus necesidades.',
   },
   {
-    title: '¿Podemos conocer el centro?',
-    answer: 'Sí. Puedes coordinar una visita para recorrer los ambientes, conocer al equipo, contarnos sobre tu familiar y resolver tus dudas antes de elegir una modalidad.',
+    title: '¿Cómo agendo una visita?',
+    answer: 'Escríbenos por WhatsApp para coordinar el día y la hora. La primera visita para conocer El Roble es gratuita. Puedes recorrer los ambientes, conversar con el equipo y consultar por la disponibilidad y las condiciones de ingreso.',
+    link: { href: whatsappUrl, label: 'Agendar una visita por WhatsApp' },
   },
   {
-    title: '¿Cómo es una mañana en El Roble?',
-    compact: '¿Cómo es una mañana aquí?',
-    answer: 'La jornada combina actividades cognitivas, creativas y de movimiento con momentos para conversar, compartir y descansar. Adaptamos la participación al ritmo, los intereses y las capacidades de cada persona.',
+    title: '¿Dónde queda El Roble?',
+    answer: `Estamos en ${business.address.street}, en ${business.address.neighborhood}, ${business.address.city}.`,
+    link: { href: business.mapUrl, label: 'Ver cómo llegar' },
   },
   {
-    title: '¿Cómo adaptan las actividades?',
-    answer: 'Partimos de la historia, los intereses y las capacidades de cada persona. Proponemos formas de participar que respeten su ritmo, su autonomía y aquello que disfruta hacer.',
+    title: '¿Qué conviene preguntar al elegir un centro de día?',
+    compact: '¿Cómo elegir un centro de día?',
+    answer: 'Si tu familiar busca compañía, conversen sobre qué actividades le gustaría compartir durante la mañana. Al visitar un centro, pregunta por el horario, las actividades y el apoyo que ofrece el equipo.',
   },
   {
-    title: '¿Qué papel tiene la familia?',
-    answer: 'La familia comparte información sobre hábitos, preferencias y necesidades. Esa mirada nos ayuda a orientar el acompañamiento y mantener una conversación cercana.',
+    title: '¿El Roble figura en el registro del MIMP?',
+    compact: '¿El Roble está acreditado?',
+    answer: 'Sí. El Ministerio de la Mujer y Poblaciones Vulnerables incluye a El Roble como Centro de Atención de Día en su registro de centros acreditados de septiembre de 2026.',
+    link: { href: business.accreditationUrl, label: 'Consultar el registro del MIMP (PDF)' },
   },
 ];
 
@@ -57,13 +63,13 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
       <Image class="faq-sprig" src={oakTwig} alt="" aria-hidden="true"
         width={96} widths={[48, 96, 144, 192]}
         sizes="(min-width: 40rem) clamp(52px, 6vw, 88px), clamp(40px, 12vw, 48px)" format="webp" />
-      <p>Lo esencial para conocer cómo funciona El Roble, qué incluye cada modalidad y cómo acompañamos a tu familiar.</p>
+      <p>Respuestas sobre el horario, las actividades y lo que puedes conocer durante tu primera visita.</p>
     </header>
 
     <div class="questions">
       {questionColumns.map((column, index) => (
         <div class="question-column">
-          {column.map(({ title, compact, answer }) => (
+          {column.map(({ title, compact, answer, link }) => (
             <details class="liquid-glass liquid-glass--clear liquid-glass--underlay liquid-glass--row" name={`preguntas-el-roble-${index + 1}`}>
               <summary class="liquid-glass__trigger">
                 <span class:list={['question-title', { 'has-compact': compact }]}>
@@ -74,7 +80,10 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
                   <ActionIcon name="disclosure" />
                 </span>
               </summary>
-              <p class="answer">{answer}</p>
+              <p class="answer">
+                {answer}
+                {link && <>{' '}<a href={link.href}>{link.label}</a>.</>}
+              </p>
             </details>
           ))}
         </div>
@@ -169,6 +178,7 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
     details[open] .question-icon { animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) both; }
   }
   .answer { padding: .15rem max(var(--question-gutter), 16%) var(--space-inset) var(--question-gutter); }
+  .answer a { text-decoration: underline; text-underline-offset: .16em; }
   .faq-close {
     display: grid;
     justify-items: start;

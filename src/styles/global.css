@@ -209,6 +209,51 @@
 
 .skip-link:focus { clip-path: none; }
 
+/* Editorial SplitText line masks: preserve Cormorant Garamond italic overhang & descenders */
+.motion-line-mask {
+  overflow: clip;
+  padding-block: 0.08em 0.14em;
+  margin-block: -0.08em -0.14em;
+  padding-inline: 0.04em 0.1em;
+  margin-inline: -0.04em -0.1em;
+}
+
+.motion-line-hero-mask {
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+/* Chromatic atmosphere continuity: composited opacity layer avoids full-page repaints */
+body::after {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 80% 42vh at 50% 0%, color-mix(in srgb, var(--color-sand) 42%, transparent), transparent 72%),
+    radial-gradient(ellipse 72% 38vh at 50% 100%, color-mix(in srgb, var(--color-honey) 16%, transparent), transparent 76%);
+  content: '';
+}
+
+html[data-page-tone='forest-card'] body::after {
+  opacity: 1;
+}
+
+html[data-page-tone='forest-full'] .site-header {
+  border-block-end-color: color-mix(in srgb, var(--color-paper) 20%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body::after {
+    transition: opacity 650ms var(--ease-in-out);
+  }
+}
+
+@media (forced-colors: active) {
+  body::after { display: none; }
+}
+
 @media (width < 40rem) {
   .skip-link { inset-inline-start: var(--page-gutter); }
 }

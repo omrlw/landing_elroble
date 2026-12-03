@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 
-const site = process.env.SITE_URL || undefined;
+const site = process.env.SITE_URL || 'https://elroblecentrogeriatrico.com';
 
 export default defineConfig({
   output: 'static',

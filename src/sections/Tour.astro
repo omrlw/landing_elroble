@@ -67,10 +67,10 @@ const galleryPhotos = await Promise.all([...entrancePhotos, ...interiorPhotos].m
         <h2 id="tour-title">El Roble,<br /><em>por dentro.</em></h2>
         <div class="tour-wide">
           <h3>Conocer el lugar también forma parte de elegir.</h3>
-          <p>Acércate a El Roble, recorre sus ambientes y conoce dónde transcurren las actividades y los encuentros de cada día.</p>
+          <p>En el recorrido puedes ver el jardín, la rampa de acceso y el salón donde se realizan los talleres.</p>
         </div>
-        <p class="tour-tablet">Conoce la entrada, el jardín y los salones donde se realizan las actividades.</p>
-        <p class="tour-mobile">Un lugar para compartir y sentirse bien.</p>
+        <p class="tour-tablet">Conoce el jardín, la rampa de acceso y el salón de talleres.</p>
+        <p class="tour-mobile">El jardín, la rampa y el salón de talleres.</p>
       </div>
       <BotanicalArt motif="branch" />
     </header>
@@ -308,6 +308,15 @@ const galleryPhotos = await Promise.all([...entrancePhotos, ...interiorPhotos].m
 
     .tour-invitation {
       grid-column: 1 / -1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+      .tour-photo > img {
+        transition: scale var(--motion-card) var(--ease-soft);
+      }
+      .tour-photo:hover > img {
+        scale: 1.03;
+      }
     }
 
   }

@@ -1,3 +1,8 @@
+import {
+  crossfadePhotoScene,
+  type CrossfadeHandle,
+  type PhotoTransitionMode,
+} from '../motion/primitives';
 import { setupAutoAdvance } from './autoplay';
 import { reducedMotion } from './media';
 import { createPagination } from './pagination';
@@ -35,10 +40,12 @@ export function setupPhotoGallery(root: HTMLElement, signal: AbortSignal) {
   const pagination = createPagination(root.querySelector<HTMLElement>('[data-gallery-pagination]'), signal);
   const photos = scenes.map((scene) => [...scene.querySelectorAll('img')]);
 
+  const transitionMode = (root.dataset.galleryMotion as PhotoTransitionMode | undefined) ?? 'default';
+
   let selected = Math.max(0, controls.findIndex((control) => control.checked));
   let autoplayIndex = selected;
   let request: PhotoRequest | undefined;
-  let fade: { previous: HTMLElement; animations: Animation[] } | undefined;
+  let fade: { previous: HTMLElement; handle: CrossfadeHandle } | undefined;
 
   const wrap = (index: number) => (index + scenes.length) % scenes.length;
 
@@ -89,10 +96,11 @@ export function setupPhotoGallery(root: HTMLElement, signal: AbortSignal) {
 
   const finishFade = () => {
     if (!fade) return;
-    for (const animation of fade.animations) animation.cancel();
-    if (request && scenes[request.index] === fade.previous) fade.previous.dataset.photoState = 'staged';
-    else delete fade.previous.dataset.photoState;
+    const activeFade = fade;
     fade = undefined;
+    activeFade.handle.cancel();
+    if (request && scenes[request.index] === activeFade.previous) activeFade.previous.dataset.photoState = 'staged';
+    else delete activeFade.previous.dataset.photoState;
   };
 
   const show = (index: number, automatic: boolean) => {
@@ -106,18 +114,17 @@ export function setupPhotoGallery(root: HTMLElement, signal: AbortSignal) {
     }
 
     previous.dataset.photoState = 'leaving';
-    // Day uses display: contents, so its grid tiles have their own boxes to fade.
-    const tiles = [...incoming.querySelectorAll<HTMLElement>('[data-gallery-tile]')];
-    const styles = getComputedStyle(incoming);
-    const duration = parseFloat(styles.getPropertyValue(automatic ? '--motion-photo-auto' : '--motion-photo-manual'));
-    const easing = styles.getPropertyValue('--ease-in-out').trim();
-    const animations = (tiles.length ? tiles : [incoming]).map((target) =>
-      target.animate([{ opacity: 0 }, { opacity: 1 }], { duration, easing }),
-    );
-    const current = fade = { previous, animations };
-    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-      if (fade === current) finishFade();
-    });
+    const current = {
+      previous,
+      handle: crossfadePhotoScene(previous, incoming, {
+        mode: transitionMode,
+        automatic,
+        onComplete() {
+          if (fade === current) finishFade();
+        },
+      }),
+    };
+    fade = current;
   };
 
   const select = async (index: number, stillPlaying?: () => boolean) => {
@@ -165,7 +172,13 @@ export function setupPhotoGallery(root: HTMLElement, signal: AbortSignal) {
   for (const trigger of root.querySelectorAll<HTMLButtonElement>('[data-gallery-select]')) {
     trigger.addEventListener('click', () => selectManually(Number(trigger.dataset.gallerySelect)), { signal });
   }
-  attachSwipe(surface, (direction) => selectManually(wrap((request?.index ?? selected) + direction)), warmNeighbors, signal);
+  attachSwipe(
+    surface,
+    (direction) => selectManually(wrap((request?.index ?? selected) + direction)),
+    warmNeighbors,
+    finishFade,
+    signal,
+  );
 
   setCurrent(selected);
   root.setAttribute('data-gallery-ready', '');
@@ -194,6 +207,7 @@ function attachSwipe(
   surface: HTMLElement,
   select: (direction: number) => void,
   warmNeighbors: () => void,
+  onDragStart: () => void,
   signal: AbortSignal,
 ) {
   let gesture: { id: number; x: number; y: number; dragging: boolean } | undefined;
@@ -216,6 +230,7 @@ function attachSwipe(
       if (Math.abs(y) > 10 && Math.abs(y) >= Math.abs(x)) { gesture = undefined; return; }
       if (Math.abs(x) < 10) return;
       gesture.dragging = true;
+      onDragStart();
       surface.setPointerCapture(event.pointerId);
       surface.setAttribute('data-scene-dragging', '');
     }

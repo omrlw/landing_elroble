@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import AmbientLight from '../components/AmbientLight.astro';
 import Cta from '../components/Cta.astro';
 import Pictogram from '../components/Pictogram.astro';
-import health from '../assets/approach/portrait.png';
+import participant from '../assets/approach/portrait.png';
 import cognitive from '../assets/program/cognitive.png';
 import group from '../assets/program/group.png';
 import integral from '../assets/program/integral.png';
@@ -15,67 +15,52 @@ const activities = [
   {
     id: 'cognitive',
     icon: 'brain' as const,
-    title: 'Estimulación y terapia cognitiva',
-    desktopTitle: ['Estimulación y', 'terapia cognitiva'],
-    mobileTitle: 'Estimulación cognitiva',
-    description: 'Actividades diseñadas para ejercitar la memoria, la atención y el lenguaje, adaptadas al ritmo de cada persona.',
-    mobileDescription: 'Ejercicios de memoria, atención y lenguaje.',
+    title: 'Estimulación cognitiva',
+    description: 'Juegos y ejercicios de memoria, atención y lenguaje.',
     photo: cognitive,
     alt: 'Personas mayores realizan ejercicios en una mesa compartida.',
   },
   {
     id: 'reminiscence',
     icon: 'reminiscence' as const,
-    title: 'Terapia de reminiscencia',
-    description: 'Recuerdos y experiencias de vida para conversar, expresarse y compartir la propia historia.',
-    mobileDescription: 'Recuerdos para conversar y compartir historias.',
+    title: 'Talleres de reminiscencia',
+    description: 'Conversaciones a partir de recuerdos e historias de vida.',
     photo: reminiscence,
     alt: 'Una participante conversa con una cuidadora durante una actividad.',
   },
   {
     id: 'art',
     icon: 'palette' as const,
-    title: 'Talleres de arte creativos',
-    desktopTitle: ['Talleres de arte', 'creativos'],
-    mobileTitle: 'Talleres de arte',
-    description: 'Explorar materiales y dar forma a ideas propias, respetando los gustos de cada persona.',
-    mobileDescription: 'Ideas y materiales para crear a su manera.',
+    title: 'Talleres de arte',
+    description: 'Pintura, arcilla y otros materiales para crear a su manera.',
   },
   {
     id: 'group',
     icon: 'group' as const,
-    title: 'Actividades grupales de convivencia y recreación',
-    desktopTitle: ['Actividades grupales de', 'convivencia y recreación'],
-    mobileTitle: 'Convivencia y recreación',
-    description: 'Espacios de encuentro para compartir, jugar y disfrutar momentos en grupo.',
-    mobileDescription: 'Juegos y momentos para compartir en grupo.',
+    title: 'Convivencia y recreación',
+    description: 'Juegos de mesa y otros momentos para compartir en grupo.',
     photo: group,
     alt: 'Participantes comparten una actividad con materiales de colores.',
   },
   {
-    id: 'physio',
-    icon: 'physio' as const,
-    title: 'Fisioterapia suave',
-    description: 'Movimientos suaves y pausados para trabajar la coordinación, la movilidad y el bienestar físico.',
-    mobileDescription: 'Ejercicios de movilidad y coordinación.',
+    id: 'movement',
+    icon: 'movement' as const,
+    title: 'Movimiento suave',
+    description: 'Ejercicios de movilidad y coordinación, al ritmo de cada persona.',
   },
   {
-    id: 'health',
-    icon: 'health' as const,
-    title: 'Monitoreo constante de signos vitales',
-    desktopTitle: ['Monitoreo constante', 'de signos vitales'],
-    mobileTitle: 'Control de signos vitales',
-    description: 'Seguimiento continuo de la salud para garantizar tranquilidad y atención oportuna.',
-    mobileDescription: 'Seguimiento continuo para cuidar su salud.',
-    photo: health,
-    alt: 'Una mujer mayor con chaleco verde en el centro.',
+    id: 'support',
+    icon: 'heart' as const,
+    title: 'Acompañamiento diario',
+    description: 'Apoyo para participar en las actividades y elegir cuándo hacer una pausa.',
+    photo: participant,
+    alt: 'Una mujer mayor con chaleco verde durante una actividad.',
   },
   {
     id: 'integral',
     icon: 'integral' as const,
-    title: 'Programa integral',
-    description: 'Un enfoque integral que combina apoyo cognitivo, creatividad, convivencia, movimiento y seguimiento de la salud para acompañar cada día.',
-    mobileDescription: 'Apoyo cognitivo, físico y social en el día a día.',
+    title: 'Una jornada a su ritmo',
+    description: 'Las actividades se adaptan a los intereses y capacidades de cada persona.',
     photo: integral,
     alt: 'Una participante sonríe durante un taller de pintura.',
   },
@@ -87,21 +72,11 @@ const activities = [
   <div class="container program-inner">
     <header class="program-heading">
       <h2 id="program-title">
-        <span class="program-title-default">Un programa para</span>
-        <span class="program-title-tablet">Actividades para</span>
+        <span>Un programa para</span>{' '}
         <em>seguir descubriendo.</em>
       </h2>
       <div>
-        <p class="program-mobile">
-          Memoria, movimiento, creatividad y encuentro, al ritmo de cada persona.
-        </p>
-        <p class="program-tablet">
-          Memoria, movimiento y creatividad para disfrutar en compañía, cada persona a su ritmo.
-        </p>
-        <p class="program-desktop">
-          Memoria, movimiento, creatividad y encuentro. Explora las actividades de El Roble:
-          propuestas para participar según los intereses y capacidades de cada persona.
-        </p>
+        <p>Talleres de memoria, movimiento, arte y juegos en grupo durante la mañana.</p>
       </div>
     </header>
 
@@ -125,21 +100,8 @@ const activities = [
               <Pictogram name={activity.icon} />
             </div>
             <div class="program-copy">
-              <h3>
-                {activity.mobileTitle && <span class="program-mobile">{activity.mobileTitle}</span>}
-                {activity.desktopTitle ? (
-                  <>
-                    <span class="program-tablet">{activity.title}</span>
-                    <span class="program-desktop">
-                      {activity.desktopTitle[0]}<br />{' '}{activity.desktopTitle[1]}
-                    </span>
-                  </>
-                ) : (
-                  <span class:list={[activity.mobileTitle && 'program-expanded']}>{activity.title}</span>
-                )}
-              </h3>
-              <p class="program-mobile">{activity.mobileDescription}</p>
-              <p class="program-expanded">{activity.description}</p>
+              <h3>{activity.title}</h3>
+              <p>{activity.description}</p>
             </div>
           </div>
         </article>
@@ -216,7 +178,7 @@ const activities = [
       position: absolute;
       inset-block-start: 43%;
       block-size: auto;
-      translate: 0 -50%;
+      translate: 0 calc(-50% + var(--leaf-drift, 0px));
       scale: -1 1;
     }
 
@@ -241,7 +203,7 @@ const activities = [
   }
 
   .program-heading em,
-  .program-title-default {
+  .program-heading h2 > span {
     display: block;
   }
 
@@ -249,12 +211,7 @@ const activities = [
     color: var(--color-oak);
   }
 
-  .program-tablet,
-  .program-desktop,
-  .program-expanded,
-  .program-title-tablet {
-    display: none;
-  }
+  .program-expanded { display: none; }
 
   .program-grid {
     display: grid;
@@ -282,11 +239,20 @@ const activities = [
 
   .program-card--cognitive .program-photo { height: 176px; }
 
-  .program-card--health .program-photo,
+  .program-card--support .program-photo,
   .program-card--integral .program-photo { height: 160px; }
 
-  .program-card--health .program-photo img { object-position: center 22%; }
+  .program-card--support .program-photo img { object-position: center 22%; }
   .program-card--integral .program-photo img { object-position: center 12%; }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .program-photo img {
+      transition: scale var(--motion-reveal) var(--ease-soft);
+    }
+    .program-card:hover .program-photo img {
+      scale: 1.035;
+    }
+  }
 
   .program-content {
     display: flex;
@@ -318,7 +284,7 @@ const activities = [
 
   .program-card--art h3 { color: inherit; }
 
-  .program-card--physio {
+  .program-card--movement {
     --program-physio-accent: #d3bd99;
     --glass-fill: linear-gradient(145deg,
       color-mix(in srgb, var(--color-paper) 68%, var(--program-physio-accent)),
@@ -327,11 +293,11 @@ const activities = [
     --glass-sheen: var(--glass-sheen-clear);
   }
 
-  .program-card:is(.program-card--art, .program-card--physio) {
+  .program-card:is(.program-card--art, .program-card--movement) {
     padding: 0;
   }
 
-  .program-card:is(.program-card--art, .program-card--physio) .program-content {
+  .program-card:is(.program-card--art, .program-card--movement) .program-content {
     padding: var(--space-inset);
   }
 
@@ -368,26 +334,17 @@ const activities = [
       gap: var(--section-gap);
     }
 
-    .program-mobile,
-    .program-title-default {
-      display: none;
-    }
-
-    .program-tablet,
-    .program-expanded,
-    .program-title-tablet {
-      display: block;
-    }
+    .program-expanded { display: block; }
 
     .program-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .program-card--physio { grid-column: 1 / -1; }
+    .program-card--movement { grid-column: 1 / -1; }
 
     .program-card .program-photo { height: 180px; }
     .program-card--group .program-photo { height: 134px; }
-    .program-card--health .program-photo img { object-position: center 25%; }
+    .program-card--support .program-photo img { object-position: center 25%; }
     .program-card--integral .program-photo img { object-position: center 32%; }
 
     .program-content {
@@ -398,13 +355,13 @@ const activities = [
       justify-content: center;
     }
 
-    .program-card--physio .program-content {
+    .program-card--movement .program-content {
       flex-direction: row;
       align-items: center;
     }
 
     .program-card p { margin-block-start: var(--space-detail); }
-    .program-card--physio p { max-width: 490px; }
+    .program-card--movement p { max-width: 490px; }
 
     .program-invitation {
       align-items: center;
@@ -421,16 +378,6 @@ const activities = [
         max(var(--program-gutter), (100vw - var(--content-max-width)) / 2)
         - var(--visit-badge-size) - var(--visit-badge-inset) - var(--space-detail)
       )) 0;
-    }
-
-    .program-tablet,
-    .program-title-tablet {
-      display: none;
-    }
-
-    .program-desktop,
-    .program-title-default {
-      display: block;
     }
 
     .program-grid {
@@ -454,34 +401,34 @@ const activities = [
 
     .program-card--art { justify-content: flex-start; }
 
-    .program-card--health,
+    .program-card--support,
     .program-card--integral {
       grid-column: span 3;
       min-block-size: clamp(20rem, 23vw, 27rem);
     }
 
-    .program-card--health { grid-template-columns: 428fr 384fr; }
+    .program-card--support { grid-template-columns: 428fr 384fr; }
     .program-card--integral { grid-template-columns: 384fr 428fr; }
 
-    .program-card:is(.program-card--cognitive, .program-card--health, .program-card--integral) {
+    .program-card:is(.program-card--cognitive, .program-card--support, .program-card--integral) {
       display: grid;
     }
 
-    .program-card:is(.program-card--cognitive, .program-card--health, .program-card--integral) .program-photo {
+    .program-card:is(.program-card--cognitive, .program-card--support, .program-card--integral) .program-photo {
       height: 100%;
     }
 
     .program-card--reminiscence .program-photo { height: clamp(155px, 11.25vw, 216px); }
     .program-card--group .program-photo { height: clamp(92px, 7.5vw, 144px); }
-    .program-card--health .program-photo { order: 1; }
-    .program-card--health .program-photo img,
+    .program-card--support .program-photo { order: 1; }
+    .program-card--support .program-photo img,
     .program-card--integral .program-photo img { object-position: center; }
 
     .program-content {
       padding: var(--space-inset);
     }
 
-    .program-card--physio .program-content {
+    .program-card--movement .program-content {
       flex-direction: column;
       align-items: flex-start;
     }

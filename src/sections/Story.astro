@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import AmbientLight from '../components/AmbientLight.astro';
 import Cta from '../components/Cta.astro';
+import { business } from '../config/business';
 import portrait from '../assets/story/manos-creando.jpg';
 import hands from '../assets/story/detalle-cuentas.jpg';
 import garden from '../assets/story/ronda-en-el-jardin.jpg';
@@ -22,7 +23,7 @@ const scenes = [
     anchor: 'historia',
     heading: 'Una mañana',
     emphasis: 'en El Roble.',
-    copy: 'En nuestro centro de día en Arequipa, hay tiempo para hacer algo con las manos, moverse y disfrutar de la compañía de otros.',
+    copy: `Desde ${business.foundedYear}, El Roble acompaña a personas mayores en Arequipa. Hoy, sus mañanas se comparten entre talleres, movimiento y conversación.`,
     botany: 'acorns' as const,
     image: portrait,
     alt: 'Una mujer ensarta cuentas de colores en una mesa de El Roble.',
