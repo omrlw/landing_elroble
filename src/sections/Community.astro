@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import AmbientLight from '../components/AmbientLight.astro';
 import ActionIcon from '../components/ActionIcon.astro';
 import Pictogram from '../components/Pictogram.astro';
-import { business, emailUrl, phoneLabel, phoneUrl, whatsappUrl } from '../config/business';
+import { business, emailUrl, phoneLabel, phoneUrl } from '../config/business';
 import salon from '../assets/lower/community-salon.png';
 import oakTree from '../assets/botanical/genial-oak-tree.png';
 import activity from '../assets/lower/community-activity.png';
@@ -79,22 +79,22 @@ const posters = [
           <img src="/lower/footer-logo.svg" alt="El Roble, Centro Geronto Geriátrico" width="382" height="117" loading="lazy" decoding="async" />
         </p>
         <div class="footer-navigation">
-          <p>Cerca de ti,<br />y de tu familia.</p>
+          <p class="footer-tagline">Cerca de ti,<br />y de tu familia.</p>
           <nav aria-label="Navegación del pie">
             <a class="liquid-glass liquid-glass--forest-panel liquid-glass--interactive" href="#centro-de-dia">Nuestro centro</a>
             <a class="liquid-glass liquid-glass--forest-panel liquid-glass--interactive" href="#preguntas">Preguntas frecuentes</a>
           </nav>
+          <p class="contact-row">
+            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="clock" size={20} /></span>
+            <span class="contact-copy">
+              <strong>Horario de atención</strong>
+              <span>{business.schedule}</span>
+            </span>
+          </p>
         </div>
         <div class="contact-details">
           <h2 class="contact-title">Visitas y contacto</h2>
           <address>
-            <a class="contact-row" href={whatsappUrl}>
-              <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="whatsapp" size={20} /></span>
-              <span class="contact-copy">
-                <strong>WhatsApp</strong>
-                <span class="contact-value">Agendar una visita</span>
-              </span>
-            </a>
             <a class="contact-row" href={business.mapUrl} target="_blank" rel="noopener noreferrer">
               <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="map-pin" size={20} /></span>
               <span class="contact-copy">
@@ -117,13 +117,6 @@ const posters = [
               </span>
             </a>
           </address>
-          <p class="contact-row">
-            <span class="contact-icon liquid-glass liquid-glass--forest-panel liquid-glass--lens"><ActionIcon name="clock" size={20} /></span>
-            <span class="contact-copy">
-              <strong>Horario de atención</strong>
-              <span>{business.schedule}</span>
-            </span>
-          </p>
         </div>
       </div>
 
@@ -240,7 +233,8 @@ const posters = [
   .footer-main { display: grid; gap: var(--space-related); }
   .footer-brand { margin: 0; }
   .footer-brand img { inline-size: 184px; }
-  .footer-navigation { display: none; }
+  .footer-navigation { display: grid; gap: var(--space-related); }
+  .footer-tagline, .footer-navigation nav { display: none; }
   .contact-title { margin: 0; color: inherit; font: 700 var(--text-subheading) / var(--leading-title) var(--font-display); }
   .contact-details, address { display: grid; gap: var(--space-related); }
   address { margin: 0; font-style: normal; }
@@ -312,8 +306,7 @@ const posters = [
     .footer-main { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: var(--space-inset) var(--section-gap); }
     .footer-brand { grid-column: 1 / -1; }
     .footer-brand img { inline-size: 238px; }
-    .footer-navigation { display: grid; gap: var(--space-related); }
-    .footer-navigation p { margin: 0; font: 700 var(--text-subheading) / var(--leading-title) var(--font-display); }
+    .footer-tagline { display: block; margin: 0; font: 700 var(--text-subheading) / var(--leading-title) var(--font-display); }
     .footer-navigation nav { display: flex; flex-direction: column; gap: var(--space-detail); }
     .footer-navigation a { --glass-edge: var(--glass-edge-forest); display: grid; place-items: center; min-height: 3.5rem; padding: var(--space-detail) 1rem; text-align: center; border: 1px solid transparent; border-radius: var(--radius-pill); text-decoration: none; font-size: var(--text-control); font-weight: 600; }
     .contact-title { display: none; }
