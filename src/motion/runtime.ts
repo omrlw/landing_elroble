@@ -11,7 +11,7 @@ export interface MotionRuntime {
   markSettled(...elements: Array<Element | null | undefined>): void;
   /** Returns true if the element has already settled or sits above the current viewport. */
   isSettled(element: Element | null | undefined): boolean;
-  /** Schedules a coalesced Lenis resize + ScrollTrigger.refresh(). */
+  /** Coalesces layout refreshes and lets active scrolling settle. */
   scheduleRefresh(delayMs?: number): void;
   /** Cancels active Lenis wheel inertia before native anchor / chapter jumps. */
   stopScrollInertia(): void;
@@ -116,8 +116,9 @@ export function createMotionRuntime(signal: AbortSignal): MotionRuntime {
     refreshTimer = 0;
     refreshFrame = 0;
     if (disposed || signal.aborted) return;
-    lenis?.resize();
-    ScrollTrigger.refresh();
+    // A forced refresh writes the scroll position and can interrupt an active gesture.
+    // Lenis already observes layout changes, and its manual resize resets the wheel target.
+    ScrollTrigger.refresh(true);
   };
 
   const scheduleRefresh = (delayMs = 0) => {
