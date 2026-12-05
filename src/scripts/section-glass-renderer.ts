@@ -1,52 +1,56 @@
-import { glassCurves, type GlassCurve, type GlassCurveName } from '../config/glass-curves';
-import { glassEdgeLighting } from './glass-edge-material';
+import { glassCurves, type GlassCurveName } from '../config/glass-curves';
+import { glassHighlightFlow, glassOptics, setGlassColor } from './glass-edge-material';
 
 const vertexSource = `
   attribute vec2 edge;
   uniform vec2 view;
   uniform vec2 frame;
-  uniform vec4 ellipse;
-  uniform vec2 angles;
-  uniform vec4 style;
+  uniform vec2 points[4];
+  uniform vec3 material;
+  uniform float flowDirection;
   uniform vec2 motion;
-  varying mediump vec3 light;
+  uniform mediump vec3 response;
+  varying mediump vec3 glass;
+  varying mediump vec2 surface;
+  varying mediump vec2 surfaceNormal;
+  varying mediump vec2 lightSource;
+
+  ${glassHighlightFlow}
 
   void main() {
     float t = edge.x;
-    float angle = mix(angles.x, angles.y, t);
-    vec2 direction = vec2(cos(angle), sin(angle));
-    vec2 normal = normalize(direction / ellipse.zw);
-    float phase = motion.x;
-    float progress = motion.y;
-    float loop = style.z;
-    float travel = mix(0.08, 0.94, phase);
-    float distanceToSweep = abs(t - travel);
-    distanceToSweep = mix(distanceToSweep, min(distanceToSweep, 1.0 - distanceToSweep), loop);
-    float sweep = 1.0 - smoothstep(0.025, 0.215, distanceToSweep);
-    float chapterLight = 1.0 - smoothstep(0.025, 0.22, abs(t - mix(0.13, 0.87, progress)));
-    float glint = mix(sweep, max(chapterLight, sweep * (1.0 - phase)), style.w);
-    float taper = smoothstep(0.0, 0.19, t) * (1.0 - smoothstep(0.76, 1.0, t));
-    float fade = mix(taper, 0.84 + 0.13 * cos(angle + 0.4), loop);
-    float swell = sin(phase * 6.283 + t * 1.4 - progress * 4.0) * (1.0 - loop);
-    vec2 point = ellipse.xy + direction * ellipse.zw + normal * (edge.y * style.x + swell * 4.5);
+    vec2 a = mix(points[0], points[1], t);
+    vec2 b = mix(points[1], points[2], t);
+    vec2 c = mix(points[2], points[3], t);
+    vec2 d = mix(a, b, t);
+    vec2 e = mix(b, c, t);
+    vec2 tangent = normalize(e - d);
+    vec2 normal = vec2(-tangent.y, tangent.x);
+    float path = mix(1.0 - t, t, step(0.0, flowDirection));
+    float glint = glassGlint(path, motion.x + material.z);
+    float fade = smoothstep(0.0, 0.22, t) * (1.0 - smoothstep(0.68, 1.0, t));
+    vec2 point = mix(d, e, t) + normal * (edge.y * material.x * 0.91);
     gl_Position = vec4((point - view * 0.5) / frame * vec2(2.0, -2.0), 0.0, 1.0);
-    light = vec3(edge.y, fade * style.y, glint);
+    glass = vec3(edge.y, fade * material.y * (0.76 + 0.24 * glint), glint);
+    surface = point / view;
+    surfaceNormal = normal;
+    lightSource = vec2(-0.18 + max(0.0, motion.y) * 0.38, 0.14) + response.xy * 0.58 + vec2(0.0, response.z * 0.45);
   }
 `;
 
 const fragmentSource = `
   precision mediump float;
-  varying mediump vec3 light;
-  uniform vec3 contour;
+  varying mediump vec3 glass;
+  varying mediump vec2 surface;
+  varying mediump vec2 surfaceNormal;
+  varying mediump vec2 lightSource;
+  uniform vec3 rimTint;
+  uniform vec3 lightTint;
 
-  ${glassEdgeLighting}
+  ${glassOptics}
 
   void main() {
-    float rim = 1.0 - smoothstep(0.043, 0.172, abs(light.x - 0.095));
-    float ridge = rim * light.y * (0.76 - light.z * 0.31);
-    float sheen = glassEdgeAlpha(light.x + 0.11, light.y, light.z) * (0.42 + light.z * 0.58);
-    float under = ridge * (1.0 - sheen);
-    gl_FragColor = vec4(contour * under + vec3(sheen), under + sheen);
+    gl_FragColor = shadeGlass(glass, surface, surfaceNormal, lightSource, rimTint, lightTint, 1.0);
   }
 `;
 
@@ -92,7 +96,7 @@ export function createSectionGlassRenderer(canvas: HTMLCanvasElement) {
   }
 
   gl.useProgram(program);
-  const segments = 64;
+  const segments = 48;
   const vertices = new Float32Array((segments + 1) * 4);
   for (let index = 0; index <= segments; index++) {
     const t = index / segments;
@@ -105,34 +109,41 @@ export function createSectionGlassRenderer(canvas: HTMLCanvasElement) {
   gl.vertexAttribPointer(edge, 2, gl.FLOAT, false, 0, 0);
   const view = gl.getUniformLocation(program, 'view');
   const frame = gl.getUniformLocation(program, 'frame');
-  const ellipse = gl.getUniformLocation(program, 'ellipse');
-  const angles = gl.getUniformLocation(program, 'angles');
-  const style = gl.getUniformLocation(program, 'style');
+  const points = gl.getUniformLocation(program, 'points[0]');
+  const material = gl.getUniformLocation(program, 'material');
+  const flowDirection = gl.getUniformLocation(program, 'flowDirection');
   const motion = gl.getUniformLocation(program, 'motion');
-  const tint = Number.parseInt(getComputedStyle(canvas.ownerDocument.documentElement)
-    .getPropertyValue('--color-glass-contour').trim().slice(1), 16);
-  gl.uniform3f(gl.getUniformLocation(program, 'contour'),
-    ((tint >> 16) & 255) / 255, ((tint >> 8) & 255) / 255, (tint & 255) / 255);
+  const response = gl.getUniformLocation(program, 'response');
+  const palette = [
+    [gl.getUniformLocation(program, 'rimTint'), '--section-glass-rim'],
+    [gl.getUniformLocation(program, 'lightTint'), '--section-glass-light'],
+  ] as const;
 
   return {
-    resize(width: number, height: number, pixelRatio: number, name: GlassCurveName) {
-      const ratio = Math.min(pixelRatio, 384 / Math.max(width, height));
-      const backingWidth = Math.max(1, Math.round(width * ratio));
-      const backingHeight = Math.max(1, Math.round(height * ratio));
+    resize(target: HTMLElement, name: GlassCurveName, width: number, height: number, desktop: boolean, phaseOffset: number) {
+      const pixelBudget = desktop ? 48_000 : 24_000;
+      const ratio = Math.min(devicePixelRatio, 1, Math.sqrt(pixelBudget / (width * height)));
+      const backingWidth = Math.max(1, Math.floor(width * ratio));
+      const backingHeight = Math.max(1, Math.floor(height * ratio));
       if (canvas.width !== backingWidth) canvas.width = backingWidth;
       if (canvas.height !== backingHeight) canvas.height = backingHeight;
       gl.viewport(0, 0, backingWidth, backingHeight);
-      const curve: GlassCurve = glassCurves[name];
+      const curve = glassCurves[name];
       const scale = Math.min(width / curve.view[0], height / curve.view[1]);
-      gl.uniform2f(view, ...curve.view);
+      gl.uniform2f(view, curve.view[0], curve.view[1]);
       gl.uniform2f(frame, width / scale, height / scale);
-      gl.uniform4f(ellipse, ...curve.ellipse);
-      gl.uniform2f(angles, ...curve.angles);
-      gl.uniform4f(style, curve.breadth, curve.strength, Number(curve.loop === true), Number(name === 'story'));
+      gl.uniform2fv(points, curve.points.flat());
+      gl.uniform3f(material, curve.breadth, curve.strength, phaseOffset);
+      gl.uniform1f(flowDirection, curve.direction);
+      const styles = getComputedStyle(target);
+      for (const [uniform, property] of palette) {
+        setGlassColor(gl, uniform, styles.getPropertyValue(property));
+      }
     },
-    draw(time: number, storyProgress: number) {
+    draw(phase: number, storyProgress: number, x: number, y: number, scroll: number) {
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform2f(motion, time, storyProgress);
+      gl.uniform2f(motion, phase, storyProgress);
+      gl.uniform3f(response, x, y, scroll);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, vertices.length / 2);
     },
     dispose,

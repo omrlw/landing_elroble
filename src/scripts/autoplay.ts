@@ -2,11 +2,12 @@ import { reducedMotion } from './media';
 
 export const playbackChangeEvent = 'galleryplaybackchange';
 
-function watchGalleryPlayback(
+export function watchGalleryPlayback(
   surface: HTMLElement,
   area: HTMLElement,
   update: (playing: boolean) => void,
   signal: AbortSignal,
+  { pauseOnInteraction = true }: { pauseOnInteraction?: boolean } = {},
 ) {
   const button = area.querySelector<HTMLButtonElement>('[data-gallery-playback]');
   if (!button) return;
@@ -18,13 +19,16 @@ function watchGalleryPlayback(
   let pointer: number | undefined;
   let playing = false;
 
+  const isInteracting = () => {
+    const focused = document.activeElement;
+    const usingKeyboard = focused !== area && focused !== button && area.contains(focused) && focused?.matches(':focus-visible');
+    return hovering || pointer !== undefined || usingKeyboard || area.querySelector('dialog:is(:popover-open, [open])') !== null;
+  };
+
   const sync = () => {
     if (signal.aborted) return;
-    const focused = document.activeElement;
-    const usingKeyboard = focused !== button && area.contains(focused) && focused?.matches(':focus-visible');
-    const dialogOpen = area.querySelector('dialog:is(:popover-open, [open])');
     const next = enabled && visible && !reducedMotion.matches && !document.hidden
-      && !hovering && pointer === undefined && !usingKeyboard && !dialogOpen;
+      && (!pauseOnInteraction || !isInteracting());
     if (next === playing) return;
     playing = next;
     update(playing);
@@ -42,38 +46,40 @@ function watchGalleryPlayback(
     enabled = !enabled;
     reflect();
   }, { signal });
-  area.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch' || hovering) return;
-    hovering = true;
-    sync();
-  }, { signal });
-  area.addEventListener('pointerleave', (event) => {
-    if (event.pointerType === 'touch') return;
-    hovering = false;
-    sync();
-  }, { signal });
-  area.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary) return;
-    pointer = event.pointerId;
-    sync();
-  }, { signal });
-  const release = (event: PointerEvent) => {
-    if (event.pointerId !== pointer) return;
-    pointer = undefined;
-    sync();
-  };
-  window.addEventListener('pointerup', release, { signal });
-  window.addEventListener('pointercancel', release, { signal });
-  window.addEventListener('blur', () => {
-    pointer = undefined;
-    hovering = false;
-    sync();
-  }, { signal });
-  area.addEventListener('focusin', sync, { signal });
-  area.addEventListener('focusout', () => queueMicrotask(sync), { signal });
-  for (const dialog of area.querySelectorAll('dialog')) {
-    dialog.addEventListener('toggle', sync, { signal });
-    dialog.addEventListener('close', sync, { signal });
+  if (pauseOnInteraction) {
+    area.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' || hovering) return;
+      hovering = true;
+      sync();
+    }, { signal });
+    area.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'touch') return;
+      hovering = false;
+      sync();
+    }, { signal });
+    area.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary) return;
+      pointer = event.pointerId;
+      sync();
+    }, { signal });
+    const release = (event: PointerEvent) => {
+      if (event.pointerId !== pointer) return;
+      pointer = undefined;
+      sync();
+    };
+    window.addEventListener('pointerup', release, { signal });
+    window.addEventListener('pointercancel', release, { signal });
+    window.addEventListener('blur', () => {
+      pointer = undefined;
+      hovering = false;
+      sync();
+    }, { signal });
+    area.addEventListener('focusin', sync, { signal });
+    area.addEventListener('focusout', () => queueMicrotask(sync), { signal });
+    for (const dialog of area.querySelectorAll('dialog')) {
+      dialog.addEventListener('toggle', sync, { signal });
+      dialog.addEventListener('close', sync, { signal });
+    }
   }
   document.addEventListener('visibilitychange', sync, { signal });
   reducedMotion.addEventListener('change', reflect, { signal });

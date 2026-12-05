@@ -1,73 +1,68 @@
 import {
   MOTION_DISTANCE,
   MOTION_DURATION,
+  MOTION_EASE,
   MOTION_STAGGER,
   MOTION_TRIGGER,
-  isAboveViewport,
   type MotionProfile,
 } from '../foundations';
-import { revealGroup, revealLines } from '../primitives';
+import { revealGroup, revealLines, subtleParallax } from '../primitives';
 
-/**
- * Testimonios — Lower narrative intensity, prioritizing warmth and effortless reading.
- */
 export function setupTestimonialsMotion(profile: MotionProfile): void {
   const section = document.querySelector<HTMLElement>('#testimonios');
   if (!section) return;
 
-  const opening = section.querySelector<HTMLElement>('.review-opening');
+  const opening = section.querySelector<HTMLElement>('.review-opening') ?? section;
   const title = section.querySelector<HTMLElement>('#testimonials-heading');
-  const intro = opening?.querySelector<HTMLElement>('p');
-  const track = section.querySelector<HTMLElement>('#review-track');
-  const controls = section.querySelector<HTMLElement>('.review-controls');
+  const intro = section.querySelector<HTMLElement>('.review-intro');
+  const sprig = section.querySelector<HTMLElement>('.review-sprig');
+  const viewport = section.querySelector<HTMLElement>('[data-review-viewport]');
+  const bar = section.querySelector<HTMLElement>('.review-bar');
+  const shift = profile.distance(MOTION_DISTANCE.md);
 
-  const shiftSm = profile.distance(MOTION_DISTANCE.sm);
-
-  // 1. Calm editorial heading
   revealLines(title, {
     tracker: profile,
     simple: profile.compact,
-    trigger: opening ?? section,
-    start: MOTION_TRIGGER.reveal,
-    duration: profile.duration(0.86),
-    stagger: MOTION_STAGGER.editorial,
+    trigger: opening,
+    duration: profile.duration(MOTION_DURATION.editorial),
   });
 
-  if (intro && intro.getClientRects().length > 0) {
+  if (intro?.getClientRects().length) {
     revealGroup(intro, {
       tracker: profile,
-      trigger: opening ?? section,
-      start: MOTION_TRIGGER.reveal,
-      y: shiftSm,
-      delay: 0.14,
+      trigger: opening,
+      y: shift,
+      delay: MOTION_STAGGER.pause,
       duration: profile.duration(MOTION_DURATION.reveal),
     });
   }
 
-  // 2. Reveal only the cards initially inside the horizontal track viewport so offscreen
-  // cards remain immediately legible when the visitor swipes or scrolls horizontally.
-  if (track && !isAboveViewport(track)) {
-    const cards = [...track.querySelectorAll<HTMLElement>('.review-card')];
-    const viewportEdge = track.scrollLeft + track.clientWidth + 32;
-    const initialCards = cards.filter((card) => card.offsetLeft < viewportEdge).slice(0, 6);
-    const targets = initialCards.length ? initialCards : cards.slice(0, 3);
-
-    revealGroup(targets, {
+  if (viewport) {
+    const visibleCards = [...viewport.querySelectorAll<HTMLElement>('[data-review-set="primary"] .review-card')]
+      .filter((card) => card.offsetLeft < viewport.clientWidth);
+    revealGroup(visibleCards, {
       tracker: profile,
-      trigger: track,
-      start: MOTION_TRIGGER.reveal,
-      y: shiftSm,
-      stagger: MOTION_STAGGER.tight,
-      duration: profile.duration(0.72),
+      trigger: viewport,
+      y: profile.distance(MOTION_DISTANCE.lg),
+      scale: profile.lightweight ? 1 : .98,
+      ease: MOTION_EASE.silk,
+      duration: profile.duration(MOTION_DURATION.editorial),
     });
   }
 
-  // 3. Controls & subtle hint
-  revealGroup(controls, {
+  revealGroup(bar, {
     tracker: profile,
-    trigger: controls ?? section,
     start: MOTION_TRIGGER.early,
-    y: 8,
-    duration: profile.duration(0.56),
+    y: shift,
+    duration: profile.duration(MOTION_DURATION.reveal),
   });
+
+  if (profile.desktop && !profile.lightweight && sprig?.getClientRects().length) {
+    subtleParallax(sprig, {
+      trigger: section,
+      scrub: .75,
+      from: { y: shift },
+      to: { y: -shift },
+    });
+  }
 }

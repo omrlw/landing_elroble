@@ -49,7 +49,6 @@
   --highlight-dark: inset 0 1px 1px color-mix(in srgb, var(--color-cream) 26%, transparent);
 
   /* Glass */
-  --color-glass-contour: #64766b;
   --glass-blur: blur(8px);
   --glass-forest-tint: linear-gradient(
     color-mix(in srgb, var(--color-action) 86%, transparent),

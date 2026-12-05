@@ -24,8 +24,11 @@ for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery="pho
 }
 
 for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery="track"]')) {
-  if (gallery.hasAttribute('data-review-gallery')) setupReviews(gallery, signal);
-  else setupTrackGallery(gallery, signal);
+  setupTrackGallery(gallery, signal);
+}
+
+for (const gallery of document.querySelectorAll<HTMLElement>('[data-review-gallery]')) {
+  setupReviews(gallery, signal);
 }
 
 const header = document.querySelector<HTMLElement>('[data-site-header]');

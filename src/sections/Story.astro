@@ -65,7 +65,6 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     <span class="story__cue" data-story-cue aria-hidden="true"></span>
 
     <div class="story__stage">
-      <SectionGlass curve="story" class="story__light" />
       <div class="story__frames">
         {scenes.map((scene, index) => {
           const Title = index === 0 ? 'h2' : 'h3';
@@ -79,6 +78,12 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
               aria-labelledby={titleId}
               tabindex={index ? -1 : undefined}
             >
+              {scene.key === 'hands' && (
+                <SectionGlass curve="story-entrance" class="story__light story__light--entrance" />
+              )}
+              {scene.key === 'workshop' && (
+                <SectionGlass curve="story-garden" class="story__light story__light--garden" />
+              )}
               <div class="container story__composition">
                 <div class="story__copy">
                   <div class="story__botany" aria-hidden="true">
@@ -152,15 +157,24 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     position: relative;
   }
 
-  .story__stage { position: relative; }
+  .story__stage {
+    position: relative;
+    isolation: isolate;
+  }
 
-  .story__light {
-    position: absolute;
+  .story__light--entrance {
+    --section-glass-fade: linear-gradient(to right, #000 60%, transparent 78%);
+    inset-block-start: calc(-1 * var(--story-light-space, 0px));
+    inset-inline-start: 0;
+    inline-size: min(70%, 46rem);
+  }
+
+  .story__light--garden {
+    --section-glass-fade: none;
     inset-block-start: 0;
-    inset-inline: 0;
-    margin-inline: auto;
-    inline-size: min(84%, 34rem);
-    block-size: calc(var(--section-gap) - .5rem);
+    inset-inline-start: 20%;
+    inline-size: min(42%, 38rem);
+    mask-image: linear-gradient(transparent, #000 14%, #000 83%, transparent);
   }
 
   :is(.story, .story__scene, .story__visit):focus:not(:focus-visible) {
@@ -348,17 +362,11 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     inset-block-start: var(--header-block-size);
     block-size: var(--story-viewport);
     overflow: clip;
-    isolation: isolate;
-  }
-
-  [data-story-cinema] .story__light {
-    block-size: var(--story-light-space);
   }
 
   [data-story-cinema] .story__frames {
     position: absolute;
     inset: var(--story-light-space) 0 0;
-    overflow: clip;
   }
 
   [data-story-cinema] .story__cue {
@@ -382,6 +390,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
   }
 
   [data-story-cinema] [data-story-covered] { visibility: hidden; }
+  [data-story-cinema] [data-story-covered] > .story__light { display: none; }
   [data-story-cinema] .story__copy { transition: opacity var(--motion-press) var(--ease-in-out); }
   [data-story-cinema] .story__scene[inert] .story__copy { opacity: 0; }
 
@@ -470,6 +479,14 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     background: linear-gradient(to bottom, transparent 29%, color-mix(in srgb, var(--color-forest) 66%, transparent) 69%, var(--color-forest) 100%);
     content: '';
     pointer-events: none;
+  }
+
+  @media (width < 48rem) {
+    .story__light--entrance { inline-size: min(83%, 30rem); }
+    .story__light--garden {
+      inset-inline: auto 0;
+      inline-size: min(69%, 31rem);
+    }
   }
 
   @media (width < 40rem) {

@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import SectionGlass from '../components/SectionGlass.astro';
 import Cta from '../components/Cta.astro';
 import Pictogram from '../components/Pictogram.astro';
 import { getMediaSection } from '../config/media';
@@ -62,7 +61,6 @@ const activities = [
 ---
 
 <section class="program" id="programa" tabindex="-1" aria-labelledby="program-title">
-  <SectionGlass curve="arch" class="program__light" />
   <div class="container program-inner">
     <header class="program-heading">
       <h2 id="program-title">
@@ -123,14 +121,6 @@ const activities = [
     position: relative;
     isolation: isolate;
     overflow: clip;
-  }
-
-  .program__light {
-    position: absolute;
-    inset-block-start: .25rem;
-    inset-inline-start: max(var(--page-gutter), calc((100% - var(--content-max-width)) / 2));
-    inline-size: min(50%, 16rem);
-    block-size: calc(var(--space-section) - var(--space-detail));
   }
 
   .program-inner {

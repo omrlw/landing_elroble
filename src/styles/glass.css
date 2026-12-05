@@ -4,6 +4,52 @@
   initial-value: transparent;
 }
 
+.section-glass {
+  position: absolute;
+  z-index: -1;
+  display: block;
+  aspect-ratio: var(--section-glass-aspect);
+  overflow: clip;
+  pointer-events: none;
+  --section-glass-rim: #ffffff;
+  --section-glass-light: var(--color-honey);
+  --section-glass-rest-opacity: .65;
+  --section-glass-fade: linear-gradient(to right, #000, #000 49%, transparent);
+}
+
+.section-glass[data-glass-tone='forest'] {
+  --section-glass-rim: var(--color-honey);
+  --section-glass-light: var(--color-sand);
+  --section-glass-rest-opacity: .31;
+}
+
+.section-glass > :is(canvas, .section-glass__rest) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.section-glass__rest {
+  fill: none;
+  stroke-linecap: round;
+  mask-image: var(--section-glass-fade);
+  opacity: var(--section-glass-rest-opacity);
+}
+.section-glass__wash { stroke: var(--section-glass-light); opacity: .12; }
+.section-glass__rim { stroke: var(--section-glass-rim); opacity: .82; }
+.section-glass[data-glass-live] > .section-glass__rest,
+.section-glass:not([data-glass-live]) > canvas { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .section-glass > canvas { visibility: hidden; }
+  .section-glass[data-glass-live] > .section-glass__rest { visibility: visible; }
+}
+
+@media (forced-colors: active) {
+  .section-glass { display: none; }
+}
+
 @property --glass-flare {
   syntax: '<number>';
   inherits: true;

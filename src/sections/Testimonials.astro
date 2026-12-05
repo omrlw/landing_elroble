@@ -1,307 +1,376 @@
 ---
 import { Image } from 'astro:assets';
+import ActionIcon from '../components/ActionIcon.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
-import carmen from '../assets/lower/testimonial-carmen.png';
-import jorge from '../assets/lower/testimonial-jorge.png';
-import patricia from '../assets/lower/testimonial-patricia.png';
-import { reviews, reviewPageCount } from '../config/reviews';
+import SectionGlass from '../components/SectionGlass.astro';
+import oakLeaf from '../assets/botanical/hero-oak-leaf.webp';
+import avatarSheet from '../assets/lower/review-avatars.webp';
+import { reviews } from '../config/reviews';
 
-const avatars = { carmen, jorge, patricia };
-const columnSplits = [45, 55, 49, 49, 45, 49];
-
-function placeReview(index: number) {
-  const column = Math.floor(index / 4) * 2 + index % 2;
-  const split = columnSplits[column % columnSplits.length];
-  const upper = index % 4 < 2;
-  return {
-    column: column + 1,
-    start: upper ? 1 : split + 3,
-    end: upper && index + 2 < reviews.length ? split : 96,
-  };
-}
+const avatarColumns = 5;
+const surfaceClasses = {
+  reading: 'liquid-glass--reading',
+  featured: 'liquid-glass--reading review-card--featured',
+  forest: 'liquid-glass--forest-panel review-card--forest',
+} as const;
 ---
 
-<section class="testimonials" id="testimonios" aria-labelledby="testimonials-heading" data-gallery="track" data-review-gallery>
+<section class="testimonials" id="testimonios" tabindex="-1" aria-labelledby="testimonials-heading" data-review-gallery>
+  <SectionGlass curve="testimonials" class="testimonials__light" />
+
   <header class="container review-opening">
     <h2 id="testimonials-heading">La tranquilidad,<br /><em>en sus palabras.</em></h2>
-    <p>Historias de familias que encontraron en El Roble tranquilidad, compañía y un cuidado digno para quienes más quieren.</p>
+    <div class="review-intro">
+      <p>Historias de familias que encontraron en El Roble tranquilidad, compañía y un cuidado digno para quienes más quieren.</p>
+      <Image
+        class="review-sprig"
+        src={oakLeaf}
+        alt=""
+        width={64}
+        widths={[40, 64, 112]}
+        sizes="(min-width: 73rem) 48px, 36px"
+        format="webp"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
   </header>
 
-  <div class="container review-container">
-    <ul class="review-track" id="review-track" tabindex="0" aria-label="Reseñas de familias" data-gallery-track>
-      {reviews.map((review, index) => {
-        const { column, start, end } = placeReview(index);
-        const popover = `review-${index + 1}`;
-        const avatar = review.avatar ? avatars[review.avatar] : undefined;
-
-        return (
+  <div
+    class="review-marquee"
+    id="review-track"
+    data-review-viewport
+    tabindex="0"
+    role="region"
+    aria-roledescription="carrusel"
+    aria-label="Reseñas de familias"
+  >
+    <div class="review-rail" data-review-rail>
+      <ul class="review-set" role="list" data-review-set="primary">
+        {reviews.map((review) => (
           <li
-            class:list={['review-card liquid-glass liquid-glass--reading', { featured: review.featured }]}
-            style={`--column:${column};--start:${start};--end:${end}`}
+            class:list={[
+              'review-card liquid-glass',
+              surfaceClasses[review.surface],
+              review.width !== 'standard' && `review-card--${review.width}`,
+            ]}
+            style={`--card-offset: ${review.offset}px`}
           >
-            <div class="review-body">
-              <span class="quote-mark" aria-hidden="true">“</span>
-              <blockquote>
-                <p class="quote">{review.excerpt ?? review.quote}</p>
-                <p class="tablet-quote">{review.tabletQuote}</p>
-              </blockquote>
-              {review.excerpt && (
-                <button type="button" class="read-review liquid-glass liquid-glass--clear liquid-glass--interactive" popovertarget={popover} aria-label={`Leer reseña de ${review.name}`}>
-                  Leer reseña
-                </button>
-              )}
-            </div>
-
-            <div class="author">
-              {avatar ? (
-                <Image class="avatar" src={avatar} alt="" width={52} widths={[40, 52, 80, 104]} sizes="(min-width: 80rem) clamp(40px, 2.71vw, 52px), (min-width: 40rem) 36px, 40px" />
-              ) : (
-                <span class="avatar liquid-glass liquid-glass--clear liquid-glass--lens" aria-hidden="true">{review.initials}</span>
-              )}
-              <div class="identity">
-                <p class="name">{review.name}</p>
-                <p class="relationship">Familia de residente</p>
-                <div class="rating" role="img" aria-label={`${review.rating} estrellas de 5`}>
-                  <span class="stars" aria-hidden="true">
-                    {Array.from({ length: 5 }, (_, star) => (
-                      <svg class:list={['star', { 'star--empty': star >= review.rating }]} width="14" height="14" viewBox="0 0 14 14">
-                        <path d="M7 1.26 8.75 4.97 12.74 5.46 9.8 8.26 10.57 12.25 7 10.22 3.43 12.25 4.2 8.26 1.26 5.46 5.25 4.97Z" />
-                      </svg>
-                    ))}
-                  </span>
-                  <span class="rating-caption" aria-hidden="true">{review.rating} estrellas</span>
-                </div>
+            <figure class="review-note">
+              <div class="review-note__top">
+                <span class="review-quote-mark" aria-hidden="true">“</span>
+                <span class="review-stars" role="img" aria-label={`${review.rating} estrellas de 5`}>
+                  {Array.from({ length: 5 }, (_, star) => (
+                    <ActionIcon
+                      class:list={{ 'review-star--empty': star >= review.rating }}
+                      name="star"
+                      size={14}
+                    />
+                  ))}
+                </span>
               </div>
-            </div>
+
+              <blockquote class="review-quote"><p>{review.quote}</p></blockquote>
+
+              <figcaption class="review-author">
+                <span
+                  class="review-avatar"
+                  style={{
+                    '--avatar-column': review.avatar % avatarColumns,
+                    '--avatar-row': Math.floor(review.avatar / avatarColumns),
+                  }}
+                >
+                  <Image
+                    class="review-avatar__sheet"
+                    src={avatarSheet}
+                    alt=""
+                    width={400}
+                    widths={[200, 400, 600]}
+                    sizes="12.5rem"
+                    format="webp"
+                    quality={72}
+                    loading="lazy"
+                    decoding="async"
+                    fetchpriority="low"
+                  />
+                </span>
+                <span>
+                  <span class="review-author__name">{review.name}</span>
+                  <span class="review-author__relationship">Familia en El Roble</span>
+                </span>
+              </figcaption>
+            </figure>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+    </div>
   </div>
 
-  {reviews.map((review, index) => review.excerpt && (
-    <dialog class="review-popover liquid-glass liquid-glass--reading" id={`review-${index + 1}`} popover="auto" aria-labelledby={`review-title-${index + 1}`}>
-      <h3 id={`review-title-${index + 1}`}>{review.name}</h3>
-      <blockquote><p>“{review.quote}”</p></blockquote>
-      <button class="liquid-glass liquid-glass--clear liquid-glass--interactive" type="button" autofocus popovertarget={`review-${index + 1}`} popovertargetaction="hide">Cerrar reseña</button>
-    </dialog>
-  ))}
-
-  <div class="review-controls">
-    <div class="gallery-pagination" role="group" aria-label="Explorar reseñas" data-gallery-pagination hidden>
-      {Array.from({ length: reviewPageCount(reviews.length, true) }, (_, index) => (
-        <button type="button" data-gallery-dot aria-label={`Ver grupo de reseñas ${index + 1}`} aria-controls="review-track" aria-pressed={index === 0 ? 'true' : 'false'}>
-          <span data-gallery-mark aria-hidden="true"></span>
-        </button>
-      ))}
-      <GalleryPlayback controls="review-track" />
+  <div class="container review-bar">
+    <div class="gallery-pagination review-playback">
+      <span class="review-indicator" aria-hidden="true">
+        <span class="gallery-indicator"></span>
+      </span>
+      <GalleryPlayback controls="review-track" subject="carrusel de testimonios" />
     </div>
-    <p>Desliza para ver más reseñas</p>
   </div>
 </section>
 
 <style>
-  @media (prefers-reduced-motion: no-preference) {
-    .review-popover:popover-open { animation: roble-glass-reflection var(--motion-glass) var(--ease-entrance) both; }
-    .review-popover:popover-open blockquote {
-      --arrival-distance: .8rem;
-      --arrival-opacity: .56;
-      animation: roble-arrival var(--motion-reveal) var(--ease-entrance) .08s both;
-    }
-  }
-
   .testimonials {
-    --track-gap: var(--space-related);
+    --track-gap: clamp(.875rem, 1.45vw, 1.375rem);
+    --testimonials-gutter: max(.75rem, var(--page-gutter) - var(--section-edge));
     position: relative;
     isolation: isolate;
-    background: var(--surface-forest);
+    overflow: clip;
+    margin-inline: var(--section-edge);
+    border-radius: clamp(1.5rem, 2.7vw, 1.75rem);
+    background:
+      radial-gradient(ellipse 88% 22rem at 16% 0%, color-mix(in srgb, var(--color-honey) 11%, transparent), transparent 78%),
+      radial-gradient(ellipse 68% 18rem at 88% 100%, color-mix(in srgb, var(--color-honey) 7%, transparent), transparent 76%),
+      var(--surface-forest);
+    box-shadow: inset 0 1px 0 var(--color-on-forest-line);
     color: var(--color-cream);
-    padding-block: var(--space-section) var(--section-gap);
+    padding-block: var(--space-section) clamp(1.375rem, 2.1vw, 2rem);
+  }
+
+  .testimonials:focus:not(:focus-visible) { outline: none; }
+
+  .testimonials__light {
+    --section-glass-fade: linear-gradient(to right, transparent 22%, #000 68%);
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: clamp(9rem, 36%, 29rem);
+  }
+
+  .review-opening,
+  .review-bar {
+    width: calc(100% - var(--testimonials-gutter) * 2);
   }
 
   .review-opening {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: center;
-    margin-block-end: var(--section-gap);
+    align-items: end;
+    gap: var(--space-related);
+    margin-block-end: clamp(.75rem, 1.65vw, 1.5rem);
   }
-  .review-opening h2 {
-    margin: 0;
-    color: inherit;
-    min-width: 0;
-    overflow-wrap: break-word;
-  }
-  .review-opening em { font-weight: inherit; }
-  .review-opening p { display: none; }
 
-  .review-container { overflow: clip; }
-  @media (width < 80rem) {
-    .review-container { width: auto; }
+  .review-opening h2 { color: inherit; }
+  .review-opening em { color: var(--color-honey); }
+
+  .review-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-related);
   }
-  .review-track {
-    --review-gutter: var(--page-gutter);
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: min(78%, 19rem);
-    gap: var(--track-gap);
-    list-style: none;
-    margin: 0;
-    padding: .125rem var(--review-gutter) .625rem;
+
+  .review-intro p {
+    max-inline-size: 42ch;
+    color: var(--color-on-forest-muted);
+  }
+
+  .review-sprig {
+    display: none;
+    flex: none;
+    inline-size: clamp(2.25rem, 3.2vw, 3rem);
+    rotate: 12deg;
+    opacity: .62;
+    pointer-events: none;
+  }
+
+  .review-marquee {
+    position: relative;
+    container-type: inline-size;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--review-gutter);
+    padding: 1.25rem var(--testimonials-gutter) 1.625rem;
+    scroll-padding-inline: var(--testimonials-gutter);
     scrollbar-width: none;
-    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-inline: contain;
   }
-  .review-track::-webkit-scrollbar { display: none; }
-  .review-track:focus-visible { outline-offset: -.25rem; }
+
+  .review-marquee:focus-visible { outline-offset: -4px; }
+
+  .testimonials[data-review-loop-live] .review-marquee {
+    overflow: clip;
+    scroll-snap-type: none;
+    touch-action: pan-y pinch-zoom;
+    --review-fade: min(var(--testimonials-gutter), 2.25rem);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--review-fade),
+      #000 calc(100% - var(--review-fade)), transparent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .testimonials[data-review-loop-live] .review-marquee { cursor: grab; }
+    .review-marquee[data-review-dragging] { cursor: grabbing; user-select: none; }
+  }
+
+  .review-rail,
+  .review-set {
+    display: flex;
+    align-items: center;
+    gap: var(--track-gap);
+    inline-size: max-content;
+  }
+
+  .testimonials:not([data-review-loop-live]) .review-card:last-child {
+    margin-inline-end: max(0px, 100cqi - var(--card-width));
+  }
 
   .review-card {
-    min-width: 0;
-    min-height: 16.5rem;
-    display: flex;
-    justify-content: space-between;
-    flex-direction: column;
-    gap: var(--space-related);
-    padding: var(--space-related);
-    scroll-snap-align: start;
-    border: 1px solid transparent;
-    border-radius: 1.25rem;
-  }
-
-  .review-card.featured { --glass-fill: linear-gradient(var(--color-paper), var(--color-cream) 150%); }
-  .review-body blockquote, .review-body p, .author p { margin: 0; }
-  .tablet-quote { display: none; }
-  .quote-mark {
-    display: block;
-    block-size: 1.5rem;
-    color: var(--color-oak);
-    font: 700 var(--text-subheading)/1 var(--font-display);
-    opacity: .64;
-  }
-
-  .read-review {
-    --glass-depth: 0 0 transparent;
-    --glass-hover-edge: var(--glass-edge-selected);
-    min-height: 2.5rem;
-    padding-inline: .875rem;
-    margin-block-start: var(--space-detail);
-    border-radius: var(--radius-pill);
-    font-size: var(--text-meta);
-    font-weight: 600;
-  }
-
-  .author { display: flex; gap: var(--space-detail); align-items: center; }
-  .avatar {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    --card-width: min(87cqi, clamp(19.5rem, 24vw, 23rem));
+    --card-shift: var(--card-offset);
+    --review-accent: var(--color-oak);
+    --review-muted: var(--color-text);
     flex: none;
-    object-fit: cover;
-    border-radius: 50%;
-    font-size: var(--text-meta);
-  }
-  .author .name { font-weight: 600; font-size: var(--text-control); line-height: var(--leading-control); }
-  .author .relationship { color: var(--color-text); font-size: var(--text-meta); }
-  .identity { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
-  .rating {
-    color: var(--color-text);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    align-self: start;
-    gap: .15rem .375rem;
-    font-size: var(--text-meta);
-  }
-  .stars { display: inline-flex; align-items: center; gap: .125rem; color: var(--color-oak); }
-  .star { display: block; flex: none; fill: currentColor; }
-  .star--empty { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
-
-  .review-controls { display: grid; justify-items: center; margin-block-start: var(--space-detail); }
-  .review-controls p { margin: 0; font-size: var(--text-meta); }
-
-  .review-popover {
-    --glass-depth: var(--shadow-raised);
-    position: fixed;
-    inset: 0;
-    box-sizing: border-box;
-    max-inline-size: min(34rem, 100% - 2rem);
-    max-height: calc(100dvh - 2rem);
-    overflow: auto;
-    margin: auto;
-    border: 1px solid transparent;
+    inline-size: var(--card-width);
     border-radius: var(--radius-card);
-    color: var(--color-ink);
-    padding: clamp(1.25rem, 4vw, 2.5rem);
-  }
-  .review-popover::backdrop { background: var(--color-dialog-backdrop); }
-  .review-popover:popover-open { display: block; }
-  @supports not selector(:popover-open) {
-    .review-popover:not([open]) { display: none; }
-  }
-  .review-popover h3 { margin: 0; }
-  .review-popover blockquote { margin: 1rem 0; }
-  .review-popover button { border: 1px solid transparent; border-radius: var(--radius-pill); padding: .65rem 1rem; font-size: var(--text-control); font-weight: 600; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (transition-behavior: allow-discrete) and selector(:popover-open) {
-      .review-popover {
-        opacity: 0;
-        translate: 0 .25rem;
-        transition: opacity var(--motion-exit) var(--ease-soft), translate var(--motion-exit) var(--ease-soft), display var(--motion-exit) allow-discrete, overlay var(--motion-exit) allow-discrete;
-      }
-      .review-popover:popover-open {
-        opacity: 1;
-        translate: 0 0;
-      }
-      .review-popover::backdrop {
-        opacity: 0;
-        transition: opacity var(--motion-exit) var(--ease-soft), display var(--motion-exit) allow-discrete, overlay var(--motion-exit) allow-discrete;
-      }
-      .review-popover:popover-open::backdrop { opacity: 1; }
-      @starting-style {
-        .review-popover:popover-open { opacity: 0; translate: 0 .25rem; }
-        .review-popover:popover-open::backdrop { opacity: 0; }
-      }
-    }
+    padding: clamp(1.125rem, 1vw + .875rem, 1.75rem);
+    scroll-snap-align: start;
+    translate: 0 var(--card-shift);
   }
 
-  @media (max-width: 40rem) {
-    .review-popover { max-inline-size: min(34rem, 100% - var(--page-gutter) * 2); }
+  .review-card--compact {
+    --card-width: min(83cqi, clamp(17.5rem, 20vw, 20rem));
   }
+
+  .review-card--wide {
+    --card-width: min(91cqi, clamp(22rem, 28vw, 26rem));
+  }
+
+  .review-card--featured {
+    --glass-fill: linear-gradient(
+      155deg,
+      var(--color-paper) 6%,
+      color-mix(in srgb, var(--color-cream) 50%, var(--color-honey))
+    );
+    --glass-edge: color-mix(in srgb, var(--color-honey) 70%, var(--glass-divider));
+  }
+
+  .review-card--forest {
+    --glass-sheen: var(--glass-sheen-forest);
+    --glass-edge: var(--glass-edge-forest);
+    --glass-highlight: var(--glass-bevel-dark);
+    --review-accent: var(--color-honey);
+    --review-muted: var(--color-on-forest-muted);
+  }
+
+  .review-note {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-control-gap);
+    min-block-size: 10.5rem;
+  }
+
+  .review-card--compact .review-note { min-block-size: 9.5rem; }
+
+  .review-note__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-control-gap);
+    color: var(--review-accent);
+  }
+
+  .review-quote-mark {
+    block-size: 1.375rem;
+    font: 700 3rem / .9 var(--font-display);
+  }
+
+  .review-stars {
+    display: flex;
+    flex: none;
+    gap: .1875rem;
+  }
+
+  .review-star--empty :global(path) { fill: none; }
+
+  .review-quote {
+    font-size: var(--text-copy);
+    line-height: var(--leading-copy);
+  }
+
+  .review-quote p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-wrap: wrap;
+  }
+
+  .review-author {
+    display: flex;
+    gap: var(--space-control-gap);
+    align-items: center;
+    font-size: var(--text-meta);
+    line-height: var(--leading-control);
+  }
+
+  .review-author__name,
+  .review-author__relationship { display: block; }
+
+  .review-author__name { font-weight: 600; }
+  .review-author__relationship { color: var(--review-muted); }
+
+  .review-avatar {
+    position: relative;
+    flex: none;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-sand);
+  }
+
+  .review-avatar__sheet {
+    position: absolute;
+    inset-inline-start: calc(var(--avatar-column) * -100%);
+    inset-block-start: calc(var(--avatar-row) * -100%);
+    inline-size: 500%;
+    block-size: 200%;
+    max-inline-size: none;
+  }
+
+  .review-bar { display: none; }
+  .testimonials[data-review-loop-live] .review-bar { display: block; }
+
+  .review-playback { margin-inline: auto 0; }
+
+  .review-indicator {
+    position: relative;
+    inline-size: 1.75rem;
+    block-size: var(--control-size);
+  }
+
+  .review-indicator .gallery-indicator { inset-inline-start: 50%; }
 
   @media (width < 40rem) {
-    .testimonials { padding-block-start: var(--section-gap); }
-    .review-track { grid-auto-columns: min(88%, 21rem); }
-    .review-card { min-block-size: 0; }
-  }
-
-  @media (min-width: 40rem) {
-    .testimonials { --track-gap: var(--space-inset); }
-    .review-opening { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--section-gap); }
-    .review-opening p { display: block; margin: 0; }
-    .review-track { grid-auto-columns: clamp(13rem, 27vw, 16rem); }
-    .review-card { min-height: 14rem; border-radius: var(--radius-card); }
-    .quote, .relationship, .rating-caption { display: none; }
-    .tablet-quote { display: block; }
-    .avatar { width: 2.25rem; height: 2.25rem; }
-  }
-
-  @media (min-width: 80rem) {
-    .review-track {
-      --review-gutter: 0px;
-      min-block-size: clamp(40rem, 39.583vw, 47.5rem);
-      grid-auto-columns: max(18rem, calc((100% - var(--track-gap) * 4) / 5));
-      grid-template-rows: repeat(95, minmax(0, 1fr));
-      row-gap: 0;
+    .testimonials {
+      --testimonials-gutter: calc(var(--page-gutter) - var(--section-edge));
+      padding-block: var(--section-gap);
     }
-    .review-card { grid-column: var(--column); grid-row: var(--start) / var(--end); min-height: 0; border-radius: 1.75rem; }
-    .tablet-quote { display: none; }
-    .quote, .relationship, .rating-caption { display: block; }
-    .avatar { width: clamp(2.5rem, 2.71vw, 3.25rem); height: clamp(2.5rem, 2.71vw, 3.25rem); }
-    .review-controls p { display: none; }
-
+    .review-intro { display: none; }
+    .review-marquee { padding-block: .875rem 1.125rem; }
+    .review-card {
+      --card-shift: calc(var(--card-offset) * .45);
+      border-radius: var(--photo-radius);
+      padding: var(--space-inset);
+    }
+    .review-playback { margin-inline: auto; }
   }
 
+  @media (min-width: 48rem) {
+    .review-opening {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--section-gap);
+    }
+    .review-sprig { display: block; }
+  }
+
+  @media (forced-colors: active) {
+    .testimonials, .review-card { border: 1px solid CanvasText; }
+    .testimonials[data-review-loop-live] .review-marquee { mask-image: none; }
+  }
 </style>

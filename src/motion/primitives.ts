@@ -600,7 +600,7 @@ export function setupChromaticContinuity(signal: AbortSignal): ChromaticControll
     { selector: '#trust-gallery', tone: 'forest-card' },
     { selector: '[data-story]', tone: 'forest-card', isStory: true },
     { selector: '#enfoque', tone: 'forest-card' },
-    { selector: '#testimonios', tone: 'forest-full' },
+    { selector: '#testimonios', tone: 'forest-card' },
     { selector: '.closing', tone: 'forest-full' },
   ];
 

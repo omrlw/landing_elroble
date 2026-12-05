@@ -1,7 +1,6 @@
 ---
 import GalleryPlayback from '../components/GalleryPlayback.astro';
 import { Image } from 'astro:assets';
-import SectionGlass from '../components/SectionGlass.astro';
 import Cta from '../components/Cta.astro';
 import TourCaption from '../components/TourCaption.astro';
 import BotanicalArt from '../components/BotanicalArt.astro';
@@ -74,8 +73,6 @@ const galleryPhotos = await Promise.all([...entrancePhotos, ...interiorPhotos].m
       </div>
       <BotanicalArt motif="branch" />
     </header>
-
-    <SectionGlass curve="sweep" class="tour__light" />
 
     <div class="tour-layout">
       <div class="tour-entrance">
@@ -164,13 +161,6 @@ const galleryPhotos = await Promise.all([...entrancePhotos, ...interiorPhotos].m
 
   .tour-inner { padding-block: calc(var(--space-section) / 2) var(--section-gap); }
 
-  .tour__light {
-    inline-size: min(60%, 18rem);
-    block-size: calc(var(--section-gap) - .125rem);
-    margin-block-start: .625rem;
-    margin-inline: auto min(12%, 9rem);
-  }
-
   .tour-heading-copy {
     display: grid;
     align-items: center;
@@ -191,6 +181,7 @@ const galleryPhotos = await Promise.all([...entrancePhotos, ...interiorPhotos].m
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--section-gap);
+    margin-block-start: var(--section-gap);
   }
 
   .tour-track {

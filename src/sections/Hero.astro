@@ -224,6 +224,11 @@ const credentials = [
     scale: -1 1;
     opacity: .64;
   }
+  @media (prefers-reduced-motion: reduce) {
+    .opening-hero__waves[data-light-live] .opening-hero__light { visibility: hidden; }
+    .opening-hero__waves[data-light-live]::before,
+    .opening-hero__waves[data-light-live]::after { visibility: visible; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .opening-hero__waves[data-light-fallback]:not([data-light-paused])::before {
       animation: hero-light-settle 3.8s var(--ease-soft) both;

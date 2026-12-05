@@ -223,37 +223,8 @@
   overflow-y: clip;
 }
 
-/* Chromatic atmosphere continuity: desktop-only composited layer to preserve mobile GPU fill-rate */
-@media (min-width: 73rem) and (hover: hover) and (pointer: fine) {
-  body::after {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0;
-    background:
-      radial-gradient(ellipse 80% 42vh at 50% 0%, color-mix(in srgb, var(--color-sand) 38%, transparent), transparent 72%),
-      radial-gradient(ellipse 72% 38vh at 50% 100%, color-mix(in srgb, var(--color-honey) 14%, transparent), transparent 76%);
-    content: '';
-  }
-
-  html[data-page-tone='forest-card'] body::after {
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    body::after {
-      transition: opacity 720ms var(--ease-in-out);
-    }
-  }
-}
-
 html[data-page-tone='forest-full'] .site-header {
   border-block-end-color: color-mix(in srgb, var(--color-paper) 20%, transparent);
-}
-
-@media (forced-colors: active) {
-  body::after { display: none; }
 }
 
 @media (width < 40rem) {

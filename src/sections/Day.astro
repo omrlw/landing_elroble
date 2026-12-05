@@ -5,7 +5,6 @@ import GalleryPlayback from '../components/GalleryPlayback.astro';
 import GalleryFallback from '../components/GalleryFallback.astro';
 import BotanicalArt from '../components/BotanicalArt.astro';
 import Pictogram from '../components/Pictogram.astro';
-import SectionGlass from '../components/SectionGlass.astro';
 import { business } from '../config/business';
 import { getMediaSection } from '../config/media';
 import { photoStyle } from '../config/photography';
@@ -66,10 +65,11 @@ const facilities = [
 ---
 
 <section class="day" id="centro-de-dia" tabindex="-1" aria-labelledby="day-title" data-gallery="photos" data-gallery-motion="day">
-  <SectionGlass curve="vertical" class="day__edge-glass" />
   <div class="container day__inner">
     <div class="day__heading">
-      <h2 id="day-title">Una mañana en compañía.<br /><em>Al terminar, a casa.</em></h2>
+      <div class="day__title">
+        <h2 id="day-title">Una mañana en compañía.<br /><em>Al terminar, a casa.</em></h2>
+      </div>
       <div class="day__description">
         <p>El Roble es un centro de día para personas adultas mayores en Vallecito, Arequipa.</p>
         <p>{business.serviceDescription}</p>
@@ -159,16 +159,12 @@ const facilities = [
     isolation: isolate;
     padding-block: var(--space-section);
   }
-  .day__edge-glass {
-    position: absolute;
-    inset-block-start: calc(var(--space-section) + var(--section-gap) * .65);
-    inset-inline-end: .125rem;
-    inline-size: min(4rem, calc(var(--page-gutter) - .25rem));
-    block-size: clamp(6.5rem, 16vw, 13rem);
-  }
   .day__inner { display: grid; gap: var(--section-gap); }
   .day__heading { display: grid; gap: var(--space-related); }
   .day__heading em { color: var(--color-oak); }
+  @media (width < 40rem) {
+    .day__title { padding-inline-end: 2.5rem; }
+  }
   .day__description { display: grid; gap: var(--space-detail); }
   .day__composition {
     display: grid;

@@ -154,7 +154,7 @@ const posters = [
     background: var(--surface-paper);
     color: var(--color-ink);
     box-shadow: var(--shadow-raised);
-    scroll-margin-block-start: calc(var(--glass-threshold-size) + var(--section-gap));
+    scroll-margin-block-start: var(--section-gap);
   }
   .community header {
     display: grid;
@@ -262,7 +262,7 @@ const posters = [
     .community { padding: var(--space-inset); border-radius: var(--radius-card); }
     .community header { gap: var(--space-detail); }
     .community-oak { inline-size: 3rem; margin-block-end: 0; }
-    .poster { aspect-ratio: var(--photo-ratio-gallery); border-radius: var(--photo-radius); }
+    .poster { aspect-ratio: var(--photo-ratio-portrait); border-radius: var(--photo-radius); }
     .play { width: var(--cta-min-height); }
     .poster-profile { inset: auto auto var(--space-related) var(--space-related); }
     .profile-links .follow { padding-inline: var(--space-inset); }

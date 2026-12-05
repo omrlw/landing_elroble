@@ -1,6 +1,7 @@
 ---
 import { getImage, Image } from 'astro:assets';
 import Pictogram from '../components/Pictogram.astro';
+import SectionGlass from '../components/SectionGlass.astro';
 import { getMediaSection } from '../config/media';
 import { photoStyle } from '../config/photography';
 import oliveSprig from '../assets/botanical/olive-sprig.webp';
@@ -32,6 +33,8 @@ const principles = [
 ---
 
 <section class="approach" id="enfoque" tabindex="-1" aria-labelledby="approach-title">
+  <SectionGlass curve="approach" class="approach__light approach__light--top" />
+  <SectionGlass curve="approach" class="approach__light approach__light--bottom" />
   <div class="container approach-inner">
     <header class="approach-heading">
       <Image class="approach-sprig" src={oliveSprig} alt="" aria-hidden="true"
@@ -108,7 +111,20 @@ const principles = [
     border-radius: 28px;
     background: var(--surface-forest);
     color: var(--color-cream);
-    scroll-margin-block-start: var(--glass-threshold-size);
+  }
+
+  .approach__light {
+    --section-glass-fade: linear-gradient(to right, transparent 24%, #000 68%);
+    inline-size: clamp(9rem, 36%, 29rem);
+  }
+  .approach__light--top {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+  .approach__light--bottom {
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    rotate: 180deg;
   }
 
   .approach-inner {
