@@ -54,9 +54,13 @@ export function setupTourMotion(profile: MotionProfile): void {
   });
 
   // 2. Architectural photography layout (tablet & desktop >= 48rem).
-  // On mobile (< 48rem), leave `.tour-gallery` stationary so its `filter: drop-shadow`
-  // and `backdrop-filter` captions never force an expensive mobile offscreen render layer.
-  if (profile.tablet) {
+  if (!profile.tablet) {
+    revealGroup(section.querySelector('.tour-gallery'), {
+      tracker: profile,
+      y: shiftSm,
+      duration: profile.duration(MOTION_DURATION.photo),
+    });
+  } else {
     const entranceRow = section.querySelector<HTMLElement>('.tour-entrance');
     const entrancePhoto = section.querySelector<HTMLElement>('.tour-photo--entrance');
     const rampPhoto = section.querySelector<HTMLElement>('.tour-photo--ramp');

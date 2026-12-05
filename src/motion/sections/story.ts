@@ -206,15 +206,14 @@ export function setupStoryMotion(
 
       const compact = Boolean(conditions.phoneCinema);
 
-      // On desktop, give Chapter 1 a gentle entrance as Story approaches.
-      // On phones, keep Chapter 1 immediately grounded so entering the sticky stage is hitch-free.
-      if (!compact && !profile.isSettled(hands) && !isAboveViewport(section)) {
+      if (!profile.isSettled(hands) && !isAboveViewport(section)) {
         const handsHeading = hands.querySelector<HTMLElement>('#story-title');
         const handsParagraph = hands.querySelector<HTMLElement>('.story__copy p');
         const handsFrame = hands.querySelector<HTMLElement>('[data-story-frame]');
 
         revealLines(handsHeading, {
           tracker: profile,
+          simple: compact,
           trigger: section,
           start: MOTION_TRIGGER.reveal,
           duration: profile.duration(MOTION_DURATION.editorial),
@@ -319,7 +318,7 @@ export function setupStoryMotion(
           trigger: reel,
           start: () => 'top ' + getComputedStyle(document.documentElement).scrollPaddingTop,
           end: 'bottom bottom',
-          scrub: compact ? 0.1 : 0.34,
+          scrub: compact ? 0.2 : 0.34,
           onRefresh: render,
         },
       });

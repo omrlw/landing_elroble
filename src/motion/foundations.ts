@@ -49,7 +49,7 @@ export const MOTION_DISTANCE = {
   sm: 10,
   md: 16,
   lg: 24,
-  compactRatio: 0.6,
+  compactRatio: 0.75,
 } as const;
 
 export const MOTION_SCALE = {
@@ -113,7 +113,7 @@ export function createMotionProfile(
   const tablet = Boolean(conditions?.tablet);
   const finePointer = Boolean(conditions?.finePointer);
   const lightweight = compact || !finePointer;
-  const timeScale = compact ? 0.85 : 1;
+  const timeScale = compact ? 0.94 : 1;
   const distScale = compact ? MOTION_DISTANCE.compactRatio : 1;
 
   return {

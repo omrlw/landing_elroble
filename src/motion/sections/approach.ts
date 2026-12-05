@@ -9,7 +9,7 @@ import {
   isAboveViewport,
   type MotionProfile,
 } from '../foundations';
-import { revealGroup, revealLines, revealPhoto, subtleParallax } from '../primitives';
+import { batchReveal, revealGroup, revealLines, revealPhoto, subtleParallax } from '../primitives';
 
 /**
  * Enfoque y Autonomía — Intentional change of tempo.
@@ -111,7 +111,9 @@ export function setupApproachMotion(profile: MotionProfile): void {
   }
 
   // 3. Three dignity principles arriving at a measured, human cadence
-  if (principles.length) {
+  if (profile.compact) {
+    batchReveal(principles, { tracker: profile, y: shiftMd, duration: profile.duration(0.88) });
+  } else if (principles.length) {
     revealGroup(principles, {
       tracker: profile,
       trigger: layout ?? principles[0],

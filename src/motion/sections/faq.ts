@@ -20,7 +20,6 @@ export function setupFaqMotion(profile: MotionProfile): void {
     section.querySelector<HTMLElement>('.faq-sprig'),
     section.querySelector<HTMLElement>('.faq-heading p'),
   ].filter((el): el is HTMLElement => Boolean(el && el.getClientRects().length > 0));
-  const questions = section.querySelector<HTMLElement>('.questions');
   const items = [...section.querySelectorAll<HTMLDetailsElement>('details')];
   const closeContent = section.querySelector<HTMLElement>('.faq-close-content');
   const closeItems = closeContent
@@ -51,27 +50,16 @@ export function setupFaqMotion(profile: MotionProfile): void {
     duration: profile.duration(0.72),
   });
 
-  // 2. Single lightweight reveal on phones (avoids 8 separate scroll triggers during flicks);
-  // crisp 2-column row batching on tablet/desktop.
-  if (profile.compact) {
-    revealGroup(questions, {
-      tracker: profile,
-      trigger: questions ?? section,
-      start: MOTION_TRIGGER.reveal,
-      y: shiftSm,
-      duration: profile.duration(0.68),
-    });
-  } else if (items.length) {
-    batchReveal(items, {
-      tracker: profile,
-      start: MOTION_TRIGGER.reveal,
-      interval: 0.06,
-      batchMax: 2,
-      y: shiftSm,
-      duration: profile.duration(0.64),
-      stagger: 0.045,
-    });
-  }
+  // Let each row enter as it approaches the viewport, including the lower rows on phones.
+  batchReveal(items, {
+    tracker: profile,
+    start: MOTION_TRIGGER.reveal,
+    interval: 0.06,
+    batchMax: 2,
+    y: shiftSm,
+    duration: profile.duration(0.64),
+    stagger: 0.045,
+  });
 
   // 3. Closing prompt & CTA
   if (closeContent && closeItems.length) {

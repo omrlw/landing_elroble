@@ -412,7 +412,7 @@ const credentials = [
     padding: 0 var(--space-detail);
     border-radius: var(--radius-pill);
   }
-  .first-visit[data-header-dock] .first-visit__leaf { display: none; }
+  .first-visit[data-header-dock] .first-visit__leaf { opacity: 0; }
   .first-visit[data-header-dock] .first-visit__copy strong { font-size: 1.125rem; }
   .first-visit[data-header-dock] .first-visit__dismiss { position: relative; inset: auto; }
 
@@ -432,12 +432,13 @@ const credentials = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .first-visit__link, .first-visit__dismiss { transform-origin: top left; }
     .first-visit__leaf {
       animation: first-visit-breeze 12s 4s ease-in-out infinite;
       transition: rotate var(--motion-state) var(--ease-soft);
     }
     .first-visit:focus-within .first-visit__leaf { animation-play-state: paused; }
-    .first-visit[data-visit-motion-paused] .first-visit__leaf { animation-play-state: paused; }
+    .first-visit:is([data-visit-motion-paused], [data-header-dock]) .first-visit__leaf { animation-play-state: paused; }
     .first-visit__link:focus-visible .first-visit__leaf { rotate: -18deg; }
     @media (hover: hover) and (pointer: fine) {
       .first-visit:hover .first-visit__leaf { animation-play-state: paused; }

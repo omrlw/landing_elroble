@@ -80,10 +80,12 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
                   <ActionIcon name="disclosure" />
                 </span>
               </summary>
-              <p class="answer">
-                {answer}
-                {link && <>{' '}<a href={link.href}>{link.label}</a>.</>}
-              </p>
+              <div class="answer-frame">
+                <p class="answer">
+                  {answer}
+                  {link && <>{' '}<a href={link.href}>{link.label}</a>.</>}
+                </p>
+              </div>
             </details>
           ))}
         </div>
@@ -232,16 +234,45 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    @supports (interpolate-size: allow-keywords) and selector(::details-content) {
-      details { interpolate-size: allow-keywords; }
-      details::details-content {
-        block-size: 0;
-        overflow: clip;
-        opacity: 0;
-        transition: block-size var(--glass-motion) var(--ease-soft),
-          opacity var(--motion-state) var(--ease-soft), content-visibility var(--glass-motion) allow-discrete;
+    @supports selector(::details-content) {
+      @media (width < 40rem) {
+        details::details-content {
+          /* Keep the grid measurable during collapse, including in WebKit. */
+          content-visibility: visible;
+          display: grid;
+          grid-template-rows: 0fr;
+          opacity: 0;
+          visibility: hidden;
+          transition: grid-template-rows var(--glass-motion) var(--ease-entrance),
+            opacity var(--motion-state) var(--ease-soft), visibility var(--glass-motion);
+        }
+        details[open]::details-content { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+        .answer-frame { min-block-size: 0; overflow: clip; }
+        details:not([open]) .answer-frame { pointer-events: none; }
       }
-      details[open]::details-content { block-size: auto; opacity: 1; }
+
+      @media (min-width: 40rem) {
+        @supports (interpolate-size: allow-keywords) {
+          details { interpolate-size: allow-keywords; }
+          details::details-content {
+            block-size: 0;
+            overflow: clip;
+            opacity: 0;
+            transition: block-size var(--glass-motion) var(--ease-soft),
+              opacity var(--motion-state) var(--ease-soft), content-visibility var(--glass-motion) allow-discrete;
+          }
+          details[open]::details-content { block-size: auto; opacity: 1; }
+        }
+      }
+    }
+
+    @supports not selector(::details-content) {
+      @media (width < 40rem) {
+        details[open] .answer-frame {
+          --arrival-distance: .25rem;
+          animation: roble-arrival var(--glass-motion) var(--ease-entrance) both;
+        }
+      }
     }
   }
 </style>

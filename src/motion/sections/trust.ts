@@ -8,7 +8,7 @@ import {
   isAboveViewport,
   type MotionProfile,
 } from '../foundations';
-import { revealGroup, revealLines, subtleParallax } from '../primitives';
+import { batchReveal, revealGroup, revealLines, subtleParallax } from '../primitives';
 
 export function setupTrustMotion(profile: MotionProfile): void {
   const section = document.querySelector<HTMLElement>('#trust-gallery');
@@ -123,10 +123,8 @@ export function setupTrustMotion(profile: MotionProfile): void {
 
   // 3. Interactive editorial reasons (stacked on mobile, staggered list on tablet/desktop)
   if (profile.compact) {
-    revealGroup(reasonsContainer, {
+    batchReveal(reasonRows, {
       tracker: profile,
-      trigger: reasonsContainer ?? section,
-      start: MOTION_TRIGGER.reveal,
       y: shiftSm,
       duration: profile.duration(MOTION_DURATION.reveal),
     });

@@ -70,7 +70,8 @@ export function setupMotion(signal: AbortSignal, setStoryGlassProgress: (progres
           mount(setup);
           mounted = true;
         }
-        if (mounted) runtime.scheduleRefresh();
+        // Phone entrances keep their layout boxes. Refreshing here can interrupt a native anchor scroll.
+        if (mounted && !profile.compact) runtime.scheduleRefresh();
       }, { rootMargin: '360px 0px' });
 
       for (const [selector, setup] of sectionMotion) {

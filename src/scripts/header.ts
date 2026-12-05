@@ -16,6 +16,7 @@ export function setupHeader(header: HTMLElement, signal: AbortSignal) {
 
   if (supportsPopover) {
     const menuLinks = menu.querySelectorAll<HTMLAnchorElement>('a:not([tabindex])');
+    const needsExitFallback = !CSS.supports('overlay: auto');
 
     const syncNavigation = () => {
       if (desktop.matches) {
@@ -31,18 +32,32 @@ export function setupHeader(header: HTMLElement, signal: AbortSignal) {
         else link.tabIndex = 0;
       }
 
-      trigger.setAttribute('aria-expanded', 'false');
+      const open = !desktop.matches && menu.matches(':popover-open');
+      if (needsExitFallback) menu.inert = !desktop.matches && !open;
+      trigger.setAttribute('aria-expanded', String(open));
     };
 
     menu.addEventListener('beforetoggle', (event) => {
       const open = event.newState === 'open';
-      if (open) alignMenu();
+      if (open) {
+        if (needsExitFallback) menu.inert = false;
+        alignMenu();
+      }
       trigger.setAttribute('aria-expanded', String(open));
     }, { signal });
 
+    if (needsExitFallback) {
+      menu.addEventListener('toggle', () => {
+        menu.inert = !desktop.matches && !menu.matches(':popover-open');
+      }, { signal });
+    }
+
     menu.addEventListener('click', (event) => {
       if (event.target instanceof Element && event.target.closest('a') && menu.matches(':popover-open')) {
-        menu.hidePopover();
+        // Let the browser follow the link and move focus before closing the popover.
+        requestAnimationFrame(() => {
+          if (!signal.aborted && menu.matches(':popover-open')) menu.hidePopover();
+        });
       }
     }, { signal });
 
@@ -50,6 +65,7 @@ export function setupHeader(header: HTMLElement, signal: AbortSignal) {
     window.addEventListener('resize', alignOpenMenu, { passive: true, signal });
     signal.addEventListener('abort', () => {
       for (const link of menuLinks) link.removeAttribute('tabindex');
+      if (needsExitFallback) menu.inert = false;
     }, { once: true });
     syncNavigation();
   }

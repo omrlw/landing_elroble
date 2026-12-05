@@ -104,6 +104,7 @@
   --motion-exit: 160ms;
   --motion-state: 240ms;
   --motion-panel: 280ms;
+  --motion-dock: 420ms;
   --motion-reveal: 640ms;
   --motion-card: 660ms;
   --motion-photo-manual: 540ms;
