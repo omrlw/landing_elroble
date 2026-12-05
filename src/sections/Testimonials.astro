@@ -354,10 +354,19 @@ const surfaceClasses = {
     .review-intro { display: none; }
     .review-marquee { padding-block: .875rem 1.125rem; }
     .review-card {
-      --card-shift: calc(var(--card-offset) * .45);
+      --card-width: min(17rem, 100cqi);
+      block-size: 13.75rem;
       border-radius: var(--photo-radius);
       padding: var(--space-inset);
+      translate: none;
     }
+    .review-note {
+      block-size: 100%;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: var(--space-detail);
+    }
+    .review-quote { overflow: hidden; }
+    .review-quote p { -webkit-line-clamp: 4; }
     .review-playback { margin-inline: auto; }
   }
 
