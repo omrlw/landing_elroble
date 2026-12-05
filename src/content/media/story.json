@@ -1,0 +1,21 @@
+{
+  "hands": {
+    "image": "/src/assets/story/manos-creando.jpg",
+    "alt": "Una mujer ensarta cuentas de colores en una mesa de El Roble.",
+    "focalPoint": "auto"
+  },
+  "handsDetail": {
+    "image": "/src/assets/story/detalle-cuentas.jpg",
+    "focalPoint": "auto"
+  },
+  "garden": {
+    "image": "/src/assets/story/ronda-en-el-jardin.jpg",
+    "alt": "Varias personas se toman de las manos en una ronda en el jardín de El Roble.",
+    "focalPoint": "auto"
+  },
+  "bingo": {
+    "image": "/src/assets/story/bingo-en-el-roble.jpg",
+    "alt": "Personas mayores y acompañantes juegan bingo en el salón de El Roble.",
+    "focalPoint": "auto"
+  }
+}

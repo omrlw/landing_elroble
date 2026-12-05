@@ -1,52 +1,54 @@
 ---
 import GalleryPlayback from '../components/GalleryPlayback.astro';
 import { Image } from 'astro:assets';
+import SectionGlass from '../components/SectionGlass.astro';
 import Cta from '../components/Cta.astro';
 import TourCaption from '../components/TourCaption.astro';
-import { getPortraitImage, portraitMedia } from '../config/photography';
-import activities from '../assets/tour/activities.png';
-import activitiesMobile from '../assets/tour/activities-mobile.webp';
-import details from '../assets/tour/details.png';
-import entrance from '../assets/tour/entrance.png';
-import entranceMobile from '../assets/tour/entrance-mobile.webp';
 import BotanicalArt from '../components/BotanicalArt.astro';
-import ramp from '../assets/tour/ramp.png';
+import { getMediaSection } from '../config/media';
+import { getPortraitImage, photoStyle, portraitMedia } from '../config/photography';
+
+const tourMedia = await getMediaSection('mediaTour', 'tour');
 
 const entrancePhotos = [
   {
     id: 'entrance' as const,
-    photo: entrance,
-    mobile: entranceMobile,
+    photo: tourMedia.entrance.image,
+    mobile: tourMedia.entrance.mobileImage ?? tourMedia.entrance.image,
     label: 'Entrada y jardín',
     desktopLabel: 'Una primera mirada.',
-    alt: 'Jardín y camino hacia la entrada del centro.',
+    alt: tourMedia.entrance.alt,
+    style: photoStyle(tourMedia.entrance.focalPoint),
   },
   {
     id: 'ramp' as const,
-    photo: ramp,
-    mobile: ramp,
+    photo: tourMedia.ramp.image,
+    mobile: tourMedia.ramp.mobileImage ?? tourMedia.ramp.image,
     label: 'Rampa de acceso',
     desktopLabel: 'Un poco más cerca.',
-    alt: 'Vista cercana de la rampa que lleva a la entrada del centro.',
+    alt: tourMedia.ramp.alt,
+    style: photoStyle(tourMedia.ramp.focalPoint),
   },
 ];
 
 const interiorPhotos = [
   {
     id: 'activities' as const,
-    photo: activities,
-    mobile: activitiesMobile,
+    photo: tourMedia.activities.image,
+    mobile: tourMedia.activities.mobileImage ?? tourMedia.activities.image,
     label: 'Salón de actividades',
     desktopLabel: 'La vida que compartimos.',
-    alt: 'Salón con mesas y materiales de actividades.',
+    alt: tourMedia.activities.alt,
+    style: photoStyle(tourMedia.activities.focalPoint),
   },
   {
     id: 'details' as const,
-    photo: details,
-    mobile: details,
+    photo: tourMedia.details.image,
+    mobile: tourMedia.details.mobileImage ?? tourMedia.details.image,
     label: 'Detalles del salón',
     desktopLabel: 'También en los detalles.',
-    alt: 'Materiales y juegos en el salón del centro.',
+    alt: tourMedia.details.alt,
+    style: photoStyle(tourMedia.details.focalPoint),
   },
 ];
 
@@ -73,14 +75,17 @@ const galleryPhotos = await Promise.all([...entrancePhotos, ...interiorPhotos].m
       <BotanicalArt motif="branch" />
     </header>
 
+    <SectionGlass curve="sweep" class="tour__light" />
+
     <div class="tour-layout">
       <div class="tour-entrance">
-        {entrancePhotos.map(({ id, photo, alt, label, desktopLabel }) => (
+        {entrancePhotos.map(({ id, photo, alt, style, label, desktopLabel }) => (
           <figure class={`tour-photo tour-photo--${id} glass-frame`}>
             <Image
-            class="photo-cover photo-cover--absolute"
+              class="photo-cover photo-cover--absolute"
               src={photo}
               alt={alt}
+              {style}
               format="webp"
               width={720} widths={id === 'entrance' ? entranceWidths : smallerFrameWidths}
               sizes={id === 'entrance' ? '(max-width: 1199px) 51vw, (max-width: 1920px) 50vw, 960px' : '(max-width: 1199px) 40vw, (max-width: 1920px) 35vw, 656px'}
@@ -93,12 +98,13 @@ const galleryPhotos = await Promise.all([...entrancePhotos, ...interiorPhotos].m
         ))}
       </div>
 
-      {interiorPhotos.map(({ id, photo, alt, label, desktopLabel }) => (
+      {interiorPhotos.map(({ id, photo, alt, style, label, desktopLabel }) => (
         <figure class={`tour-photo tour-photo--${id} glass-frame`}>
           <Image
             class="photo-cover photo-cover--absolute"
             src={photo}
             alt={alt}
+            {style}
             format="webp"
             width={480} widths={smallerFrameWidths}
             sizes="(width < 75rem) 48vw, min(30vw, 480px)"
@@ -112,12 +118,12 @@ const galleryPhotos = await Promise.all([...entrancePhotos, ...interiorPhotos].m
 
       <div class="tour-gallery" data-gallery="track">
         <div class="tour-track" data-gallery-track id="tour-photos" role="region" aria-label="Galería del centro" tabindex="0">
-          {galleryPhotos.map(({ id, photo, alt, label, portrait }) => (
+          {galleryPhotos.map(({ id, photo, alt, style, label, portrait }) => (
             <figure class:list={['tour-slide glass-frame', (id === 'entrance' || id === 'activities') && `tour-slide--${id}`]}>
               <picture>
                 <source media={portraitMedia} srcset={portrait.srcSet.attribute} sizes="calc(100vw - 52px)" />
                 {/* At tablet widths, the wide photo covers the 420px-tall slide. */}
-                <Image class="photo-cover photo-cover--absolute" src={photo} alt={alt} format="webp" width={960} widths={[960, 1200]} sizes="934px" />
+                <Image class="photo-cover photo-cover--absolute" src={photo} alt={alt} {style} format="webp" width={960} widths={[960, 1200]} sizes="934px" />
               </picture>
               <TourCaption icon={id}>{label}</TourCaption>
             </figure>
@@ -158,7 +164,12 @@ const galleryPhotos = await Promise.all([...entrancePhotos, ...interiorPhotos].m
 
   .tour-inner { padding-block: calc(var(--space-section) / 2) var(--section-gap); }
 
-  .tour-heading { margin-block-end: var(--section-gap); }
+  .tour__light {
+    inline-size: min(60%, 18rem);
+    block-size: calc(var(--section-gap) - .125rem);
+    margin-block-start: .625rem;
+    margin-inline: auto min(12%, 9rem);
+  }
 
   .tour-heading-copy {
     display: grid;

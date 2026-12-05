@@ -1,0 +1,45 @@
+{
+  "memory": {
+    "photo": {
+      "image": "/src/assets/centro-de-dia/juego-de-colores.jpg",
+      "alt": "Dos personas se concentran en un juego con piezas de colores",
+      "focalPoint": "auto"
+    },
+    "preview": {
+      "image": "/src/assets/centro-de-dia/materiales-para-jugar.jpg",
+      "focalPoint": "auto"
+    }
+  },
+  "movement": {
+    "photo": {
+      "image": "/src/assets/centro-de-dia/movimiento-al-aire-libre.jpg",
+      "alt": "Varias personas se toman de las manos y se mueven en una ronda al aire libre",
+      "focalPoint": "auto"
+    },
+    "preview": {
+      "image": "/src/assets/centro-de-dia/plantas-del-jardin.jpg",
+      "focalPoint": "auto"
+    }
+  },
+  "art": {
+    "photo": {
+      "image": "/src/assets/centro-de-dia/pintura-con-las-manos.jpg",
+      "alt": "Una mujer sonríe y muestra la palma pintada junto a sus huellas en el papel",
+      "focalPoint": "auto"
+    },
+    "preview": {
+      "image": "/src/assets/centro-de-dia/detalle-del-taller.jpg",
+      "focalPoint": "auto"
+    }
+  },
+  "facilityTable": {
+    "image": "/src/assets/opening/day-table.png",
+    "alt": "Participantes y acompañantes juegan bingo en el salón de El Roble",
+    "focalPoint": "auto"
+  },
+  "facilityGarden": {
+    "image": "/src/assets/confianza/buganvilla-del-jardin.jpg",
+    "alt": "Buganvillas en flor en el jardín de El Roble",
+    "focalPoint": "auto"
+  }
+}

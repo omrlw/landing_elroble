@@ -3,22 +3,25 @@ import { Image } from 'astro:assets';
 import ActionIcon from '../components/ActionIcon.astro';
 import Pictogram from '../components/Pictogram.astro';
 import { business, emailUrl, phoneLabel, phoneUrl } from '../config/business';
-import salon from '../assets/lower/community-salon.png';
+import { getMediaSection } from '../config/media';
+import { photoStyle } from '../config/photography';
 import oakTree from '../assets/botanical/genial-oak-tree.png';
-import activity from '../assets/lower/community-activity.png';
-import clay from '../assets/lower/community-clay.png';
-import participant from '../assets/lower/community-participant.png';
 
+const communityMedia = await getMediaSection('mediaCommunity', 'community');
 const profileUrl = business.socialProfiles.tiktok;
 const profileHandle = new URL(profileUrl).pathname.split('/').filter(Boolean).at(-1);
 const [emailUser, emailDomain] = business.email.split('@');
 const { street, neighborhood, city } = business.address;
 const posters = [
-  { photo: salon, description: 'Salón luminoso del centro' },
-  { photo: activity, description: 'Una persona mayor arma piezas de colores' },
-  { photo: clay, description: 'Manos con figuras de arcilla' },
-  { photo: participant, description: 'Una mujer mayor durante una actividad' },
-];
+  communityMedia.poster1,
+  communityMedia.poster2,
+  communityMedia.poster3,
+  communityMedia.poster4,
+].map((slot) => ({
+  photo: slot.image,
+  description: slot.alt,
+  style: photoStyle(slot.focalPoint),
+}));
 ---
 
 <div class="closing">
@@ -33,13 +36,14 @@ const posters = [
       </header>
 
       <ul class="posters" aria-label="Vistas previas de la comunidad en TikTok">
-        {posters.map(({ photo, description }, index) => (
+        {posters.map(({ photo, description, style }, index) => (
           <li>
             <a href={profileUrl} class="poster glass-frame" aria-label={`${profileHandle}. ${description}. Abrir el perfil de El Roble en TikTok`} target="_blank" rel="noopener noreferrer">
               <Image
                 class="poster-image photo-cover photo-cover--absolute"
                 src={photo}
                 alt=""
+                {style}
                 width={320} widths={index === 0 ? [320, 480, 640, 900] : [240, 320, 480, 640]}
                 sizes="(min-width: 80rem) min(23vw, 372px), (min-width: 40rem) min(30vw, 280px), calc(100vw - 4.5rem)"
                 loading="lazy"
@@ -118,9 +122,8 @@ const posters = [
       </div>
 
       <div class="footer-meta">
-        <div class="socials">
-          <span class="social-label">Síguenos</span>
-          <a class="liquid-glass liquid-glass--forest-panel liquid-glass--lens liquid-glass--interactive" href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label="El Roble en TikTok"><Pictogram name="tiktok" size={20} /></a>
+        <div class="footer-credit">
+          Desarrollado con dedicación por <a href="https://simplewebperu.com">Simple Web Peru</a>.
         </div>
         <small>© 2026 El Roble</small>
         <small class="business-name">{business.legalName}</small>
@@ -151,6 +154,7 @@ const posters = [
     background: var(--surface-paper);
     color: var(--color-ink);
     box-shadow: var(--shadow-raised);
+    scroll-margin-block-start: calc(var(--glass-threshold-size) + var(--section-gap));
   }
   .community header {
     display: grid;
@@ -226,10 +230,8 @@ const posters = [
   .address-locality { display: block; }
   .contact-icon { display: grid; flex: none; place-items: center; width: 2.25rem; aspect-ratio: 1; border-radius: 50%; }
   .footer-meta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-detail); border-top: 1px solid var(--color-on-forest-line); margin-block-start: var(--section-gap); padding-block-start: var(--space-related); }
-  .socials { display: flex; align-items: center; gap: var(--space-detail); }
-  .socials a { display: grid; place-items: center; width: var(--control-size); aspect-ratio: 1; border-radius: 50%; }
-  .social-label { display: none; }
-  .footer-meta small { font-size: var(--text-meta); }
+  .footer-credit, .footer-meta small { font-size: var(--text-meta); }
+  .footer-credit a { color: inherit; text-decoration: none; }
 
   .poster:focus-visible { outline-color: var(--color-forest); }
   .poster:focus-visible .play, .contact-row:focus-visible .contact-icon { --glass-wash: var(--glass-lift); }
@@ -294,8 +296,6 @@ const posters = [
     .contact-icon { width: 3rem; border: 1px solid transparent; }
     .address-comma, .address-locality { display: inline; }
     .footer-meta { flex-flow: row wrap; align-items: center; gap: var(--space-related); }
-    .socials { gap: 1rem; }
-    .social-label { display: inline; margin-inline-end: var(--space-detail); font-size: var(--text-control); }
   }
 
   @media (min-width: 80rem) {

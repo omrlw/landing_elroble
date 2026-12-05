@@ -5,15 +5,12 @@ import GalleryPlayback from '../components/GalleryPlayback.astro';
 import GalleryFallback from '../components/GalleryFallback.astro';
 import BotanicalArt from '../components/BotanicalArt.astro';
 import Pictogram from '../components/Pictogram.astro';
+import SectionGlass from '../components/SectionGlass.astro';
 import { business } from '../config/business';
-import blocks from '../assets/centro-de-dia/juego-de-colores.jpg';
-import groupMovement from '../assets/centro-de-dia/movimiento-al-aire-libre.jpg';
-import painting from '../assets/centro-de-dia/pintura-con-las-manos.jpg';
-import workshop from '../assets/centro-de-dia/detalle-del-taller.jpg';
-import games from '../assets/centro-de-dia/materiales-para-jugar.jpg';
-import gardenPlants from '../assets/centro-de-dia/plantas-del-jardin.jpg';
-import table from '../assets/opening/day-table.png';
-import gardenFlowers from '../assets/confianza/buganvilla-del-jardin.jpg';
+import { getMediaSection } from '../config/media';
+import { photoStyle } from '../config/photography';
+
+const dayMedia = await getMediaSection('mediaDay', 'day');
 
 const activities = [
   {
@@ -21,36 +18,55 @@ const activities = [
     mobileTitle: 'Memoria activa.',
     description: 'Talleres de memoria y reminiscencia que invitan a recordar, conversar y participar.',
     icon: 'brain' as const,
-    image: blocks,
-    alt: 'Dos personas se concentran en un juego con piezas de colores',
-    preview: games,
+    image: dayMedia.memory.photo.image,
+    alt: dayMedia.memory.photo.alt,
+    style: photoStyle(dayMedia.memory.photo.focalPoint),
+    preview: dayMedia.memory.preview.image,
+    previewStyle: photoStyle(dayMedia.memory.preview.focalPoint),
   },
   {
     title: 'Moverse y expresarse.',
     description: 'Movimiento suave y expresión corporal, con apoyo según las capacidades de cada persona.',
     icon: 'movement' as const,
-    image: groupMovement,
-    alt: 'Varias personas se toman de las manos y se mueven en una ronda al aire libre',
-    preview: gardenPlants,
+    image: dayMedia.movement.photo.image,
+    alt: dayMedia.movement.photo.alt,
+    style: photoStyle(dayMedia.movement.photo.focalPoint),
+    preview: dayMedia.movement.preview.image,
+    previewStyle: photoStyle(dayMedia.movement.preview.focalPoint),
   },
   {
     title: 'Crear y compartir.',
     mobileTitle: 'Crear y compartir',
     description: 'Manualidades y juegos para disfrutar y encontrarse con otros.',
     icon: 'palette' as const,
-    image: painting,
-    alt: 'Una mujer sonríe y muestra la palma pintada junto a sus huellas en el papel',
-    preview: workshop,
+    image: dayMedia.art.photo.image,
+    alt: dayMedia.art.photo.alt,
+    style: photoStyle(dayMedia.art.photo.focalPoint),
+    preview: dayMedia.art.preview.image,
+    previewStyle: photoStyle(dayMedia.art.preview.focalPoint),
   },
 ];
 
 const facilities = [
-  { image: table, widths: [240, 448, 640, 900], sizes: "(width < 40rem) 44vw, (width < 73rem) 207px, min(23vw, 456px)", alt: 'Participantes y acompañantes juegan bingo en el salón de El Roble' },
-  { image: gardenFlowers, widths: [240, 400, 640], sizes: "(width < 40rem) 44vw, (width < 73rem) 240px, min(11vw, 216px)", alt: 'Buganvillas en flor en el jardín de El Roble' },
+  {
+    image: dayMedia.facilityTable.image,
+    widths: [240, 448, 640, 900],
+    sizes: "(width < 40rem) 44vw, (width < 73rem) 207px, min(23vw, 456px)",
+    alt: dayMedia.facilityTable.alt,
+    style: photoStyle(dayMedia.facilityTable.focalPoint),
+  },
+  {
+    image: dayMedia.facilityGarden.image,
+    widths: [240, 400, 640],
+    sizes: "(width < 40rem) 44vw, (width < 73rem) 240px, min(11vw, 216px)",
+    alt: dayMedia.facilityGarden.alt,
+    style: photoStyle(dayMedia.facilityGarden.focalPoint),
+  },
 ];
 ---
 
 <section class="day" id="centro-de-dia" tabindex="-1" aria-labelledby="day-title" data-gallery="photos" data-gallery-motion="day">
+  <SectionGlass curve="vertical" class="day__edge-glass" />
   <div class="container day__inner">
     <div class="day__heading">
       <h2 id="day-title">Una mañana en compañía.<br /><em>Al terminar, a casa.</em></h2>
@@ -63,18 +79,18 @@ const facilities = [
     <div class="day__composition">
       <div class="day__gallery" data-swipe-gallery>
         <div class="day__scenes" id="day-activity-photos">
-          {activities.map(({ image, alt }, index) => {
+          {activities.map(({ image, alt, style }, index) => {
             const next = (index + 1) % activities.length;
-            const { title, preview } = activities[next];
+            const { title, preview, previewStyle } = activities[next];
             return (
               <div class="day__scene" data-photo-scene={index}>
                 <div class="day__photo glass-frame" data-gallery-tile>
-                  <Image class="photo-cover photo-cover--absolute" src={image} alt={alt} width={600} widths={[360, 600, 900, 1200]}
+                  <Image class="photo-cover photo-cover--absolute" src={image} alt={alt} {style} width={600} widths={[360, 600, 900, 1200]}
                     sizes="(width < 40rem) calc(100vw - 2rem), (width < 73rem) calc(100vw - 18rem), min(33vw, 535px)" format="webp"
                     fetchpriority={index === 0 ? undefined : 'low'} />
                 </div>
                 <label class="day__preview glass-frame" for={`day-activity-${next}`} data-gallery-tile>
-                  <Image class="photo-cover photo-cover--absolute" src={preview} alt="" width={240} widths={[240, 480, 640]} sizes="(width < 73rem) 240px, min(20vw, 324px)" format="webp" fetchpriority="low" />
+                  <Image class="photo-cover photo-cover--absolute" src={preview} alt="" style={previewStyle} width={240} widths={[240, 480, 640]} sizes="(width < 73rem) 240px, min(20vw, 324px)" format="webp" fetchpriority="low" />
                   <span class="sr-only">Ver {title}</span>
                 </label>
               </div>
@@ -115,8 +131,8 @@ const facilities = [
       </div>
 
       <div class="day__facilities">
-        {facilities.map(({ image, alt, widths, sizes }) => (
-          <Image class="photo-cover" src={image} {alt} width={240} {widths}
+        {facilities.map(({ image, alt, style, widths, sizes }) => (
+          <Image class="photo-cover" src={image} {alt} {style} width={240} {widths}
             {sizes} format="webp" />
         ))}
       </div>
@@ -142,6 +158,13 @@ const facilities = [
     position: relative;
     isolation: isolate;
     padding-block: var(--space-section);
+  }
+  .day__edge-glass {
+    position: absolute;
+    inset-block-start: calc(var(--space-section) + var(--section-gap) * .65);
+    inset-inline-end: .125rem;
+    inline-size: min(4rem, calc(var(--page-gutter) - .25rem));
+    block-size: clamp(6.5rem, 16vw, 13rem);
   }
   .day__inner { display: grid; gap: var(--section-gap); }
   .day__heading { display: grid; gap: var(--space-related); }

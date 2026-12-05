@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import SectionGlass from '../components/SectionGlass.astro';
 import Cta from '../components/Cta.astro';
 import ActionIcon from '../components/ActionIcon.astro';
 import oakTwig from '../assets/botanical/faq-oak-twig.webp';
@@ -55,6 +56,7 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
 ---
 
 <section class="faq" id="preguntas" tabindex="-1" aria-labelledby="faq-heading">
+  <SectionGlass curve="arch" class="faq__light" />
   <div class="container faq-container">
     <header class="faq-heading">
       <h2 id="faq-heading">Lo importante,<br /><em>antes de la visita.</em></h2>
@@ -103,11 +105,28 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
 
 <style>
   .faq {
+    --faq-opening-gap: var(--space-section);
     position: relative;
     isolation: isolate;
     overflow: clip;
-    padding-block: var(--space-section) var(--section-gap);
+    padding-block: var(--faq-opening-gap) var(--section-gap);
     color: var(--color-ink);
+  }
+  .faq__light {
+    position: absolute;
+    inset-block-start: .25rem;
+    inset-inline-end: max(var(--page-gutter), calc((100% - var(--content-max-width)) / 2));
+    inline-size: min(42%, 12rem);
+    block-size: calc(var(--faq-opening-gap) - var(--space-detail));
+    opacity: .8;
+  }
+  @media (min-width: 40rem) {
+    .faq__light {
+      inset-inline-end: max(
+        calc(var(--page-gutter) + var(--visit-badge-size)),
+        calc((100% - var(--content-max-width)) / 2)
+      );
+    }
   }
   .faq-container { position: relative; }
   .faq-heading {
@@ -194,7 +213,7 @@ const questionColumns = [questions.slice(0, columnBreak), questions.slice(column
   }
 
   @media (width < 40rem) {
-    .faq { padding-block-start: var(--section-gap); }
+    .faq { --faq-opening-gap: max(var(--section-gap), 2.25rem); }
     .faq-heading { margin-block-end: var(--space-inset); }
     .questions { --faq-row-gap: calc(var(--space-detail) / 2); }
     summary { min-block-size: var(--control-row-min-height); padding-block: var(--space-related); }

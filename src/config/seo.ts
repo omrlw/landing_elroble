@@ -4,7 +4,6 @@ export const homeSeo = {
   title: `${business.name} | ${business.serviceName} en ${business.address.city}`,
   description: 'Centro de día en Vallecito, Arequipa, con talleres de memoria, movimiento y compañía para personas mayores. Agenda una visita a El Roble.',
   language: 'es-PE',
-  imageAlt: 'Entrada de El Roble con un sendero entre jardines',
 };
 
 export function homeStructuredData(canonical: URL, image: string) {

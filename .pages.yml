@@ -1,0 +1,659 @@
+settings:
+  config: false
+
+media:
+  - name: fotos
+    label: Biblioteca de fotos
+    input: src/assets
+    output: /src/assets
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+
+components:
+  social_image:
+    type: object
+    fields:
+      - name: image
+        label: Imagen para WhatsApp, Facebook y Google (1200×630)
+        description: Se recorta automáticamente a 1200×630 JPG para la vista previa al compartir el enlace y en Google.
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/opening
+      - name: alt
+        label: Texto alternativo SEO (og:image:alt)
+        description: Describe qué se ve en la imagen (5 a 180 caracteres). Ayuda al posicionamiento y accesibilidad.
+        type: string
+        required: true
+        pattern:
+          regex: "^.{5,180}$"
+          message: Escribe una descripción SEO entre 5 y 180 caracteres.
+
+  photo_responsive_opening:
+    type: object
+    fields:
+      - name: image
+        label: Foto principal (escritorio y tablet)
+        description: Recomendado en formato horizontal (mín. 1600 px de ancho). Astro la optimiza automáticamente a WebP.
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/opening
+      - name: mobileImage
+        label: Foto alternativa para móvil (opcional)
+        description: Opcional. Si la dejas vacía, el sitio recorta automáticamente la foto principal en formato vertical (9:10).
+        type: image
+        options:
+          media: fotos
+          path: src/assets/opening
+      - name: alt
+        label: Texto alternativo SEO (alt)
+        description: Describe claramente la escena para Google Imágenes y lectores de pantalla (5 a 180 caracteres).
+        type: string
+        required: true
+        pattern:
+          regex: "^.{5,180}$"
+          message: Escribe una descripción SEO entre 5 y 180 caracteres.
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        description: Elige dónde centrar el recorte si se corta algún rostro o detalle.
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba (ideal para rostros) }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+  photo_trust:
+    type: object
+    fields:
+      - name: image
+        label: Fotografía
+        description: Se optimiza automáticamente a WebP para el mosaico de confianza.
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/confianza
+      - name: alt
+        label: Texto alternativo SEO (alt)
+        description: Describe claramente la escena para Google Imágenes y accesibilidad (5 a 180 caracteres).
+        type: string
+        required: true
+        pattern:
+          regex: "^.{5,180}$"
+          message: Escribe una descripción SEO entre 5 y 180 caracteres.
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba (ideal para rostros) }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+  photo_story:
+    type: object
+    fields:
+      - name: image
+        label: Fotografía
+        description: Recomendado buena iluminación y al menos 1200 px de ancho. Astro genera versiones WebP automáticamente.
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/story
+      - name: alt
+        label: Texto alternativo SEO (alt)
+        description: Describe claramente la escena para Google Imágenes y accesibilidad (5 a 180 caracteres).
+        type: string
+        required: true
+        pattern:
+          regex: "^.{5,180}$"
+          message: Escribe una descripción SEO entre 5 y 180 caracteres.
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        description: Ajusta el punto focal si el recorte desplaza el sujeto principal.
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba (ideal para rostros) }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+  photo_story_decorative:
+    type: object
+    fields:
+      - name: image
+        label: Fotografía de detalle (decorativa)
+        description: Recuadro secundario decorativo junto a la primera escena (no requiere texto alt por accesibilidad).
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/story
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+  photo_day:
+    type: object
+    fields:
+      - name: image
+        label: Fotografía
+        description: Astro genera automáticamente los tamaños adaptables en WebP.
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/centro-de-dia
+      - name: alt
+        label: Texto alternativo SEO (alt)
+        description: Describe claramente la escena para Google Imágenes y accesibilidad (5 a 180 caracteres).
+        type: string
+        required: true
+        pattern:
+          regex: "^.{5,180}$"
+          message: Escribe una descripción SEO entre 5 y 180 caracteres.
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba (ideal para rostros) }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+  photo_day_decorative:
+    type: object
+    fields:
+      - name: image
+        label: Miniatura de vista previa (decorativa)
+        description: Se muestra como botón visual para pasar a esta actividad en escritorio.
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/centro-de-dia
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+  photo_responsive_approach:
+    type: object
+    fields:
+      - name: image
+        label: Foto principal (escritorio y tablet)
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/approach
+      - name: mobileImage
+        label: Foto alternativa para móvil (opcional)
+        description: Opcional. Si la dejas vacía, se usará la foto principal también en móvil.
+        type: image
+        options:
+          media: fotos
+          path: src/assets/approach
+      - name: alt
+        label: Texto alternativo SEO (alt)
+        description: Describe claramente la escena para Google Imágenes y accesibilidad (5 a 180 caracteres).
+        type: string
+        required: true
+        pattern:
+          regex: "^.{5,180}$"
+          message: Escribe una descripción SEO entre 5 y 180 caracteres.
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba (ideal para rostros) }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+  photo_approach:
+    type: object
+    fields:
+      - name: image
+        label: Fotografía
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/approach
+      - name: alt
+        label: Texto alternativo SEO (alt)
+        description: Describe claramente la escena para Google Imágenes y accesibilidad (5 a 180 caracteres).
+        type: string
+        required: true
+        pattern:
+          regex: "^.{5,180}$"
+          message: Escribe una descripción SEO entre 5 y 180 caracteres.
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba (ideal para rostros) }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+  photo_program:
+    type: object
+    fields:
+      - name: image
+        label: Fotografía
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/program
+      - name: alt
+        label: Texto alternativo SEO (alt)
+        description: Describe claramente la escena para Google Imágenes y accesibilidad (5 a 180 caracteres).
+        type: string
+        required: true
+        pattern:
+          regex: "^.{5,180}$"
+          message: Escribe una descripción SEO entre 5 y 180 caracteres.
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba (ideal para rostros) }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+  photo_responsive_tour:
+    type: object
+    fields:
+      - name: image
+        label: Foto principal (escritorio y tablet)
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/tour
+      - name: mobileImage
+        label: Foto alternativa para móvil (opcional)
+        description: Opcional. Si la dejas vacía, se recorta automáticamente la foto principal en formato vertical (9:10).
+        type: image
+        options:
+          media: fotos
+          path: src/assets/tour
+      - name: alt
+        label: Texto alternativo SEO (alt)
+        description: Describe claramente el ambiente para Google Imágenes y accesibilidad (5 a 180 caracteres).
+        type: string
+        required: true
+        pattern:
+          regex: "^.{5,180}$"
+          message: Escribe una descripción SEO entre 5 y 180 caracteres.
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba (ideal para rostros) }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+  photo_community:
+    type: object
+    fields:
+      - name: image
+        label: Portada vertical (TikTok)
+        description: Ideal en formato vertical (9:16).
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: src/assets/lower
+      - name: alt
+        label: Descripción SEO / accesibilidad
+        description: Describe brevemente el momento mostrado en la portada (5 a 180 caracteres).
+        type: string
+        required: true
+        pattern:
+          regex: "^.{5,180}$"
+          message: Escribe una descripción SEO entre 5 y 180 caracteres.
+      - name: focalPoint
+        label: Encuadre (punto focal)
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: Automático (diseño original) }
+            - { value: center, label: Centro }
+            - { value: top, label: Arriba (ideal para rostros) }
+            - { value: bottom, label: Abajo }
+            - { value: left, label: Izquierda }
+            - { value: right, label: Derecha }
+            - { value: top-left, label: Arriba izquierda }
+            - { value: top-right, label: Arriba derecha }
+            - { value: bottom-left, label: Abajo izquierda }
+            - { value: bottom-right, label: Abajo derecha }
+
+content:
+  - name: seo
+    label: SEO y redes sociales
+    description: Imagen principal que aparece al compartir el enlace en WhatsApp, Facebook y Google.
+    type: file
+    path: src/content/media/seo.json
+    format: json
+    fields:
+      - name: ogImage
+        label: Imagen social (Open Graph / Google)
+        component: social_image
+
+  - name: hero
+    label: Portada (Hero)
+    description: Carrusel de 4 fotografías principales al abrir la página.
+    type: file
+    path: src/content/media/hero.json
+    format: json
+    fields:
+      - name: opening
+        label: 1. Foto principal de apertura
+        component: photo_responsive_opening
+      - name: sharedActivity
+        label: 2. Actividad compartida en el salón
+        component: photo_responsive_opening
+      - name: room
+        label: 3. Salón luminoso
+        component: photo_responsive_opening
+      - name: workshop
+        label: 4. Materiales del taller
+        component: photo_responsive_opening
+
+  - name: trust
+    label: Confianza
+    description: Mosaicos fotográficos de los 3 bloques de la sección "La confianza empieza por conocernos".
+    type: file
+    path: src/content/media/trust.json
+    format: json
+    fields:
+      - name: knowPerson
+        label: Bloque 1 — Primero, conocer a la persona
+        type: object
+        fields:
+          - name: photo1
+            label: Foto 1 (principal)
+            component: photo_trust
+          - name: photo2
+            label: Foto 2
+            component: photo_trust
+          - name: photo3
+            label: Foto 3
+            component: photo_trust
+          - name: photo4
+            label: Foto 4
+            component: photo_trust
+      - name: team
+        label: Bloque 2 — Un equipo que puedes conocer
+        type: object
+        fields:
+          - name: photo1
+            label: Foto 1 (principal)
+            component: photo_trust
+          - name: photo2
+            label: Foto 2
+            component: photo_trust
+          - name: photo3
+            label: Foto 3
+            component: photo_trust
+          - name: photo4
+            label: Foto 4
+            component: photo_trust
+      - name: family
+        label: Bloque 3 — La familia también forma parte
+        type: object
+        fields:
+          - name: photo1
+            label: Foto 1 (principal)
+            component: photo_trust
+          - name: photo2
+            label: Foto 2
+            component: photo_trust
+          - name: photo3
+            label: Foto 3
+            component: photo_trust
+          - name: photo4
+            label: Foto 4
+            component: photo_trust
+
+  - name: story
+    label: Historia
+    description: Secuencia fotográfica de la sección "Una mañana en El Roble".
+    type: file
+    path: src/content/media/story.json
+    format: json
+    fields:
+      - name: hands
+        label: 1. Escena "Una mañana en El Roble"
+        component: photo_story
+      - name: handsDetail
+        label: 1b. Detalle flotante de la primera escena
+        component: photo_story_decorative
+      - name: garden
+        label: 2. Escena "Cada quien a su propio ritmo"
+        component: photo_story
+      - name: bingo
+        label: 3. Escena "La alegría de estar juntos"
+        component: photo_story
+
+  - name: day
+    label: Centro de día
+    description: Fotografías de las 3 actividades del carrusel y las 2 imágenes de instalaciones.
+    type: file
+    path: src/content/media/day.json
+    format: json
+    fields:
+      - name: memory
+        label: 1. Mantener la mente activa
+        type: object
+        fields:
+          - name: photo
+            label: Foto principal
+            component: photo_day
+          - name: preview
+            label: Miniatura de vista previa
+            component: photo_day_decorative
+      - name: movement
+        label: 2. Moverse y expresarse
+        type: object
+        fields:
+          - name: photo
+            label: Foto principal
+            component: photo_day
+          - name: preview
+            label: Miniatura de vista previa
+            component: photo_day_decorative
+      - name: art
+        label: 3. Crear y compartir
+        type: object
+        fields:
+          - name: photo
+            label: Foto principal
+            component: photo_day
+          - name: preview
+            label: Miniatura de vista previa
+            component: photo_day_decorative
+      - name: facilityTable
+        label: 4. Instalaciones (foto izquierda)
+        component: photo_day
+      - name: facilityGarden
+        label: 5. Instalaciones (foto derecha)
+        component: photo_day
+
+  - name: approach
+    label: Enfoque
+    description: Retrato principal y fotografía de acompañamiento de la sección "Cuidar también es reconocer quién es".
+    type: file
+    path: src/content/media/approach.json
+    format: json
+    fields:
+      - name: portrait
+        label: 1. Retrato principal
+        component: photo_responsive_approach
+      - name: detail
+        label: 2. Foto de acompañamiento en mesa
+        component: photo_approach
+
+  - name: program
+    label: Programa
+    description: Fotografías de las 5 tarjetas con foto del programa de actividades.
+    type: file
+    path: src/content/media/program.json
+    format: json
+    fields:
+      - name: cognitive
+        label: 1. Estimulación cognitiva
+        component: photo_program
+      - name: reminiscence
+        label: 2. Talleres de reminiscencia
+        component: photo_program
+      - name: group
+        label: 3. Convivencia y recreación
+        component: photo_program
+      - name: support
+        label: 4. Acompañamiento diario
+        component: photo_program
+      - name: integral
+        label: 5. Una jornada a su ritmo
+        component: photo_program
+
+  - name: tour
+    label: Recorrido
+    description: Las 4 fotografías de la sección "El Roble, por dentro".
+    type: file
+    path: src/content/media/tour.json
+    format: json
+    fields:
+      - name: entrance
+        label: 1. Entrada y jardín
+        component: photo_responsive_tour
+      - name: ramp
+        label: 2. Rampa de acceso
+        component: photo_responsive_tour
+      - name: activities
+        label: 3. Salón de actividades
+        component: photo_responsive_tour
+      - name: details
+        label: 4. Detalles del salón
+        component: photo_responsive_tour
+
+  - name: community
+    label: Comunidad (TikTok)
+    description: Las 4 portadas verticales de la sección "La vida que compartimos".
+    type: file
+    path: src/content/media/community.json
+    format: json
+    fields:
+      - name: poster1
+        label: 1. Primera portada
+        component: photo_community
+      - name: poster2
+        label: 2. Segunda portada
+        component: photo_community
+      - name: poster3
+        label: 3. Tercera portada
+        component: photo_community
+      - name: poster4
+        label: 4. Cuarta portada
+        component: photo_community

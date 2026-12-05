@@ -26,7 +26,7 @@ const sectionMotion = [
 ] as const;
 
 /** Initializes shared motion and mounts section entrances as they approach the viewport. */
-export function setupMotion(signal: AbortSignal): void {
+export function setupMotion(signal: AbortSignal, setStoryGlassProgress: (progress: number) => void): void {
   if (signal.aborted) return;
 
   const runtime = createMotionRuntime(signal);
@@ -34,7 +34,7 @@ export function setupMotion(signal: AbortSignal): void {
 
   // Story manages its own responsive cinema vs flow matchMedia so its sticky stage
   // geometry is established before downstream sections calculate ScrollTrigger offsets.
-  const disposeStory = setupStoryMotion(runtime, chromatic);
+  const disposeStory = setupStoryMotion(runtime, chromatic, setStoryGlassProgress);
 
   const mm = gsap.matchMedia();
 

@@ -1,0 +1,68 @@
+{
+  "knowPerson": {
+    "photo1": {
+      "image": "/src/assets/confianza/persona-y-arcilla.jpg",
+      "alt": "Una mujer muestra dos figuras de arcilla en las palmas de sus manos",
+      "focalPoint": "auto"
+    },
+    "photo2": {
+      "image": "/src/assets/confianza/retrato-en-el-jardin.jpg",
+      "alt": "Una mujer sentada al aire libre en el jardín de El Roble",
+      "focalPoint": "auto"
+    },
+    "photo3": {
+      "image": "/src/assets/confianza/materiales-en-la-mesa.jpg",
+      "alt": "Piezas de colores y un tablero de actividades preparados sobre una mesa",
+      "focalPoint": "auto"
+    },
+    "photo4": {
+      "image": "/src/assets/confianza/rincon-de-actividades.jpg",
+      "alt": "Mesas de madera y estantes con materiales en un rincón del salón",
+      "focalPoint": "auto"
+    }
+  },
+  "team": {
+    "photo1": {
+      "image": "/src/assets/confianza/ayuda-en-el-taller.jpg",
+      "alt": "Una mujer recibe ayuda con una manualidad en el taller",
+      "focalPoint": "auto"
+    },
+    "photo2": {
+      "image": "/src/assets/confianza/acompanamiento-en-el-juego.jpg",
+      "alt": "Una acompañante mira junto a una mujer su cartón de bingo",
+      "focalPoint": "auto"
+    },
+    "photo3": {
+      "image": "/src/assets/confianza/salon-compartido.jpg",
+      "alt": "Vista de las mesas y los materiales del salón de actividades",
+      "focalPoint": "auto"
+    },
+    "photo4": {
+      "image": "/src/assets/confianza/mesa-del-club.jpg",
+      "alt": "Mesa de trabajo junto a una ventana decorada del salón",
+      "focalPoint": "auto"
+    }
+  },
+  "family": {
+    "photo1": {
+      "image": "/src/assets/confianza/mesa-en-compania.jpg",
+      "alt": "Varias personas comparten una actividad alrededor de una mesa",
+      "focalPoint": "auto"
+    },
+    "photo2": {
+      "image": "/src/assets/confianza/camino-a-el-roble.jpg",
+      "alt": "Sendero junto al jardín que lleva a la entrada de El Roble",
+      "focalPoint": "auto"
+    },
+    "photo3": {
+      "image": "/src/assets/confianza/sala-con-ventanales.jpg",
+      "alt": "Sala de El Roble con mesas de madera junto a los ventanales",
+      "focalPoint": "auto"
+    },
+    "photo4": {
+      "image": "/src/assets/confianza/buganvilla-del-jardin.jpg",
+      "alt": "Buganvilla fucsia en el jardín de El Roble",
+      "focalPoint": "auto"
+    }
+  }
+}

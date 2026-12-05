@@ -4,6 +4,7 @@ import { setupHero } from './hero';
 import { setupLighting } from './lighting';
 import { setupPhotoGallery } from './photo-gallery';
 import { setupReviews } from './reviews';
+import { setupSectionGlass } from './section-glass';
 import { setupTrackGallery } from './track-gallery';
 
 const lifetime = new AbortController();
@@ -36,5 +37,5 @@ if (header) {
 
 // Initialize unified motion runtime, Lenis smooth scrolling, and section choreographies
 // after interactive gallery states and header/hero measurements are in place.
-setupMotion(signal);
+setupMotion(signal, setupSectionGlass(signal));
 setupLighting(signal);

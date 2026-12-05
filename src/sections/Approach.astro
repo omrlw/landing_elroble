@@ -1,12 +1,14 @@
 ---
 import { getImage, Image } from 'astro:assets';
 import Pictogram from '../components/Pictogram.astro';
-import accompaniment from '../assets/approach/acompanamiento-en-la-mesa.jpg';
-import portrait from '../assets/approach/portrait.png';
-import portraitMobile from '../assets/approach/portrait-mobile.png';
+import { getMediaSection } from '../config/media';
+import { photoStyle } from '../config/photography';
 import oliveSprig from '../assets/botanical/olive-sprig.webp';
 
-const mobilePortrait = await getImage({ src: portraitMobile, width: 768, widths: [360, 540, 768], format: 'webp' });
+const approachMedia = await getMediaSection('mediaApproach', 'approach');
+const mobilePortrait = approachMedia.portrait.mobileImage
+  ? await getImage({ src: approachMedia.portrait.mobileImage, width: 768, widths: [360, 540, 768], format: 'webp' })
+  : undefined;
 const principles = [
   {
     id: 'listen' as const,
@@ -47,11 +49,14 @@ const principles = [
 
     <div class="approach-layout">
       <picture class="approach-portrait glass-frame">
-        <source media="(width < 48rem)" srcset={mobilePortrait.srcSet.attribute} sizes="(width < 40rem) calc(100vw - 2rem), 384px" />
+        {mobilePortrait && (
+          <source media="(width < 48rem)" srcset={mobilePortrait.srcSet.attribute} sizes="(width < 40rem) calc(100vw - 2rem), 384px" />
+        )}
         <Image
           class="photo-cover"
-          src={portrait}
-          alt="Una mujer mayor con chaleco verde durante una actividad."
+          src={approachMedia.portrait.image}
+          alt={approachMedia.portrait.alt}
+          style={photoStyle(approachMedia.portrait.focalPoint)}
           format="webp"
           width={560} widths={[384, 560, 840, 1120]}
           sizes="(width < 75rem) 384px, min(30vw, 560px)"
@@ -82,8 +87,9 @@ const principles = [
       <div class="approach-detail glass-frame">
         <Image
           class="photo-cover"
-          src={accompaniment}
-          alt="Una mujer mayor coloca una ficha en su cartón de bingo junto a una acompañante."
+          src={approachMedia.detail.image}
+          alt={approachMedia.detail.alt}
+          style={photoStyle(approachMedia.detail.focalPoint)}
           format="webp"
           width={520} widths={[320, 520, 800, 1040]}
           sizes="min(31vw, 520px)"
@@ -102,6 +108,7 @@ const principles = [
     border-radius: 28px;
     background: var(--surface-forest);
     color: var(--color-cream);
+    scroll-margin-block-start: var(--glass-threshold-size);
   }
 
   .approach-inner {

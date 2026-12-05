@@ -1,14 +1,14 @@
 ---
 import { Image } from 'astro:assets';
+import SectionGlass from '../components/SectionGlass.astro';
 import Cta from '../components/Cta.astro';
 import Pictogram from '../components/Pictogram.astro';
-import participant from '../assets/approach/portrait.png';
-import cognitive from '../assets/program/cognitive.png';
-import group from '../assets/program/group.png';
-import integral from '../assets/program/integral.png';
+import { getMediaSection } from '../config/media';
+import { photoStyle } from '../config/photography';
 import leavesLeft from '../assets/botanical/genial-left-sprig.webp';
 import leavesRight from '../assets/botanical/program-oak-sprig.webp';
-import reminiscence from '../assets/program/reminiscence.png';
+
+const programMedia = await getMediaSection('mediaProgram', 'program');
 
 const activities = [
   {
@@ -16,16 +16,14 @@ const activities = [
     icon: 'brain' as const,
     title: 'Estimulación cognitiva',
     description: 'Juegos y ejercicios de memoria, atención y lenguaje.',
-    photo: cognitive,
-    alt: 'Personas mayores realizan ejercicios en una mesa compartida.',
+    media: programMedia.cognitive,
   },
   {
     id: 'reminiscence',
     icon: 'reminiscence' as const,
     title: 'Talleres de reminiscencia',
     description: 'Conversaciones a partir de recuerdos e historias de vida.',
-    photo: reminiscence,
-    alt: 'Una participante conversa con una cuidadora durante una actividad.',
+    media: programMedia.reminiscence,
   },
   {
     id: 'art',
@@ -38,8 +36,7 @@ const activities = [
     icon: 'group' as const,
     title: 'Convivencia y recreación',
     description: 'Juegos de mesa y otros momentos para compartir en grupo.',
-    photo: group,
-    alt: 'Participantes comparten una actividad con materiales de colores.',
+    media: programMedia.group,
   },
   {
     id: 'movement',
@@ -52,21 +49,20 @@ const activities = [
     icon: 'heart' as const,
     title: 'Acompañamiento diario',
     description: 'Apoyo para participar en las actividades y elegir cuándo hacer una pausa.',
-    photo: participant,
-    alt: 'Una mujer mayor con chaleco verde durante una actividad.',
+    media: programMedia.support,
   },
   {
     id: 'integral',
     icon: 'integral' as const,
     title: 'Una jornada a su ritmo',
     description: 'Las actividades se adaptan a los intereses y capacidades de cada persona.',
-    photo: integral,
-    alt: 'Una participante sonríe durante un taller de pintura.',
+    media: programMedia.integral,
   },
 ];
 ---
 
 <section class="program" id="programa" tabindex="-1" aria-labelledby="program-title">
+  <SectionGlass curve="arch" class="program__light" />
   <div class="container program-inner">
     <header class="program-heading">
       <h2 id="program-title">
@@ -81,12 +77,13 @@ const activities = [
     <div class="program-grid">
       {activities.map((activity) => (
         <article class:list={[`program-card program-card--${activity.id}`, activity.id !== 'art' && 'liquid-glass liquid-glass--reading']}>
-          {activity.photo && (
+          {activity.media && (
             <div class="program-photo glass-frame">
               <Image
                 class="photo-cover photo-cover--absolute"
-                src={activity.photo}
-                alt={activity.alt}
+                src={activity.media.image}
+                alt={activity.media.alt}
+                style={photoStyle(activity.media.focalPoint)}
                 format="webp"
                 width={560} widths={[360, 560, 800, 1120]}
                 sizes="(width < 40rem) calc(100vw - 2rem), (width < 75rem) 44vw, min(31vw, 525px)"
@@ -126,6 +123,14 @@ const activities = [
     position: relative;
     isolation: isolate;
     overflow: clip;
+  }
+
+  .program__light {
+    position: absolute;
+    inset-block-start: .25rem;
+    inset-inline-start: max(var(--page-gutter), calc((100% - var(--content-max-width)) / 2));
+    inline-size: min(50%, 16rem);
+    block-size: calc(var(--space-section) - var(--space-detail));
   }
 
   .program-inner {

@@ -34,6 +34,7 @@ const STORY_TIMING = {
 export function setupStoryMotion(
   runtime: MotionRuntime,
   chromatic: ChromaticController,
+  setGlassProgress: (progress: number) => void,
 ): () => void {
   const section = document.querySelector<HTMLElement>('[data-story]');
   if (!section) return () => {};
@@ -96,6 +97,7 @@ export function setupStoryMotion(
       finePointer: MOTION_MEDIA.finePointer,
     },
     ({ conditions }) => {
+      setGlassProgress(0);
       if (!conditions?.allowMotion) {
         chromatic.setStoryForestActive(false);
         return;
@@ -287,6 +289,7 @@ export function setupStoryMotion(
 
       const render = () => {
         const progress = timeline?.progress() ?? 0;
+        setGlassProgress(progress);
         updateScene(hands, progress >= workshopSettled, progress < workshopMidpoint);
         updateScene(
           workshop,
@@ -325,7 +328,7 @@ export function setupStoryMotion(
 
       timeline
         // Anchor total duration to 1 so chapter stops map 1:1 to ScrollTrigger progress.
-        .to({}, { duration: 1 }, 0)
+        .to({}, { duration: 1, inherit: false }, 0)
 
         // Chapter 1 — Hands creating: organic lens depth & floating inset detail
         .to(detail, { y: compact ? -8 : -16, duration: handsDriftEnd, ...(!compact && { scale: 1.038 }) }, 0.05);

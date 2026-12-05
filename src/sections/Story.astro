@@ -1,14 +1,15 @@
 ---
 import { Image } from 'astro:assets';
 import Cta from '../components/Cta.astro';
+import SectionGlass from '../components/SectionGlass.astro';
 import { business } from '../config/business';
-import portrait from '../assets/story/manos-creando.jpg';
-import hands from '../assets/story/detalle-cuentas.jpg';
-import garden from '../assets/story/ronda-en-el-jardin.jpg';
-import bingo from '../assets/story/bingo-en-el-roble.jpg';
+import { getMediaSection } from '../config/media';
+import { photoStyle } from '../config/photography';
 import acorns from '../assets/botanical/day-oak-acorns.webp';
 import oakTwig from '../assets/botanical/story-oak-twig.webp';
 import oakLeaf from '../assets/botanical/hero-oak-leaf.webp';
+
+const storyMedia = await getMediaSection('mediaStory', 'story');
 
 const botanicalArt = {
   acorns: { src: acorns, sizes: 'clamp(3.75rem, 7vw, 6rem)' },
@@ -24,8 +25,9 @@ const scenes = [
     emphasis: 'en El Roble.',
     copy: `Desde ${business.foundedYear}, El Roble acompaña a personas mayores en Arequipa. Hoy, sus mañanas se comparten entre talleres, movimiento y conversación.`,
     botany: 'acorns' as const,
-    image: portrait,
-    alt: 'Una mujer ensarta cuentas de colores en una mesa de El Roble.',
+    image: storyMedia.hands.image,
+    alt: storyMedia.hands.alt,
+    style: photoStyle(storyMedia.hands.focalPoint),
   },
   {
     key: 'workshop',
@@ -34,8 +36,9 @@ const scenes = [
     emphasis: 'a su propio ritmo.',
     copy: 'Una ronda en el jardín invita a dar unos pasos y disfrutar juntos del aire libre.',
     botany: 'twig' as const,
-    image: garden,
-    alt: 'Varias personas se toman de las manos en una ronda en el jardín de El Roble.',
+    image: storyMedia.garden.image,
+    alt: storyMedia.garden.alt,
+    style: photoStyle(storyMedia.garden.focalPoint),
   },
   {
     key: 'table',
@@ -43,8 +46,9 @@ const scenes = [
     heading: 'La alegría',
     emphasis: 'de estar juntos.',
     botany: 'leaf' as const,
-    image: bingo,
-    alt: 'Personas mayores y acompañantes juegan bingo en el salón de El Roble.',
+    image: storyMedia.bingo.image,
+    alt: storyMedia.bingo.alt,
+    style: photoStyle(storyMedia.bingo.focalPoint),
   },
 ];
 
@@ -61,73 +65,78 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     <span class="story__cue" data-story-cue aria-hidden="true"></span>
 
     <div class="story__stage">
-      {scenes.map((scene, index) => {
-        const Title = index === 0 ? 'h2' : 'h3';
-        const titleId = index === 0 ? 'story-title' : `${scene.anchor}-titulo`;
-        const art = botanicalArt[scene.botany];
-        return (
-          <article
-            class:list={['story__scene', `story__scene--${scene.key}`]}
-            id={index ? scene.anchor : undefined}
-            data-story-scene
-            aria-labelledby={titleId}
-            tabindex={index ? -1 : undefined}
-          >
-            <div class="container story__composition">
-              <div class="story__copy">
-                <div class="story__botany" aria-hidden="true">
-                  <span class:list={['story__glass liquid-glass liquid-glass--lens',
-                    scene.key === 'table' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']}></span>
-                  <Image class:list={['story__botanical', `story__botanical--${scene.botany}`]}
-                    src={art.src} alt="" width={96} widths={scene.key === 'table' ? [48, 96] : [48, 96, 192]}
-                    sizes={`(width < 40rem) 40px, ${art.sizes}`} style={`--story-botanical-width: ${art.sizes}`}
-                    format="webp" loading="lazy" decoding="async" />
+      <SectionGlass curve="story" class="story__light" />
+      <div class="story__frames">
+        {scenes.map((scene, index) => {
+          const Title = index === 0 ? 'h2' : 'h3';
+          const titleId = index === 0 ? 'story-title' : `${scene.anchor}-titulo`;
+          const art = botanicalArt[scene.botany];
+          return (
+            <article
+              class:list={['story__scene', `story__scene--${scene.key}`]}
+              id={index ? scene.anchor : undefined}
+              data-story-scene
+              aria-labelledby={titleId}
+              tabindex={index ? -1 : undefined}
+            >
+              <div class="container story__composition">
+                <div class="story__copy">
+                  <div class="story__botany" aria-hidden="true">
+                    <span class:list={['story__glass liquid-glass liquid-glass--lens',
+                      scene.key === 'table' ? 'liquid-glass--forest-panel' : 'liquid-glass--clear']}></span>
+                    <Image class:list={['story__botanical', `story__botanical--${scene.botany}`]}
+                      src={art.src} alt="" width={96} widths={scene.key === 'table' ? [48, 96] : [48, 96, 192]}
+                      sizes={`(width < 40rem) 40px, ${art.sizes}`} style={`--story-botanical-width: ${art.sizes}`}
+                      format="webp" loading="lazy" decoding="async" />
+                  </div>
+                  <Title id={titleId}>{scene.heading} <em>{scene.emphasis}</em></Title>
+                  {scene.copy && <p>{scene.copy}</p>}
                 </div>
-                <Title id={titleId}>{scene.heading} <em>{scene.emphasis}</em></Title>
-                {scene.copy && <p>{scene.copy}</p>}
-              </div>
-              <figure class="story__photo">
-                <div class="story__frame glass-frame" data-story-frame>
-                  <Image
-                    class="photo-cover"
-                    src={scene.image}
-                    alt={scene.alt}
-                    width={scene.key === 'table' ? 960 : 680} widths={scene.key === 'table' ? bingoWidths : portraitWidths}
-                    sizes={scene.key === 'table' ? '(width < 40rem) max(640px, 100vw), 100vw' : scene.key === 'workshop' ? gardenSizes : portraitSizes}
-                    format="webp"
-                    quality={74}
-                    loading="lazy"
-                    fetchpriority={index === 0 ? undefined : 'low'}
-                    decoding="async"
-                    data-story-image
-                  />
-                </div>
-                {index === 0 && (
-                  <div class="story__detail glass-frame" aria-hidden="true" data-story-detail>
+                <figure class="story__photo">
+                  <div class="story__frame glass-frame" data-story-frame>
                     <Image
                       class="photo-cover"
-                      src={hands}
-                      alt=""
-                      width={280} widths={[280, 480]}
-                      sizes="(min-width: 62rem) min(18vw, 350px), 36vw"
+                      src={scene.image}
+                      alt={scene.alt}
+                      style={scene.style}
+                      width={scene.key === 'table' ? 960 : 680} widths={scene.key === 'table' ? bingoWidths : portraitWidths}
+                      sizes={scene.key === 'table' ? '(width < 40rem) max(640px, 100vw), 100vw' : scene.key === 'workshop' ? gardenSizes : portraitSizes}
                       format="webp"
-                      quality={86}
+                      quality={74}
                       loading="lazy"
+                      fetchpriority={index === 0 ? undefined : 'low'}
                       decoding="async"
+                      data-story-image
                     />
                   </div>
+                  {index === 0 && (
+                    <div class="story__detail glass-frame" aria-hidden="true" data-story-detail>
+                      <Image
+                        class="photo-cover"
+                        src={storyMedia.handsDetail.image}
+                        alt=""
+                        style={photoStyle(storyMedia.handsDetail.focalPoint)}
+                        width={280} widths={[280, 480]}
+                        sizes="(min-width: 62rem) min(18vw, 350px), 36vw"
+                        format="webp"
+                        quality={86}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  )}
+                </figure>
+                {scene.key === 'table' && (
+                  <div class="story__visit" id="historia-visita" data-story-visit tabindex="-1" role="group" aria-label="Visita a El Roble">
+                    <p>Ven a conocer El Roble y conversemos sobre lo que necesita tu familia.</p>
+                    <Cta variant="light" />
+                  </div>
                 )}
-              </figure>
-              {scene.key === 'table' && (
-                <div class="story__visit" id="historia-visita" data-story-visit tabindex="-1" role="group" aria-label="Visita a El Roble">
-                  <p>Ven a conocer El Roble y conversemos sobre lo que necesita tu familia.</p>
-                  <Cta variant="light" />
-                </div>
-              )}
-            </div>
-          </article>
-        );
-      })}
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
   </div>
 </section>
@@ -141,6 +150,17 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
 
   .story__reel {
     position: relative;
+  }
+
+  .story__stage { position: relative; }
+
+  .story__light {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: min(84%, 34rem);
+    block-size: calc(var(--section-gap) - .5rem);
   }
 
   :is(.story, .story__scene, .story__visit):focus:not(:focus-visible) {
@@ -313,6 +333,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
      when motion is disabled. Only the enhanced reel stacks its scenes. */
   .story[data-story-cinema] {
     --story-viewport: calc(100svh - var(--header-block-size));
+    --story-light-space: clamp(2.75rem, 4.8vw, 4.25rem);
     /* Scroll distance for the chapter cues and timeline. */
     --story-travel: clamp(68rem, 168svh, 98rem);
   }
@@ -330,6 +351,16 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     isolation: isolate;
   }
 
+  [data-story-cinema] .story__light {
+    block-size: var(--story-light-space);
+  }
+
+  [data-story-cinema] .story__frames {
+    position: absolute;
+    inset: var(--story-light-space) 0 0;
+    overflow: clip;
+  }
+
   [data-story-cinema] .story__cue {
     display: block;
     position: absolute;
@@ -341,12 +372,13 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
   }
 
   [data-story-cinema] .story__scene {
+    --story-scene-inset: clamp(1.5rem, 4.8svh, 3.65rem);
     position: absolute;
     inset: 0;
     display: grid;
     grid-template-rows: minmax(0, 1fr);
     align-items: center;
-    padding-block: clamp(1.5rem, 4.8svh, 3.65rem);
+    padding-block: max(0px, calc(var(--story-scene-inset) - var(--story-light-space))) var(--story-scene-inset);
   }
 
   [data-story-cinema] [data-story-covered] { visibility: hidden; }
@@ -355,6 +387,7 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
 
   [data-story-cinema] .story__scene:is(.story__scene--workshop, .story__scene--table) {
     inset: var(--story-edge);
+    inset-block-start: max(0px, calc(var(--story-edge) - var(--story-light-space)));
     margin: 0;
     overflow: clip;
   }
@@ -497,11 +530,12 @@ const gardenSizes = '(min-width: 48rem) 49vw, (width < 40rem) calc(100vw - 2rem)
     .story[data-story-cinema] {
       --story-travel: clamp(46rem, 112svh, 64rem);
       --story-photo-inset: var(--page-gutter);
+      --story-light-space: clamp(1.5rem, calc(12svh - 3.75rem), 2.5rem);
     }
     [data-story-cinema] .story__stage { background: var(--color-cream); }
     [data-story-cinema] .story__scene {
       --story-photo-height: calc((100vw - 2 * var(--story-photo-inset)) / (var(--photo-ratio-portrait)));
-      padding-block: var(--section-gap);
+      padding-block: max(0px, calc(var(--section-gap) - var(--story-light-space))) var(--section-gap);
     }
     [data-story-cinema] .story__scene:is(.story__scene--workshop, .story__scene--table) { inset: 0; }
     [data-story-cinema] .story__scene--table {

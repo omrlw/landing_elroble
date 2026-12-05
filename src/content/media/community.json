@@ -1,0 +1,22 @@
+{
+  "poster1": {
+    "image": "/src/assets/lower/community-salon.png",
+    "alt": "Salón luminoso del centro",
+    "focalPoint": "auto"
+  },
+  "poster2": {
+    "image": "/src/assets/lower/community-activity.png",
+    "alt": "Una persona mayor arma piezas de colores",
+    "focalPoint": "auto"
+  },
+  "poster3": {
+    "image": "/src/assets/lower/community-clay.png",
+    "alt": "Manos con figuras de arcilla",
+    "focalPoint": "auto"
+  },
+  "poster4": {
+    "image": "/src/assets/lower/community-participant.png",
+    "alt": "Una mujer mayor durante una actividad",
+    "focalPoint": "auto"
+  }
+}

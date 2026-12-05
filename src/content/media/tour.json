@@ -1,0 +1,24 @@
+{
+  "entrance": {
+    "image": "/src/assets/tour/entrance.png",
+    "mobileImage": "/src/assets/tour/entrance-mobile.webp",
+    "alt": "Jardín y camino hacia la entrada del centro.",
+    "focalPoint": "auto"
+  },
+  "ramp": {
+    "image": "/src/assets/tour/ramp.png",
+    "alt": "Vista cercana de la rampa que lleva a la entrada del centro.",
+    "focalPoint": "auto"
+  },
+  "activities": {
+    "image": "/src/assets/tour/activities.png",
+    "mobileImage": "/src/assets/tour/activities-mobile.webp",
+    "alt": "Salón con mesas y materiales de actividades.",
+    "focalPoint": "auto"
+  },
+  "details": {
+    "image": "/src/assets/tour/details.png",
+    "alt": "Materiales y juegos en el salón del centro.",
+    "focalPoint": "auto"
+  }
+}

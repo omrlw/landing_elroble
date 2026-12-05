@@ -5,6 +5,28 @@ import { getImage } from 'astro:assets';
 export const portraitAspect = 9 / 10;
 export const portraitMedia = '(width < 40rem)';
 
+export const focalPointPositions = {
+  auto: undefined,
+  center: '50% 50%',
+  top: '50% 18%',
+  bottom: '50% 82%',
+  left: '20% 50%',
+  right: '80% 50%',
+  'top-left': '20% 20%',
+  'top-right': '80% 20%',
+  'bottom-left': '20% 80%',
+  'bottom-right': '80% 80%',
+} as const;
+
+export type FocalPoint = keyof typeof focalPointPositions;
+
+export function photoStyle(focalPoint?: FocalPoint, fallbackPosition?: string): string | undefined {
+  const position =
+    (focalPoint && focalPoint !== 'auto' ? focalPointPositions[focalPoint] : undefined) ??
+    fallbackPosition;
+  return position ? `object-position: ${position}` : undefined;
+}
+
 const portraitWidths = [360, 640];
 
 export function getPortraitImage(src: ImageMetadata, quality: number, candidates = portraitWidths) {

@@ -6,27 +6,45 @@ import Pictogram from '../components/Pictogram.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
 import GalleryFallback from '../components/GalleryFallback.astro';
 import { business, firstVisitUrl } from '../config/business';
-import { homeSeo } from '../config/seo';
-import { getPortraitImage, portraitAspect, portraitMedia } from '../config/photography';
-import hero from '../assets/opening/hero.png';
-import sharedActivity from '../assets/opening/hero-actividad-compartida.jpg';
-import room from '../assets/opening/hero-salon-luminoso.jpg';
-import roomMobile from '../assets/opening/hero-salon-luminoso-mobile.webp';
-import workshop from '../assets/opening/hero-materiales-del-taller.jpg';
+import { getMediaSection } from '../config/media';
+import { getPortraitImage, photoStyle, portraitAspect, portraitMedia } from '../config/photography';
 import oakLeaf from '../assets/botanical/hero-oak-leaf.webp';
 import promoSprig from '../assets/botanical/genial-left-sprig.webp';
 
+const heroMedia = await getMediaSection('mediaHero', 'hero');
 const photoQuality = 78;
-const [openingPortrait, roomPortrait] = await Promise.all([
-  getPortraitImage(hero, 72, [360, 480, 640, 704]),
-  getPortraitImage(roomMobile, photoQuality),
+const [openingPortrait, sharedPortrait, roomPortrait, workshopPortrait] = await Promise.all([
+  getPortraitImage(heroMedia.opening.mobileImage ?? heroMedia.opening.image, 72, [360, 480, 640, 704]),
+  heroMedia.sharedActivity.mobileImage ? getPortraitImage(heroMedia.sharedActivity.mobileImage, photoQuality) : undefined,
+  heroMedia.room.mobileImage ? getPortraitImage(heroMedia.room.mobileImage, photoQuality) : undefined,
+  heroMedia.workshop.mobileImage ? getPortraitImage(heroMedia.workshop.mobileImage, photoQuality) : undefined,
 ]);
 
 const photos = [
-  { src: hero, portrait: openingPortrait, alt: homeSeo.imageAlt },
-  { src: sharedActivity, alt: 'Varias personas comparten un juego de mesa en el salón', position: '50% 35%' },
-  { src: room, portrait: roomPortrait, alt: 'Salón de El Roble con mesas de madera y ventanas decoradas', position: '56% 50%' },
-  { src: workshop, alt: 'Tablero de actividades y materiales preparados para un taller', position: '50% 54%' },
+  {
+    src: heroMedia.opening.image,
+    portrait: openingPortrait,
+    alt: heroMedia.opening.alt,
+    style: photoStyle(heroMedia.opening.focalPoint),
+  },
+  {
+    src: heroMedia.sharedActivity.image,
+    portrait: sharedPortrait,
+    alt: heroMedia.sharedActivity.alt,
+    style: photoStyle(heroMedia.sharedActivity.focalPoint, '50% 35%'),
+  },
+  {
+    src: heroMedia.room.image,
+    portrait: roomPortrait,
+    alt: heroMedia.room.alt,
+    style: photoStyle(heroMedia.room.focalPoint, '56% 50%'),
+  },
+  {
+    src: heroMedia.workshop.image,
+    portrait: workshopPortrait,
+    alt: heroMedia.workshop.alt,
+    style: photoStyle(heroMedia.workshop.focalPoint, '50% 54%'),
+  },
 ];
 
 const photoWidths = [480, 800, 1200, 1600, 2240];
@@ -69,13 +87,13 @@ const credentials = [
 
     <div class="hero-media" id="hero-gallery" data-gallery="photos" data-gallery-motion="hero" data-swipe-gallery>
       <div class="hero-media__photos" id="hero-gallery-photos">
-        {photos.map(({ src, alt, position, portrait }, index) => {
+        {photos.map(({ src, alt, style, portrait }, index) => {
           const sizes = photoSizes(src.width / src.height);
           return (
             <div class="hero-media__scene" data-photo-scene={index}>
               <picture>
                 {portrait && <source media={portraitMedia} srcset={portrait.srcSet.attribute} sizes="calc(100vw - 2rem)" />}
-                <Image class="photo-cover" {src} {alt} style={position ? `object-position: ${position}` : undefined} format="webp" quality={photoQuality}
+                <Image class="photo-cover" {src} {alt} {style} format="webp" quality={photoQuality}
                   width={1200} widths={photoWidths}
                   {sizes}
                   loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'low'} decoding="async" />

@@ -4,49 +4,32 @@ import Cta from '../components/Cta.astro';
 import ActionIcon from '../components/ActionIcon.astro';
 import GalleryPlayback from '../components/GalleryPlayback.astro';
 import GalleryFallback from '../components/GalleryFallback.astro';
-import clay from '../assets/confianza/persona-y-arcilla.jpg';
-import gardenPortrait from '../assets/confianza/retrato-en-el-jardin.jpg';
-import activityCorner from '../assets/confianza/rincon-de-actividades.jpg';
-import supplies from '../assets/confianza/materiales-en-la-mesa.jpg';
-import workshop from '../assets/confianza/ayuda-en-el-taller.jpg';
-import game from '../assets/confianza/acompanamiento-en-el-juego.jpg';
-import sharedRoom from '../assets/confianza/salon-compartido.jpg';
-import clubTable from '../assets/confianza/mesa-del-club.jpg';
-import sharedTable from '../assets/confianza/mesa-en-compania.jpg';
-import windowRoom from '../assets/confianza/sala-con-ventanales.jpg';
-import flowers from '../assets/confianza/buganvilla-del-jardin.jpg';
-import path from '../assets/confianza/camino-a-el-roble.jpg';
+import { getMediaSection } from '../config/media';
+import { photoStyle } from '../config/photography';
+
+const trustMedia = await getMediaSection('mediaTrust', 'trust');
+const groupPhotos = (group: typeof trustMedia.knowPerson) => [
+  group.photo1,
+  group.photo2,
+  group.photo3,
+  group.photo4,
+];
 
 const reasons = [
   {
     title: 'Primero, conocer a la persona.',
     text: 'Partimos de su historia, sus intereses y sus necesidades. La evaluación previa al ingreso orienta una atención acorde con sus capacidades.',
-    photos: [
-      { src: clay, alt: 'Una mujer muestra dos figuras de arcilla en las palmas de sus manos' },
-      { src: gardenPortrait, alt: 'Una mujer sentada al aire libre en el jardín de El Roble' },
-      { src: supplies, alt: 'Piezas de colores y un tablero de actividades preparados sobre una mesa' },
-      { src: activityCorner, alt: 'Mesas de madera y estantes con materiales en un rincón del salón' },
-    ],
+    photos: groupPhotos(trustMedia.knowPerson),
   },
   {
     title: 'Un equipo que puedes conocer.',
     text: 'En tu visita, conversa con el equipo disponible y pregunta cómo acompaña a las personas mayores en su día a día.',
-    photos: [
-      { src: workshop, alt: 'Una mujer recibe ayuda con una manualidad en el taller' },
-      { src: game, alt: 'Una acompañante mira junto a una mujer su cartón de bingo' },
-      { src: sharedRoom, alt: 'Vista de las mesas y los materiales del salón de actividades' },
-      { src: clubTable, alt: 'Mesa de trabajo junto a una ventana decorada del salón' },
-    ],
+    photos: groupPhotos(trustMedia.team),
   },
   {
     title: 'La familia también forma parte.',
     text: 'Cuéntanos sus rutinas y preferencias, y comparte tus dudas. Juntos valoramos la propuesta de atención.',
-    photos: [
-      { src: sharedTable, alt: 'Varias personas comparten una actividad alrededor de una mesa' },
-      { src: path, alt: 'Sendero junto al jardín que lleva a la entrada de El Roble' },
-      { src: windowRoom, alt: 'Sala de El Roble con mesas de madera junto a los ventanales' },
-      { src: flowers, alt: 'Buganvilla fucsia en el jardín de El Roble' },
-    ],
+    photos: groupPhotos(trustMedia.family),
   },
 ];
 const leadPhotoWidths = [360, 540, 720, 960];
@@ -72,9 +55,9 @@ const photoSizes = [
           <div class="trust__slides" data-photo-scene={index}>
             {[slides.slice(0, 2), slides.slice(2)].map((row, rowIndex) => (
               <div class:list={['trust__row', rowIndex === 1 && 'trust__row--extra']}>
-                {row.map(({ src, alt }, column) => (
+                {row.map(({ image, alt, focalPoint }, column) => (
                   <div class="trust__tile glass-frame">
-                    <Image class="photo-cover" {src} {alt} width={rowIndex === 0 && column === 0 ? 540 : 640} widths={rowIndex === 0 && column === 0 ? leadPhotoWidths : tilePhotoWidths}
+                    <Image class="photo-cover" src={image} {alt} style={photoStyle(focalPoint)} width={rowIndex === 0 && column === 0 ? 540 : 640} widths={rowIndex === 0 && column === 0 ? leadPhotoWidths : tilePhotoWidths}
                       sizes={photoSizes[rowIndex * 2 + column]} format="webp"
                       fetchpriority={index === 0 ? undefined : 'low'} />
                   </div>
@@ -141,6 +124,7 @@ const photoSizes = [
     margin-inline: var(--section-edge);
     border-radius: clamp(1.5rem, 2.7vw, 1.75rem);
     color: var(--color-cream);
+    scroll-margin-block-start: var(--glass-threshold-size);
   }
   .trust::before {
     position: absolute;

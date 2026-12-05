@@ -1,0 +1,27 @@
+{
+  "cognitive": {
+    "image": "/src/assets/program/cognitive.png",
+    "alt": "Personas mayores realizan ejercicios en una mesa compartida.",
+    "focalPoint": "auto"
+  },
+  "reminiscence": {
+    "image": "/src/assets/program/reminiscence.png",
+    "alt": "Una participante conversa con una cuidadora durante una actividad.",
+    "focalPoint": "auto"
+  },
+  "group": {
+    "image": "/src/assets/program/group.png",
+    "alt": "Participantes comparten una actividad con materiales de colores.",
+    "focalPoint": "auto"
+  },
+  "support": {
+    "image": "/src/assets/approach/portrait.png",
+    "alt": "Una mujer mayor con chaleco verde durante una actividad.",
+    "focalPoint": "auto"
+  },
+  "integral": {
+    "image": "/src/assets/program/integral.png",
+    "alt": "Una participante sonríe durante un taller de pintura.",
+    "focalPoint": "auto"
+  }
+}

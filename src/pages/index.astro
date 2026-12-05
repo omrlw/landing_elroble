@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionGlass from '../components/SectionGlass.astro';
 import Header from '../sections/Header.astro';
 import Hero from '../sections/Hero.astro';
 import Trust from '../sections/Trust.astro';
@@ -17,13 +18,16 @@ import Community from '../sections/Community.astro';
   <Header />
   <main id="contenido" tabindex="-1">
     <Hero />
+    <SectionGlass curve="ring" class="glass-threshold" />
     <Trust />
     <Story />
     <Day />
+    <SectionGlass curve="ring" class="glass-threshold" />
     <Approach />
     <Program />
     <Tour />
     <Faq />
+    <SectionGlass curve="sweep" class="glass-threshold glass-threshold--closing" />
   </main>
   <Community />
 </BaseLayout>

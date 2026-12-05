@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { playbackChangeEvent } from './autoplay';
+import { glassEdgeLighting } from './glass-edge-material';
 import { finePointer, forcedColors, reducedMotion } from './media';
 
 const vertexShader = `
@@ -37,13 +38,12 @@ const fragmentShader = `
   uniform vec3 paper;
   uniform vec3 oak;
 
+  ${glassEdgeLighting}
+
   void main() {
     float offset = light.x;
-    float rim = 1.0 - smoothstep(0.012, 0.087, abs(offset));
-    float bevel = 1.0 - smoothstep(0.012, 0.09, abs(offset + 0.22));
-    float wash = smoothstep(-1.0, -0.28, offset) * (1.0 - smoothstep(-0.17, 0.06, offset));
     float shadow = smoothstep(0.05, 0.24, offset) * (1.0 - smoothstep(0.26, 0.88, offset));
-    float alpha = min(0.95, light.y * (rim * 0.85 + bevel * light.z * 0.30 + wash * 0.28));
+    float alpha = glassEdgeAlpha(offset, light.y, light.z);
     float undertone = shadow * light.y * 0.034 * (1.0 - alpha);
     gl_FragColor = vec4(paper * alpha + oak * undertone, alpha + undertone);
   }

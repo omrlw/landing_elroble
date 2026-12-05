@@ -1,0 +1,23 @@
+{
+  "opening": {
+    "image": "/src/assets/opening/hero.png",
+    "alt": "Entrada de El Roble con un sendero entre jardines",
+    "focalPoint": "auto"
+  },
+  "sharedActivity": {
+    "image": "/src/assets/opening/hero-actividad-compartida.jpg",
+    "alt": "Varias personas comparten un juego de mesa en el salón",
+    "focalPoint": "auto"
+  },
+  "room": {
+    "image": "/src/assets/opening/hero-salon-luminoso.jpg",
+    "mobileImage": "/src/assets/opening/hero-salon-luminoso-mobile.webp",
+    "alt": "Salón de El Roble con mesas de madera y ventanas decoradas",
+    "focalPoint": "auto"
+  },
+  "workshop": {
+    "image": "/src/assets/opening/hero-materiales-del-taller.jpg",
+    "alt": "Tablero de actividades y materiales preparados para un taller",
+    "focalPoint": "auto"
+  }
+}

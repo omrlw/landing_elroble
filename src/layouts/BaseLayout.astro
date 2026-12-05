@@ -3,13 +3,14 @@ import 'lenis/dist/lenis.css';
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import { business } from '../config/business';
+import { getMediaSection } from '../config/media';
 import { homeSeo, homeStructuredData } from '../config/seo';
-import entrance from '../assets/opening/hero.png';
 
-const { title, description, language, imageAlt } = homeSeo;
+const { title, description, language } = homeSeo;
+const { ogImage } = await getMediaSection('mediaSeo', 'seo');
 const canonical = new URL('/', Astro.site ?? Astro.url);
 const socialImage = await getImage({
-  src: entrance,
+  src: ogImage.image,
   width: 1200,
   height: 630,
   fit: 'cover',
@@ -17,6 +18,7 @@ const socialImage = await getImage({
   quality: 82,
 });
 const imageUrl = new URL(socialImage.src, canonical).href;
+const imageAlt = ogImage.alt;
 const structuredData = JSON.stringify(homeStructuredData(canonical, imageUrl)).replace(/</g, '\\u003c');
 ---
 

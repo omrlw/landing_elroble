@@ -1,0 +1,70 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { glassCurves, type GlassCurveName } from '../config/glass-curves';
+
+interface Props extends HTMLAttributes<'span'> {
+  curve: GlassCurveName;
+}
+
+const { curve, class: className, ...attributes } = Astro.props;
+const geometry = glassCurves[curve];
+const [cx, cy, rx, ry] = geometry.ellipse;
+const [start, end] = geometry.angles;
+const loop = 'loop' in geometry;
+const point = (angle: number) => `${(cx + rx * Math.cos(angle)).toFixed(2)} ${(cy + ry * Math.sin(angle)).toFixed(2)}`;
+const direction = end > start ? 1 : 0;
+const arcTo = (angle: number) => `A ${rx} ${ry} 0 0 ${direction} ${point(angle)}`;
+const path = `M ${point(start)} ${loop ? arcTo((start + end) / 2) : ''} ${arcTo(end)}`;
+---
+
+<span {...attributes} class:list={['section-glass', className]} data-section-glass={curve} aria-hidden="true">
+  <svg class="section-glass__rest" viewBox={`0 0 ${geometry.view.join(' ')}`} focusable="false">
+    <path class="section-glass__bevel" d={path} />
+    <path class="section-glass__rim" d={path} />
+  </svg>
+</span>
+
+<style is:global>
+  :root { --glass-threshold-size: clamp(3.375rem, 6.4vw, 5.75rem); }
+
+  .section-glass {
+    position: relative;
+    display: block;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .glass-threshold {
+    inline-size: var(--glass-threshold-size);
+    block-size: var(--glass-threshold-size);
+    margin-inline: auto var(--page-gutter);
+  }
+
+  .glass-threshold--closing {
+    inline-size: min(62%, 18rem);
+    margin-inline: var(--page-gutter) auto;
+  }
+
+  .section-glass > :is(canvas, .section-glass__rest) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .section-glass__rest { fill: none; stroke-linecap: round; }
+  .section-glass__bevel { stroke: white; stroke-width: 5; opacity: .72; }
+  .section-glass__rim { stroke: var(--color-glass-contour); stroke-width: 2.5; opacity: .54; }
+  .section-glass[data-glass-live] > .section-glass__rest,
+  .section-glass:not([data-glass-live]) > canvas { visibility: hidden; }
+
+  @media (min-width: 40rem) {
+    .glass-threshold:not(.glass-threshold--closing) {
+      margin-inline-end: calc(var(--page-gutter) + var(--visit-badge-size) + var(--space-related));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .section-glass > :is(canvas, .section-glass__rest) { visibility: hidden; }
+  }
+</style>

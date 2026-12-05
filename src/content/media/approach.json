@@ -1,0 +1,13 @@
+{
+  "portrait": {
+    "image": "/src/assets/approach/portrait.png",
+    "mobileImage": "/src/assets/approach/portrait-mobile.png",
+    "alt": "Una mujer mayor con chaleco verde durante una actividad.",
+    "focalPoint": "auto"
+  },
+  "detail": {
+    "image": "/src/assets/approach/acompanamiento-en-la-mesa.jpg",
+    "alt": "Una mujer mayor coloca una ficha en su cartón de bingo junto a una acompañante.",
+    "focalPoint": "auto"
+  }
+}
