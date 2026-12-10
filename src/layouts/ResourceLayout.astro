@@ -1,0 +1,113 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from './BaseLayout.astro';
+import Cta from '../components/Cta.astro';
+import logo from '../assets/opening/brand.png';
+import { business, phoneLabel, phoneUrl } from '../config/business';
+import { pages } from '../config/seo';
+
+interface Props {
+  page: 'program' | 'guide';
+  intro: string;
+  photo: { image: ImageMetadata; alt: string };
+}
+
+const { page, intro, photo } = Astro.props;
+const related = page === 'program' ? pages.guide : pages.program;
+const { street, neighborhood, city } = business.address;
+---
+
+<BaseLayout {page} {photo}>
+  <header class="resource-header">
+    <nav class="resource-wrap resource-nav" aria-label="Navegación principal">
+      <a href="/" aria-label="El Roble, inicio">
+        <Image src={logo} alt="El Roble" width={192} widths={[144, 192, 384]}
+          sizes="(width < 40rem) 144px, 192px" format="webp" loading="eager" />
+      </a>
+      <a class="resource-link" href="/#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <article>
+      <header class="resource-hero">
+        <div class="resource-wrap resource-hero-inner">
+          <div class="resource-hero-copy">
+            <h1>{pages[page].heading}</h1>
+            <p>{intro}</p>
+            <Cta icon="whatsapp" />
+          </div>
+          <div class="resource-photo glass-frame">
+            <Image class="photo-cover" src={photo.image} alt={photo.alt} width={896}
+              widths={[420, 640, 896, 1280]} sizes="(width < 48rem) calc(100vw - 2rem), 43vw"
+              format="webp" loading="eager" fetchpriority="high" decoding="async" />
+          </div>
+        </div>
+      </header>
+
+      <div class="resource-wrap resource-body">
+        <slot />
+        <nav class="resource-related" aria-label="También en El Roble">
+          <a class="resource-link" href={related.path}>{related.heading}</a>
+        </nav>
+      </div>
+    </article>
+
+    <section class="resource-visit" aria-labelledby="resource-visit-title">
+      <div class="resource-wrap resource-visit-inner">
+        <div>
+          <h2 id="resource-visit-title">Visita El Roble en Vallecito</h2>
+          <p>La primera visita es gratuita y se coordina con el centro.</p>
+          <Cta icon="whatsapp" />
+        </div>
+        <address>
+          <a class="resource-link" href={business.mapUrl}>{street}, {neighborhood}, {city}</a>
+          <span>{business.schedule}</span>
+          <a class="resource-link" href={phoneUrl}>{phoneLabel}</a>
+        </address>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .resource-wrap {
+    inline-size: calc(100% - 2 * var(--page-gutter));
+    max-inline-size: 73rem;
+    margin-inline: auto;
+  }
+
+  .resource-header { background: var(--color-paper); border-block-end: 1px solid var(--color-surface-line); }
+  .resource-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inset); padding-block: var(--space-detail); }
+  .resource-nav img { display: block; inline-size: clamp(9rem, 20vw, 12rem); block-size: auto; }
+  .resource-link { color: inherit; text-underline-offset: .2em; }
+
+  .resource-hero { background: var(--surface-paper); }
+  .resource-hero-inner { display: grid; align-items: center; gap: var(--section-gap); padding-block: var(--space-section); }
+  .resource-hero-copy { display: grid; justify-items: start; gap: var(--space-related); }
+  .resource-hero-copy h1 { max-inline-size: 16ch; }
+  .resource-hero-copy p { max-inline-size: 50ch; }
+  .resource-photo { overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-card); }
+
+  .resource-body { display: grid; gap: var(--section-gap); max-inline-size: 45rem; padding-block: var(--space-section); }
+  .resource-body :global(section) { display: grid; gap: var(--space-related); }
+  .resource-body :global(h2) { font-size: var(--text-subheading); }
+  .resource-body :global(h3) { font-size: var(--text-item); }
+  .resource-body :global(ol), .resource-body :global(ul) { display: grid; gap: var(--space-detail); padding-inline-start: var(--space-inset); }
+  .resource-body :global(dl) { display: grid; gap: var(--space-inset); }
+  .resource-body :global(dt) { color: var(--color-ink); font-weight: 650; }
+  .resource-body :global(dd) { margin-block-start: var(--space-detail); }
+  .resource-body :global(a) { color: var(--color-oak); text-underline-offset: .2em; }
+  .resource-related { padding-block-start: var(--space-related); border-block-start: 1px solid var(--color-surface-line); }
+
+  .resource-visit { background: var(--surface-forest); color: var(--color-paper); }
+  .resource-visit-inner { display: grid; gap: var(--section-gap); align-items: center; padding-block: var(--space-section); }
+  .resource-visit-inner > div, .resource-visit address { display: grid; justify-items: start; gap: var(--space-detail); }
+  .resource-visit h2 { color: inherit; font-size: var(--text-subheading); }
+  .resource-visit address { font-style: normal; }
+
+  @media (min-width: 48rem) {
+    .resource-hero-inner { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+    .resource-visit-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

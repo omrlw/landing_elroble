@@ -1,0 +1,47 @@
+---
+import ResourceLayout from '../../../layouts/ResourceLayout.astro';
+import { business } from '../../../config/business';
+import { getMediaSection } from '../../../config/media';
+import { pages } from '../../../config/seo';
+
+const { entrance } = await getMediaSection('mediaTour', 'tour');
+const intro = 'El primer paso es decidir con tu familiar cuándo necesita compañía y dónde quiere pasar el día y la noche. Compara tres formas de apoyo antes de visitar un centro en Arequipa.';
+---
+
+<ResourceLayout page="guide" {intro} photo={entrance}>
+  <section aria-labelledby="modalidades">
+    <h2 id="modalidades">Qué ofrece cada modalidad</h2>
+    <dl>
+      <div>
+        <dt>Centro de día</dt>
+        <dd>La persona asiste durante una jornada acordada, comparte actividades y recibe acompañamiento. Vuelve a casa al terminar. Es una opción para quienes buscan una rutina en grupo durante parte del día.</dd>
+      </div>
+      <div>
+        <dt>Casa de reposo o residencia</dt>
+        <dd>El alojamiento forma parte del servicio. Pregunta si ofrecen estancias temporales o permanentes y cómo organizan el apoyo fuera del horario diurno.</dd>
+      </div>
+      <div>
+        <dt>Apoyo a domicilio</dt>
+        <dd>El acompañamiento se presta en la casa de la persona. Conviene preguntar qué tareas cubre, en qué horario y quién presta el servicio.</dd>
+      </div>
+    </dl>
+    <p>Si buscas un centro en Arequipa, consulta el <a href="https://www.gob.pe/39908-centros-de-atencion-para-personas-adultas-mayores-ceapam">portal del MIMP sobre los Centros de Atención para Personas Adultas Mayores</a> y verifica en el registro la modalidad del establecimiento.</p>
+  </section>
+
+  <section aria-labelledby="preguntas-visita">
+    <h2 id="preguntas-visita">Qué preguntar antes de decidir</h2>
+    <ul>
+      <li>¿Cómo transcurre una jornada normal y qué actividades puede elegir mi familiar?</li>
+      <li>¿Qué apoyo recibe durante la jornada y cómo conversaremos sobre sus necesidades?</li>
+      <li>¿Cuál es el horario, qué incluye el precio y qué servicios se cobran aparte?</li>
+      <li>¿Cómo se organiza la llegada y la salida? ¿Podemos recorrer juntos los ambientes?</li>
+    </ul>
+    <p>Después de la visita, conversa con la persona mayor sobre dónde se sintió a gusto, qué actividades le interesaron y cómo encajaría el traslado en su rutina.</p>
+  </section>
+
+  <section aria-labelledby="modalidad-roble">
+    <h2 id="modalidad-roble">La jornada de día en El Roble</h2>
+    <p>En El Roble, en Vallecito, las personas mayores comparten las mañanas de lunes a viernes y regresan a casa al terminar. Puedes conocer el <a href={pages.program.path}>programa de actividades</a> y consultar al equipo por disponibilidad, costo y evaluación previa.</p>
+    <p>El centro figura como Centro de Atención de Día en el <a href={business.accreditationUrl}>registro del MIMP</a>.</p>
+  </section>
+</ResourceLayout>

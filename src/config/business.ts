@@ -17,6 +17,7 @@ function displayTime(time: string) {
 
 export const business = {
   name: 'El Roble',
+  alternateName: 'Centro Geriátrico El Roble',
   legalName: 'Centro Geronto Geriátrico El Roble S.A.C.',
   serviceName: 'Centro de día para adultos mayores',
   serviceDescription: 'Acompañamiento durante la mañana con actividades de memoria, movimiento, talleres y convivencia. Al finalizar la jornada, cada persona vuelve a casa.',
@@ -31,7 +32,7 @@ export const business = {
     country: 'PE',
   },
   hours,
-  schedule: `De lunes a viernes, de ${displayTime(hours.opens)} a ${displayTime(hours.closes)}.`,
+  schedule: `De lunes a viernes, de ${displayTime(hours.opens)} a ${displayTime(hours.closes)}`,
   mapUrl: 'https://maps.app.goo.gl/32V5CJt1QathHEVv6',
   accreditationUrl: 'https://cdn.www.gob.pe/uploads/document/file/6156074/5433196-ceapam-acreditados-a-setiembre-de-2026.pdf#page=3',
   socialProfiles: {

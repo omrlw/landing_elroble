@@ -1,0 +1,40 @@
+---
+import ResourceLayout from '../../layouts/ResourceLayout.astro';
+import { business } from '../../config/business';
+import { getMediaSection } from '../../config/media';
+
+const { sharedActivity } = await getMediaSection('mediaHero', 'hero');
+const intro = 'En Vallecito, Arequipa, las personas mayores comparten mañanas con juegos de memoria, arte, movimiento suave y conversación. Cada persona participa según sus intereses y vuelve a casa al terminar.';
+---
+
+<ResourceLayout page="program" {intro} photo={sharedActivity}>
+  <section aria-labelledby="jornada">
+    <h2 id="jornada">Cómo es una mañana en El Roble</h2>
+    <p>Una mañana puede empezar conversando en grupo, seguir con un juego de atención o un taller con materiales y cerrar con un momento para compartir. Las actividades varían y el equipo acompaña a cada persona según lo que disfruta y puede hacer ese día.</p>
+    <dl>
+      <div>
+        <dt>Memoria y atención</dt>
+        <dd>Juegos con fichas o cartones, actividades de observación y conversaciones a partir de recuerdos e historias de vida.</dd>
+      </div>
+      <div>
+        <dt>Arte y actividades manuales</dt>
+        <dd>Pintura, arcilla y proyectos con materiales que permiten explorar colores y formas, con apoyo cuando hace falta.</dd>
+      </div>
+      <div>
+        <dt>Movimiento suave</dt>
+        <dd>Ejercicios de movilidad y coordinación adaptados al ritmo de cada participante.</dd>
+      </div>
+      <div>
+        <dt>Compañía y recreación</dt>
+        <dd>Juegos de mesa, conversaciones y momentos en grupo en el salón o el jardín.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="ingreso">
+    <h2 id="ingreso">Qué conversamos antes del ingreso</h2>
+    <p>La evaluación previa es una conversación con la persona mayor y su familia. Preguntamos por sus gustos, su rutina y el apoyo que necesita. Así podemos explicar qué actividades encajan y qué acompañamiento podemos ofrecer durante la mañana.</p>
+    <p>La jornada es de lunes a viernes, por las mañanas. En la primera visita puedes conocer el salón y el jardín, preguntar por disponibilidad y revisar el horario y el costo con el equipo. Consulta también <a href="/#preguntas">las preguntas frecuentes de El Roble</a>.</p>
+    <p>El Roble figura como Centro de Atención de Día en el <a href={business.accreditationUrl}>registro del MIMP</a>.</p>
+  </section>
+</ResourceLayout>

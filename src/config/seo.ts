@@ -1,15 +1,37 @@
 import { business } from './business';
 
-export const homeSeo = {
-  title: `${business.name} | ${business.serviceName} en ${business.address.city}`,
-  description: 'Centro de día en Vallecito, Arequipa, con talleres de memoria, movimiento y compañía para personas mayores. Agenda una visita a El Roble.',
-  language: 'es-PE',
-};
+export const language = 'es-PE';
 
-export function homeStructuredData(canonical: URL, image: string) {
-  const localBusiness = { '@id': new URL('#el-roble', canonical).href };
-  const website = { '@id': new URL('#sitio-web', canonical).href };
-  const service = { '@id': new URL('#centro-de-dia', canonical).href };
+export const pages = {
+  home: {
+    path: '/',
+    title: `${business.alternateName} | Centro de día en ${business.address.city}`,
+    description: 'Centro de día para adultos mayores en Vallecito, Arequipa. Talleres de memoria, movimiento y compañía por las mañanas. Agenda una visita a El Roble.',
+  },
+  program: {
+    path: '/programa-de-actividades/',
+    title: 'Actividades para adultos mayores en Arequipa | El Roble',
+    heading: 'Actividades para adultos mayores en Arequipa',
+    description: 'Conoce una mañana en El Roble, en Vallecito. Talleres de memoria, arte, movimiento suave y actividades en grupo en nuestro centro de día.',
+  },
+  guide: {
+    path: '/guias/centro-de-dia-o-casa-de-reposo/',
+    title: 'Centro de día o casa de reposo en Arequipa | El Roble',
+    heading: '¿Centro de día o casa de reposo en Arequipa?',
+    description: 'Compara un centro de día, una casa de reposo y el apoyo a domicilio. Revisa el horario, el tipo de acompañamiento y qué preguntar antes de decidir.',
+  },
+} as const;
+
+export type PageKey = keyof typeof pages;
+
+export function pageStructuredData(page: PageKey, canonical: URL, image: string) {
+  const home = new URL(pages.home.path, canonical);
+  const localBusiness = { '@id': new URL('#el-roble', home).href };
+  const website = { '@id': new URL('#sitio-web', home).href };
+  const service = { '@id': new URL('#centro-de-dia', home).href };
+  const webPage = { '@id': new URL('#pagina', canonical).href };
+  const article = { '@id': new URL('#articulo', canonical).href };
+  const { title, description } = pages[page];
   const { address, hours } = business;
 
   return {
@@ -19,10 +41,11 @@ export function homeStructuredData(canonical: URL, image: string) {
         '@type': 'LocalBusiness',
         ...localBusiness,
         name: business.name,
+        alternateName: business.alternateName,
         legalName: business.legalName,
-        url: canonical.href,
-        description: homeSeo.description,
-        image,
+        url: home.href,
+        description: pages.home.description,
+        ...(page === 'home' ? { image } : {}),
         telephone: business.telephone,
         email: business.email,
         address: {
@@ -53,21 +76,32 @@ export function homeStructuredData(canonical: URL, image: string) {
         '@type': 'WebSite',
         ...website,
         name: business.name,
-        url: canonical.href,
+        url: home.href,
         publisher: localBusiness,
-        inLanguage: homeSeo.language,
+        inLanguage: language,
       },
       {
         '@type': 'WebPage',
-        '@id': new URL('#pagina', canonical).href,
+        ...webPage,
         url: canonical.href,
-        name: homeSeo.title,
-        description: homeSeo.description,
-        inLanguage: homeSeo.language,
+        name: title,
+        description,
+        inLanguage: language,
         isPartOf: website,
         about: localBusiness,
-        mainEntity: service,
+        mainEntity: page === 'guide' ? article : service,
       },
+      ...(page === 'guide' ? [{
+        '@type': 'Article',
+        ...article,
+        headline: pages.guide.heading,
+        description,
+        image,
+        inLanguage: language,
+        author: localBusiness,
+        publisher: localBusiness,
+        mainEntityOfPage: webPage,
+      }] : []),
     ],
   };
 }
