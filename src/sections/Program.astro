@@ -4,6 +4,7 @@ import Cta from '../components/Cta.astro';
 import Pictogram from '../components/Pictogram.astro';
 import { getMediaSection } from '../config/media';
 import { photoStyle } from '../config/photography';
+import { pages } from '../config/seo';
 import leavesLeft from '../assets/botanical/genial-left-sprig.webp';
 import leavesRight from '../assets/botanical/program-oak-sprig.webp';
 
@@ -68,7 +69,7 @@ const activities = [
         <em>seguir descubriendo.</em>
       </h2>
       <div>
-        <p>Talleres de memoria, movimiento, arte y juegos en grupo durante la mañana.</p>
+        <p>Talleres de memoria, movimiento, arte y juegos en grupo durante la mañana. <a href={pages.program.path}>Conoce el programa de actividades</a>.</p>
       </div>
     </header>
 
@@ -117,6 +118,8 @@ const activities = [
 </section>
 
 <style>
+  .program-heading a { color: var(--color-oak); text-underline-offset: .2em; }
+
   .program {
     position: relative;
     isolation: isolate;

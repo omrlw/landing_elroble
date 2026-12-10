@@ -8,6 +8,7 @@ import Pictogram from '../components/Pictogram.astro';
 import { business } from '../config/business';
 import { getMediaSection } from '../config/media';
 import { photoStyle } from '../config/photography';
+import { pages } from '../config/seo';
 
 const dayMedia = await getMediaSection('mediaDay', 'day');
 
@@ -73,6 +74,7 @@ const facilities = [
       <div class="day__description">
         <p>El Roble es un centro de día para personas adultas mayores en Vallecito, Arequipa.</p>
         <p>{business.serviceDescription}</p>
+        <p><a href={pages.guide.path}>Compara un centro de día con una casa de reposo</a>.</p>
       </div>
     </div>
 
@@ -166,6 +168,7 @@ const facilities = [
     .day__title { padding-inline-end: 2.5rem; }
   }
   .day__description { display: grid; gap: var(--space-detail); }
+  .day__description a { color: var(--color-oak); text-underline-offset: .2em; }
   .day__composition {
     display: grid;
     grid-template-areas: "gallery" "panel" "facilities" "invite";
